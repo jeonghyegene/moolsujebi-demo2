@@ -174,7 +174,15 @@ window.addEventListener('resize',fitSheet);
 document.addEventListener('focusout',e=>{if(e.target.closest?.('#sheet'))for(const wait of [60,400])setTimeout(fitSheet,wait)});
 // The sheet rises when it opens and sinks when it closes. Moving from one sheet to the next stays put.
 let sinking=0;
+// Whatever a notification opens leads back to the notifications, however deep it went in between.
+let newsOpening=false,newsRoot='',newsScroll=0,roomVia='';
+function openNews(cmd){
+ newsScroll=$('.sheetContent')?.scrollTop||0;newsOpening=true;
+ try{dispatch(cmd)}finally{newsOpening=false}
+}
 function sheet(title,html,back=null){
+ if(newsOpening){newsRoot=title;newsOpening=false}
+ if(newsRoot&&title===newsRoot)back=()=>notices(newsScroll);
  const dialog=$('#sheet'),shade=$('#shade');
  clearTimeout(sinking);shade.classList.remove('mail','sinking');shade.inert=false;
  backFn=back;shade.hidden=false;
@@ -203,7 +211,7 @@ function unzoom(){
  el.remove();$('#shade').inert=false;zoomFrom?.focus?.({preventScroll:true});zoomFrom=null;return true
 }
 function close(){
- unzoom();backFn=null;$('#app').inert=false;
+ unzoom();backFn=null;newsRoot='';$('#app').inert=false;
  const shade=$('#shade');if(shade.hidden)return;
  // It counts as closed right away. Only the picture lingers while it sinks.
  shade.hidden=true;shade.inert=true;shade.classList.add('sinking');shade.classList.remove('up');
@@ -229,9 +237,11 @@ function updateBell(ring=false){
 function addNews(kind,data={}){state.news.unshift({kind,...data,at:Date.now(),seen:false});state.news.length=Math.min(30,state.news.length);save();updateBell(true)}
 // Something already looked at elsewhere no longer counts as new.
 function readNews(kind,pid){let hit=false;for(const n of state.news)if(!n.seen&&n.kind===kind&&(!pid||n.pid===pid))hit=n.seen=true;if(hit){save();updateBell()}}
-function notices(){
+function notices(at=0){
+ newsRoot='';
  const list=liveNews();
- sheet('알림',(list.length?'<div class="newsList">'+list.map(n=>{const [pic,title,note,cmd]=newsKinds[n.kind](n);return mailRow(pic,title,note+' · '+ago(n.at),'',cmd,!n.seen)}).join('')+'</div>':calm('새 소식이 오면 여기에 모아둘게요.'))+btn('나들이 둘러보기','go:feed','secondary','Compass'));
+ sheet('알림',(list.length?'<div class="newsList">'+list.map(n=>{const [pic,title,note,cmd]=newsKinds[n.kind](n);return mailRow(pic,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</div>':calm('새 소식이 오면 여기에 모아둘게요.'))+btn('나들이 둘러보기','go:feed','secondary','Compass'));
+ $('.sheetContent').scrollTop=at;
  for(const n of state.news)n.seen=true;save();updateBell()
 }
 function header(){
@@ -266,7 +276,7 @@ let lastBase='island';
 function go(dest){
  if(dest==='chat')return openMail();
  if(editor)return quitEdit(dest);
- endSlide?.();
+ roomVia='';endSlide?.();
  const at=$('#sea').hidden?null:who,onFeed=!$('#page').hidden&&tab==='feed';
  const change=()=>{
   stopTravel();close();wide=false;who=0;tab=dest;header();
@@ -685,6 +695,7 @@ function letGo(t){
 // The host throws one back before anything is matched.
 function answer(t){
  if(!t)return;
+ const viaNews=newsOpening;newsOpening=false;
  readNews('reply',t.pid);
  const trip=t.trip===null?null:findTrip(t.trip);
  if(trip)selection=trip;
@@ -695,7 +706,10 @@ function answer(t){
   if(finished)return;finished=true;
   if(no)state.throws=state.throws.filter(x=>x!==t);else t.back=true;
   save();endThrow();hud();
-  if(no)letGo(t);else match(t.pid,t.src==='official'?'official':'sail',trip)
+  // The scene plays out first. What it ends on still leads back to the notifications.
+  newsOpening=viaNews;
+  if(no)letGo(t);else match(t.pid,t.src==='official'?'official':'sail',trip);
+  newsOpening=false
  };
  if(!openToss(true))return done();
  toss.mode='fly';toss.back=done;toss.no=no;
@@ -1046,7 +1060,8 @@ function refreshMail(){
  const y=$('.sheetContent').scrollTop;mailbox();$('.sheetContent').scrollTop=y
 }
 function openMail(which){
- if(tab==='chat'){go(lastBase);which??='talk'}
+ const via=roomVia;roomVia='';
+ if(tab==='chat'){go(lastBase);if(via==='news'&&!which)return notices(newsScroll);which??='talk'}
  // Open on the side that has something new.
  const n=mailCounts();
  mailbox(which??(n.talk?'talk':n.act?'act':mailTab))
@@ -1135,13 +1150,14 @@ setInterval(()=>{
 // Everyone whose face is open in this chat: two people, or both teams of two.
 const roomPeople=c=>[users[c.pid],...(c.trip?.team?[users[partnerOf(c.trip,c.pid)]]:[]),me,...(c.trip?.team?[users[6]]:[])];
 function room(id){
+ if(newsOpening){roomVia='news';newsOpening=false}
  close();stopTravel();threadId=String(id);let c=getChat();if(!c||c.left||state.blocked.includes(c.pid))return go('chat');
  if(tab!=='chat')lastBase=tab==='feed'&&$('#sea').hidden?'feed':'island';
  if(c.fresh){c.fresh=false;save()}
  readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
  let p=users[c.pid];lastPerson=c.pid;
- $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat','대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread"><div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
+ $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread"><div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
  $('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};$('.messages').scrollTop=$('.messages').scrollHeight
 }
 function send(){
@@ -1206,7 +1222,7 @@ function safety(id){
 }
 function leave(){
  let c=getChat();if(!c)return;
- c.left=true;if(c.trip&&!c.trip.mine){state.withdraw.push(c.trip.id);delete state.joined[c.trip.id]}save();go('chat');toast('대화에서 나왔어요.')
+ c.left=true;if(c.trip&&!c.trip.mine){state.withdraw.push(c.trip.id);delete state.joined[c.trip.id]}save();roomVia='';go('chat');toast('대화에서 나왔어요.')
 }
 
 function dispatch(cmd){
@@ -1260,6 +1276,7 @@ function dispatch(cmd){
  case 'rewards':return rewards();
  case 'openBox':return openBox();
  case 'notice':return notices();
+ case 'news':return openNews(cmd.slice(5));
  case 'newsReply':{const i=state.throws.findIndex(t=>t.pid===id);return i<0?mailbox('act'):thrown(state.throws[i])}
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);if(c)return room(c.id);feedView='mine';return go('feed')}
  case 'brandChoice':return chooseBrand(b);
