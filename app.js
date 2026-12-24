@@ -1031,7 +1031,7 @@ function matchedPeople(o){
 }
 // A member's outing waits for their answer, then turns into a chat.
 const TALKING='대화 중',READY='대화 대기 중',talkStatus=c=>c.stage||c.log.some(m=>m[0])?TALKING:READY,
- WAITING='답 기다리는 중',SEEKING='같이 갈 사람 찾는 중',statusIcon=t=>({[TALKING]:'MessageCircle',[READY]:'MessageCircle',[WAITING]:'Clock',[SEEKING]:'Search','날짜 다시 선택':'CalendarDays'})[t]||'Check';
+ WAITING='답 기다리는 중',SEEKING='찾는 중',statusIcon=t=>({[TALKING]:'MessageCircle',[READY]:'MessageCircle',[WAITING]:'Clock',[SEEKING]:'Search','날짜 다시 선택':'CalendarDays'})[t]||'Check';
 function memberStatus(o){return o.mine||state.withdraw.includes(o.id)?'':chatOf(o)?talkStatus(chatOf(o)):state.joined[o.id]?WAITING:''}
 function officialStatus(o){
  const entry=state.joined[o.id];
