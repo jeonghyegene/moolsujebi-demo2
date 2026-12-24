@@ -193,7 +193,7 @@ function sheet(title,html,back=null){
  if(buttons.length)$('#sheet>.sheetActions').append(...buttons);
  $('#app').inert=true;
  $('#sheet header button:last-child').focus({preventScroll:true});
- fitSheet();void dialog.offsetHeight;shade.classList.add('up');runReveals()
+ all('#sheet .grows').forEach(growField);fitSheet();void dialog.offsetHeight;shade.classList.add('up');runReveals()
 }
 
 // A larger photo over the open sheet. Closing it returns to the same place.
@@ -374,7 +374,7 @@ const own=v=>typeof v==='string';
 function editDaily(fresh=true){
  if(fresh)shot={pic:me.photo,mine:own(me.photo)?me.photo:'',story:me.story};
  const tile=(v,i,t)=>'<button type="button" role="radio" aria-checked="'+(v===shot.pic)+'" data-do="pickDay:'+i+'">'+photo(v)+'<span>'+t+'</span></button>';
- sheet('일상 사진','<div class="picGrid" role="radiogroup" aria-label="사진 고르기"><label class="addPic"><input type="file" accept="image/*" id="dayFile"><i>'+icon('Plus',26)+'</i><span>'+(shot.mine?'다시 올리기':'직접 올리기')+'</span></label>'+(shot.mine?tile(shot.mine,-1,'내 사진'):'')+dayPics.map((t,i)=>tile(i,i,t)).join('')+'</div>'+field('사진에 담긴 이야기','story',shot.story,78)+btn('저장하기','saveDaily'));
+ sheet('일상 사진','<div class="picGrid" role="radiogroup" aria-label="사진 고르기"><label class="addPic"><input type="file" accept="image/*" id="dayFile"><i>'+icon('Plus',26)+'</i><span>'+(shot.mine?'다시 올리기':'직접 올리기')+'</span></label>'+(shot.mine?tile(shot.mine,-1,'내 사진'):'')+dayPics.map((t,i)=>tile(i,i,t)).join('')+'</div>'+longField('사진에 담긴 이야기','story',shot.story,78)+btn('저장하기','saveDaily'));
  $('#story').placeholder='어떤 순간인가요?'
 }
 // Any photo, whatever its shape, is moved and zoomed inside a square. It is redrawn small, so nothing but the picture is kept.
@@ -526,6 +526,15 @@ function dress(){
  $('.wearGrid').scrollTop=x;Island.turntable($('.dressUp canvas'),stoneDraft,dressView);if(dressView.known)$('.turnHint').remove();$('.dressUp canvas').addEventListener('pointerdown',()=>{dressView.known=true;$('.turnHint')?.remove()},{once:true})
 }
 const label=(t,s)=>'<label>'+t+s+'</label>',field=(t,id,v,n=34)=>label(t,'<input id="'+id+'" maxlength="'+n+'" value="'+esc(v)+'">'),val=id=>$('#'+id).value.trim(),sel=(t,id,options,v)=>label(t,'<select id="'+id+'">'+options.map(a=>'<option '+(a===v?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select>');
+// Starts as one line and grows with the words, so nothing written is ever hidden. Enter does not break the line.
+const longField=(t,id,v,n)=>label(t,'<textarea id="'+id+'" class="grows" rows="1" maxlength="'+n+'">'+esc(v)+'</textarea>'),
+ growField=el=>{el.style.height='auto';el.style.height=el.scrollHeight+el.offsetHeight-el.clientHeight+'px'};
+document.addEventListener('input',e=>{
+ const el=e.target;if(!el.matches?.('.grows'))return;
+ if(!e.isComposing&&/\n/.test(el.value))el.value=el.value.replace(/\s*\n\s*/g,' ');
+ growField(el)
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches?.('.grows'))e.preventDefault()});
 // Nicknames: free to choose, one of a kind, and nothing that gives away a contact or poses as staff.
 const nickRule='한글, 영어, 숫자 2~6자 · 중복 불가';
 function nickProblem(name){
@@ -560,7 +569,7 @@ const trimNick=e=>{
 };
 document.addEventListener('input',trimNick);document.addEventListener('compositionend',trimNick);
 function editProfile(){
- sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+btn('저장하기','saveProfile'))
+ sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+longField('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+btn('저장하기','saveProfile'))
 }
 // Everything about someone on one page: their face where it may be shown, then who they are, their day and their song.
 function aboutPerson(p,face,outings=false){
