@@ -176,8 +176,33 @@ function unzoom(){
  el.remove();$('#shade').inert=false;zoomFrom?.focus?.({preventScroll:true});zoomFrom=null;return true
 }
 function close(){unzoom();backFn=null;$('#shade').hidden=true;$('#app').inert=false;$('#sheet').innerHTML=''}
+// News for the bell. Each kind knows how to read as a line and where it leads.
+const newsKinds={
+ gift:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 물수제비를 던졌어요','누구인지 돌아볼 수 있어요','gift:'+n.pid],
+ reply:n=>[avatar(users[n.pid],46),users[n.pid].name+'님의 답이 도착했어요','던진 물수제비의 답을 확인해 보세요','newsReply:'+n.pid],
+ accept:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 신청을 수락했어요',esc(n.title),'newsRoom:'+n.pid],
+ box:()=>['<span class="newsArt">'+art.box+'</span>','새 보물상자가 도착했어요','어떤 소품이 들어 있을까요?','rewards']
+};
+if(!state.news){
+ state.news=state.received.filter(r=>!r.back).map(r=>({kind:'gift',pid:r.pid,at:r.at,seen:state.read||!!r.seen}));
+ if(state.boxes)state.news.push({kind:'box',at:Date.now()-7200000,seen:state.read})
+}
+const liveNews=()=>state.news.filter(n=>newsKinds[n.kind]&&(!n.pid||users[n.pid]&&!state.blocked.includes(n.pid))&&(n.kind!=='gift'||state.received.some(r=>r.pid===n.pid))),freshNews=()=>liveNews().some(n=>!n.seen);
+function updateBell(ring=false){
+ const bell=$('#head [data-do=notice]');if(!bell)return;
+ const on=freshNews();bell.classList.toggle('dot',on);bell.setAttribute('aria-label',on?'알림, 새 소식 있음':'알림');
+ if(ring){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring')}
+}
+function addNews(kind,data={}){state.news.unshift({kind,...data,at:Date.now(),seen:false});state.news.length=Math.min(30,state.news.length);save();updateBell(true)}
+// Something already looked at elsewhere no longer counts as new.
+function readNews(kind,pid){let hit=false;for(const n of state.news)if(!n.seen&&n.kind===kind&&(!pid||n.pid===pid))hit=n.seen=true;if(hit){save();updateBell()}}
+function notices(){
+ const list=liveNews();
+ sheet('알림',(list.length?'<div class="newsList">'+list.map(n=>{const [pic,title,note,cmd]=newsKinds[n.kind](n);return mailRow(pic,title,note+' · '+ago(n.at),'',cmd,!n.seen)}).join('')+'</div>':'<div class="empty stack">'+icon('Bell',36)+'<p>새 소식이 오면 여기에 모아둘게요.</p></div>')+btn('나들이 둘러보기','go:feed','secondary','Compass'));
+ for(const n of state.news)n.seen=true;save();updateBell()
+}
 function header(){
- $('#head').innerHTML=(tab==='chat'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice','알림','icon '+(state.read?'':'dot'))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').innerHTML=(tab==='chat'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
  $('#head').className=tab==='chat'?'paged room':tab==='feed'?'paged':'';tintBrowser();
  $('#fab').hidden=tab==='chat'||!!editor;updateFab()
 }
@@ -240,7 +265,7 @@ function point(key,value){
 function init(){
  applyBrand();
  applySky(true);setInterval(applySky,60000);
- Island.init($('#canvas'),$('#pins'),point);go('island')
+ Island.init($('#canvas'),$('#pins'),point);go('island');watchReplies()
 }
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
 // iOS Safari applies :active only when a touch listener exists.
@@ -363,6 +388,7 @@ function profile(){
  sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p>'+esc(p.bio)+'</p>'+tags(p.tags)+(who?'<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(who).length?' 겹치는 날이 있어요.':'')+'</div>':'')+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><h3>함께하고 싶은 나들이</h3><div>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+(!wants.length?btn('나들이 둘러보기','go:feed','secondary full'):'')+'</div>'+(who?btn(state.bag.includes(who)?'즐겨찾기에서 빼기':'즐겨찾기에 추가','bookmark','secondary','Star'):btn('프로필 수정','editProfile','secondary','Pencil')))
 }
 function rewards(){
+ readNews('box');
  sheet('보물상자','<div class="center stack"><div class="medal">'+art.box+'</div><h2>'+(state.boxes?'열 수 있는 상자 '+state.boxes+'개':'다음 보물을 찾아볼까요?')+'</h2><p class="small">함께 나들이를 다녀온 뒤 서로 만남을 인증하면<br>보물상자를 하나씩 받아요.</p></div>'+(state.boxes?btn('상자 열어보기','openBox'):btn('나들이 둘러보기','go:feed'))+'<div class="surface stack"><b>내 보물 · '+state.coins+' 코인</b>'+state.prizes.map(k=>row(propArt(k),kinds[k])).join('')+'</div>')
 }
 function openBox(){
@@ -537,6 +563,7 @@ const replyWait=7000,replied=t=>t.back||Date.now()-(t.at||0)>=replyWait,declines
 let replyTimer;
 function watchReplies(){
  clearTimeout(replyTimer);
+ for(const t of state.throws)if(!t.told&&replied(t)){t.told=true;if(!t.back)addNews('reply',{pid:t.pid})}
  const waiting=state.throws.filter(t=>!replied(t)&&!state.blocked.includes(t.pid));if(!waiting.length)return;
  const next=waiting.reduce((a,b)=>a.at<b.at?a:b);
  replyTimer=setTimeout(()=>{
@@ -563,6 +590,7 @@ function letGo(t){
 // The host throws one back before anything is matched.
 function answer(t){
  if(!t)return;
+ readNews('reply',t.pid);
  const trip=t.trip===null?null:findTrip(t.trip);
  if(trip)selection=trip;
  if($('#sea').hidden||who!==t.pid){tab=t.src==='sail'?'sail':t.src==='official'?'feed':'island';visit(t.pid,t.src)}
@@ -911,6 +939,7 @@ function mailTrips(){
   }))
 }
 function openGift(pid){
+ readNews('gift',pid);
  const r=state.received.find(x=>x.pid===pid),p=users[pid];if(!r)return mailbox('talk');
  if(!r.seen){r.seen=true;save()}
  if(r.back)return match(pid,'sail');
@@ -948,12 +977,13 @@ setInterval(()=>{
  if(toss||sailStep||editor||!$('#shade').hidden&&!$('#shade').classList.contains('mail'))return;
  const o=catalog().find(o=>!o.official&&!o.team&&!o.mine&&Date.now()-(state.joined[o.id]?.at||Infinity)>20000&&!chatOf(o)&&!state.withdraw.includes(o.id));
  if(!o)return;
- createChat(o.host,o,'member').fresh=true;save();toast(users[o.host].name+'님이 신청을 수락했어요.');refreshApplications()
+ createChat(o.host,o,'member').fresh=true;save();toast(users[o.host].name+'님이 신청을 수락했어요.');addNews('accept',{pid:o.host,title:o.title});refreshApplications()
 },2500);
 function room(id){
  close();stopTravel();threadId=String(id);let c=getChat();if(!c||c.left||state.blocked.includes(c.pid))return go('chat');
  if(tab!=='chat')lastBase=tab==='feed'&&$('#sea').hidden?'feed':'island';
  if(c.fresh){c.fresh=false;save()}
+ readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
  let p=users[c.pid];lastPerson=c.pid;
  $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat','대화함으로')+btn(avatar(p,41)+p.name+(c.trip?.team?' 외 2명':''),'seeFace','grow wide')+btn('도움','safety:'+c.pid,'filter','ShieldCheck')+'</header><div class="surface stack"><div class="spread"><div class="grow"><b>'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+photo(p.pic)+photo(me.pic)+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
@@ -991,7 +1021,7 @@ function changeStage(cmd){
  if(!val('place')||$('#at')&&!val('at'))return toast('시간과 장소를 입력해 주세요.');
  c.spot=val('place');c.date=o&&!o.official?tripTime(o):val('dateChoice')+' '+val('at');c.log.push([0,c.date+'에 '+c.spot+'에서 만나요!']);c.stage=1
  }else if(cmd==='arrive'&&c.stage===1){c.stage=2;c.log.push([0,'저도 도착했어요!'])}
- else if(cmd==='verify'&&c.stage===2){c.stage=3;state.boxes++;if(o?.team&&!state.friendPrize){state.boxes++;state.friendPrize=true}c.log.push([0,'오늘 즐거웠어요. 조심히 들어가세요!'])}
+ else if(cmd==='verify'&&c.stage===2){c.stage=3;state.boxes++;addNews('box');if(o?.team&&!state.friendPrize){state.boxes++;state.friendPrize=true}c.log.push([0,'오늘 즐거웠어요. 조심히 들어가세요!'])}
  else if((cmd==='claim'||cmd==='after')&&c.stage===3)c.stage=4;
  else return;
  save();room(c.id);if(cmd==='verify'||cmd==='after')stage();if(cmd==='claim')return state.boxes?openBox():rewards()
@@ -1051,7 +1081,9 @@ function dispatch(cmd){
  case 'saved':return visit(id,'favorites');
  case 'rewards':return rewards();
  case 'openBox':return openBox();
- case 'notice':state.read=true;save();header();return sheet('알림','<div>'+(state.boxes?opt('Gift','열어볼 보물상자가 있어요','보물상자 '+state.boxes+'개','rewards'):'')+opt('CalendarDays','이번 주 나들이를 골라보세요','내가 쉬는 날에 맞는 활동 찾기','go:feed')+opt('MessageCircle','대화함','물수제비와 신청, 대화 확인하기','go:chat')+'</div>');
+ case 'notice':return notices();
+ case 'newsReply':{const i=state.throws.findIndex(t=>t.pid===id);return i<0?mailbox('talk'):thrown(state.throws[i])}
+ case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);return c?room(c.id):mailbox('trip')}
  case 'brandChoice':return chooseBrand(b);
  case 'sky':return chooseSky(b);
  case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐':'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
