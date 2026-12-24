@@ -805,7 +805,7 @@ function feed(){
 // Still water: the same wave wherever there is nothing yet.
 function calm(txt,small=false){return '<div class="calm'+(small?' small':'')+'"><span>'+icon('Waves',small?24:34)+'</span><p>'+txt+'</p></div>'}
 function empty(txt,t,c){return '<div class="empty stack">'+calm(txt)+btn(t,c,'secondary')+'</div>'}
-const hostTag='<em class="hostTag">제안자</em>';
+const hostTag='<em class="hostTag">올린 사람</em>';
 function detail(o){
  if(!o)return;selection=o;let host=users[o.host],applied=state.joined[o.id],old=state.chats.find(c=>c.trip?.id===o.id&&!c.left);
  const going=chatOf(o);if(going&&!state.withdraw.includes(o.id))return togetherDetail(o,going);
@@ -814,7 +814,7 @@ function detail(o){
  // After a one-to-one application the host has already turned around, so show the face.
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
  if(met)body=body.replace('<div class="surface stack">','<div class="row hostRow">'+btn(photo(host.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+host.id,'faceButton','',host.name+'님 사진 크게 보기')+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div>'+btn(icon('TreePalm',22),'member:'+host.id,'hostVisit','',host.name+'님 섬 둘러보기')+'</div>'+'<div class="surface stack">');
- else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div>'+icon('TreePalm'),'member:'+host.id,'wide option','',host.name+', '+host.age+'세, 제안자. 섬 둘러보기');
+ else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div>'+icon('TreePalm'),'member:'+host.id,'wide option','',host.name+', '+host.age+'세, 올린 사람. 섬 둘러보기');
  if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">정해진 모임이 아니에요. 갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여줘요. 날짜가 맞는 사람끼리는 얼굴을 볼 수 있고, 고른 날짜는 공개되지 않아요.</p>';
  if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
@@ -1064,7 +1064,7 @@ function match(id,route,o=null){
  Sound.play('match');
  pending={pid:id,route,trip:o};let agree=route==='official';
  if(o&&!o.mine){state.joined[o.id]??={};state.joined[o.id].match=id;save()}
- sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'제안자가 함께할 상대를 선택하면 대화방이 열려요.')+'</p><small>가상 인물과의 체험이에요. 상대의 응답은 자동으로 진행돼요.</small>'+btn(agree?'이야기할래요':route==='member'?'제안자의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
+ sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'올린 사람이 함께할 상대를 선택하면 대화방이 열려요.')+'</p><small>가상 인물과의 체험이에요. 상대의 응답은 자동으로 진행돼요.</small>'+btn(agree?'이야기할래요':route==='member'?'올린 사람의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
 }
 
 const getChat=()=>state.chats.find(c=>c.id===threadId),statusName=['약속 정하기','도착 체크','만남 인증','보물상자','애프터','나들이 완료'];
