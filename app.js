@@ -925,7 +925,7 @@ function feed(){
  put('<div class="shelves" role="group" aria-label="취향">'+[['','내 취향','Sparkles'],['all','전체','LayoutGrid'],...cats].map(([k,t,i])=>'<button type="button" data-do="shelf:'+k+'" aria-pressed="'+(shelf===k)+'">'+icon(i,16)+t+'</button>').join('')+'</div>'+
   (wishes.length?'<section class="wishes"><div class="secHead"><h2>요즘 돌멩이들이 가고 싶은 곳</h2>'+btn('전체보기'+icon('ChevronRight',15),'feedView:wish','more')+'</div><div class="wishRow">'+wishes.map(wishCard).join('')+'</div></section>':'')+
   '<section class="asks"><div class="secHead"><h2>'+(shelf===''?'나와 잘 맞는 나들이':shelf==='all'?'전체 나들이':catName(shelf)+' 나들이')+'</h2>'+btn(sorts[sorting]+icon('ChevronDown',15),'pickSort','more')+'</div><div class="askList">'+
-  (asks.map(askCard).join('')||'<div class="none"><p>조건에 맞는 나들이가 아직 없어요.</p>'+btn('전체 나들이 보기','feedReset','softBtn')+btn('먼저 올려보기','newTrip','more')+'</div>')+'</div></section>')
+  (asks.map(askCard).join('')||'<div class="none">'+calm('조건에 맞는 나들이가 아직 없어요.')+btn('전체 나들이 보기','feedReset','softBtn')+btn('먼저 올려보기','newTrip','more')+'</div>')+'</div></section>')
 }
 const sorts=['추천순','최신순','날짜순'],moods=[['잠깐 가볍게','1시간'],['취향을 함께','1시간 30분'],['천천히 알아가기','2시간 이상']];
 // Short pickers. Each choice is a chip, and nothing changes until it is applied, except the order.
