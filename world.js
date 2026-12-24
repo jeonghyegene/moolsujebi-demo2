@@ -1232,8 +1232,8 @@ function stepThrow(ts,dt,mob){
  }
  s.drops=s.drops.filter(d=>ts-d.t<620);
  // Frame both shores while aiming, then travel with the stone.
- const room=max(210,H-(mob?232:250)),wideK=min(W/12.9,room/12.4),up=p=>dot(p,basisNow[1]);
- const aim={x:-.75,u:-1.72,k:wideK,y:(mob?62:70)+room/2},mid=H*.5;
+ const room=max(210,H-(mob?286:318)),wideK=min(W/12.9,room/12.4),up=p=>dot(p,basisNow[1]);
+ const aim={x:-.75,u:-1.72,k:wideK,y:(mob?116:138)+room/2},mid=H*.5;
  const goal={aim,fly:{x:s.stone[0]*.8,u:mix(aim.u,up(s.stone),.62),k:wideK*1.28,y:mid},host:{x:-.2,u:.45,k:wideK*1.62,y:mid},home:{x:DECK[0]+.5,u:up(DECK)+.9,k:wideK*1.72,y:mid}};
  goal.back=goal.fly;goal.sink={x:-1.9,u:up(SUNK)+.9,k:wideK*1.75,y:mid};
  if(s.sad)goal.home={x:DECK[0]+.4,u:up(DECK)+1.3,k:wideK*2.05,y:mid};const to=goal[s.shot];

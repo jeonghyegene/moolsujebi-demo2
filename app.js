@@ -92,10 +92,15 @@ function skyNow(now=new Date()){
  return ['night','night',0]
 }
 function applySky(now=false){
- const [a,b,u]=skyNow();Island.setSky(a,b,u,now===true);document.documentElement.dataset.sky=u<.5?a:b
+ const [a,b,u]=skyNow();Island.setSky(a,b,u,now===true);document.documentElement.dataset.sky=u<.5?a:b;tintBrowser()
 }
 function skyPicker(){
  return '<section class="palette skyPalette"><b>섬의 시간</b><div class="choices">'+Object.entries(skies).map(([key,label])=>'<button type="button" class="swatch" data-sky-key="'+key+'" data-do="sky:'+key+'" aria-pressed="'+(key===(state.sky||'auto'))+'"><span></span>'+label+'</button>').join('')+'</div></section>'
+}
+// Paint the browser's own bars like the sea on an island and like the page elsewhere.
+function tintBrowser(){
+ const color=tab==='chat'?'#ffffff':tab==='feed'?'#f7f9fc':{dusk:'#b58ea9',night:'#1d4a80'}[document.documentElement.dataset.sky]||'#55ccd6';
+ document.body.style.backgroundColor=color;$('meta[name=theme-color]').content=color
 }
 function chooseSky(key){
  if(!Object.hasOwn(skies,key))return;
@@ -168,7 +173,8 @@ function unzoom(){
 }
 function close(){unzoom();backFn=null;$('#shade').hidden=true;$('#app').inert=false;$('#sheet').innerHTML=''}
 function header(){
- $('#head').innerHTML=(tab==='chat'||tab==='island'&&!who?btn(logo+'물수제비','go:island','brand'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice','알림','icon '+(state.read?'':'dot'))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').innerHTML=(tab==='chat'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice','알림','icon '+(state.read?'':'dot'))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').className=tab==='chat'?'paged room':tab==='feed'?'paged':'';tintBrowser();
  $('#fab').hidden=tab==='chat'||!!editor;updateFab()
 }
 // The outing page slides over my island from the left edge, and back out the same way.
