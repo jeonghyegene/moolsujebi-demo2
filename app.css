@@ -423,3 +423,5 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .cut{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mailRow .grow,.thread .grow,.outing .inside,.applicationTicket .grow{min-width:0}
 .mailRow .newDot{flex:none}
+.ticketDays{position:relative}
+.ticketLink{position:absolute;right:-6px;top:-10px;min-height:40px;padding:0 10px;font-size:14px;font-weight:700;color:var(--ink)}

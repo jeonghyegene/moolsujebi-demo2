@@ -794,8 +794,9 @@ function receipt(o,edited){
  const title=edited?'되는 날을 변경했어요':'신청이 완료됐어요!';
  const art='<div class="skipMark" aria-hidden="true">'+avatarArt(me)+'<span>'+icon('Check',22)+'</span>'+icon('Sparkles',23)+'</div>';
  sheet('공식 나들이','<section class="receipt center" role="status">'+art+'<h2>'+title+'</h2><p class="small">'+caption+'</p></section>'+
-  '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><h3 class="cut">'+esc(o.title)+'</h3><small>'+esc(o.area)+' · '+o.time+'</small></div>')+selectedDates(o)+'</section>'+
-  manageApplication(edited?'edited':'receipt'))
+  '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><h3 class="cut">'+esc(o.title)+'</h3><small>'+esc(o.area)+' · '+o.time+'</small></div>')+'<div class="ticketDays">'+selectedDates(o)+(n?btn('변경','dates','manageLink ticketLink'):'')+'</div></section>'+
+  // Finishing is the easy way out here. Cancelling stays in the outing itself.
+  (n?btn('겹치는 돌멩이 '+n+'명 보기','officials','primary','Users'):btn('되는 날 변경','dates','primary','CalendarDays'))+btn('닫기','close','quiet'))
 }
 function refreshApplications(){
  if($('#page').hidden)return;
