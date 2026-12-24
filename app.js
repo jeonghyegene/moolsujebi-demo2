@@ -1111,7 +1111,7 @@ function cancelOfficial(o,id){
 function dayGrid(ds){
  return '<div class="days">'+dates.map((d,i)=>{
   const isOn=ds.includes(i);
-  return '<button type="button" class="filter '+(isOn?'on solid':'')+'" data-do="day:'+i+'" aria-label="'+day(i)+'" aria-pressed="'+isOn+'"><small>'+weekday(d)+'</small>'+d.getDate()+'</button>'
+  return '<button type="button" class="filter '+(isOn?'on solid':'')+'" data-do="day:'+i+'" aria-label="'+day(i)+'" aria-pressed="'+isOn+'"><small>'+weekday(d)+'</small>'+two(d.getMonth()+1)+'/'+two(d.getDate())+'</button>'
  }).join('')+'</div>'
 }
 function dateAction(){

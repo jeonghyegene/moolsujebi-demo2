@@ -731,3 +731,5 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 @media(max-width:780px){#app:has(.tabBar) #fab{bottom:calc(76px + var(--safe))}}
 @media(min-width:781px){.wideOnly{display:inline}.feedTools{gap:10px;margin:0;transform:translateY(13px)}.feedTools button{gap:7px;height:42px;min-height:42px;padding:0 15px;border:1px solid #dfe5e8;border-radius:14px;background:white;font-size:15px;font-weight:620}.feedTools .on{background:var(--tint);border-color:color-mix(in srgb,var(--fill) 70%,white)}.shelves{gap:9px;margin-top:24px}.shelves button{height:42px;padding:0 17px;gap:7px;font-size:15px;font-weight:600}}
 @media(min-width:1000px){.wishGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.days button{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:359px){.days{gap:3px}.days button{font-size:12px;letter-spacing:-.03em}}
