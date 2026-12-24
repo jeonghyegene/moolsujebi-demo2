@@ -836,7 +836,7 @@ function togetherDetail(o,c){
  sheet(team?'넷이 함께 나들이해요!':'둘이 함께 나들이해요!','<div class="photos together">'+people.map(pic).join('')+'</div>'+
   '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><span class="appliedStatus">'+icon('CircleCheck',16)+'수락 완료</span><h3>'+esc(o.title)+'</h3></div>')+
   '<div class="stack ticketLines">'+[['CalendarDays',when],['MapPin',esc(c.date&&c.spot?c.spot:o.area)],['Clock',o.duration+' · '+(team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline'+(i==='MapPin'?' place':'')+'">'+icon(i,19)+t+'</div>').join('')+'</div></section>'+
-  btn(avatar(p,50)+'<div class="grow"><b>'+p.name+'의 섬</b><small>'+p.bio+'</small></div>'+icon('ChevronRight',18),'member:'+p.id,'wide option')+
+  btn(avatar(p,50)+'<div class="grow"><b>'+p.name+'의 섬</b><small>'+p.bio+'</small></div>'+icon('TreePalm'),'member:'+p.id,'wide option','',p.name+'님 섬 둘러보기')+
   btn(p.name+'님과 대화하기','room:'+c.id,'primary','MessageCircle')+btn('닫기','close','quiet'))
 }
 function newTrip(){
@@ -878,12 +878,13 @@ function matchedPeople(o){
  return [2,8,1,7,11,4,9,12,3,10,5].filter(id=>fans.includes(id)&&overlap(id,ds).length)
 }
 // A member's outing waits for their answer, then turns into a chat.
-const WAITING='답 기다리는 중',SEEKING='같이 갈 사람 찾는 중',statusIcon=t=>({[WAITING]:'Clock',[SEEKING]:'Search','날짜 다시 선택':'CalendarDays'})[t]||'Check';
-function memberStatus(o){return o.mine||state.withdraw.includes(o.id)?'':chatOf(o)?'대화 중':state.joined[o.id]?WAITING:''}
+const TALKING='대화 중',READY='대화 대기 중',talkStatus=c=>c.stage||c.log.some(m=>m[0])?TALKING:READY,
+ WAITING='답 기다리는 중',SEEKING='같이 갈 사람 찾는 중',statusIcon=t=>({[TALKING]:'MessageCircle',[READY]:'MessageCircle',[WAITING]:'Clock',[SEEKING]:'Search','날짜 다시 선택':'CalendarDays'})[t]||'Check';
+function memberStatus(o){return o.mine||state.withdraw.includes(o.id)?'':chatOf(o)?talkStatus(chatOf(o)):state.joined[o.id]?WAITING:''}
 function officialStatus(o){
  const entry=state.joined[o.id];
  if(!entry||state.withdraw.includes(o.id))return '';
- if(officialChat(o))return '대화 중';
+ if(officialChat(o))return talkStatus(officialChat(o));
  return entry.days?.length?SEEKING:'날짜 다시 선택'
 }
 const pickedDays=o=>{const d=state.joined[o.id].days;return day(d[0])+(d.length>1?' 외 '+(d.length-1)+'일':'')+' 가능'};
