@@ -581,12 +581,15 @@ function editProfile(){
  sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+sel('여유 시간','free',Object.keys(frees),freeOf())+btn('저장하기','saveProfile'))
 }
 // Everything about someone on one page: their face where it may be shown, then who they are, their day and their song.
+// Two ways to say something in passing. A note is a rule worth knowing before going on, so it gets the box.
+// An aside is only good to know, and stays plain text.
+const note=(i,t,more='')=>'<div class="note">'+icon(i,18)+'<p><b>'+t+'</b>'+more+'</p></div>',aside=t=>'<p class="aside">'+t+'</p>';
 function aboutPerson(p,face,outings=false){
  const common=p.tags.filter(t=>me.tags.includes(t)),wants=outings?trips.filter(o=>p.tags.includes(o.tag)&&!state.blocked.includes(o.host)).slice(0,2):[];
  return '<div class="about">'+(face?portrait(p,true):'<div class="aboutStone">'+avatar(p,96)+'</div>')+
   '<div class="center"><h2>'+nameAge(p)+'</h2><small>서울 '+esc(p.area)+'</small><p>'+esc(p.bio)+'</p>'+tags(p.tags)+'</div>'+
   '<section><h3>요즘 일상</h3>'+photo(p.photo)+'<p>'+esc(p.story)+'</p></section>'+
-  (p===me?'':'<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(p.id).length?' 겹치는 날도 있어요.':'')+'</div>')+
+  (p===me?'':'<section><h3>우리의 공통점</h3>'+(common.length||overlap(p.id).length?'<div class="tags sameTags">'+common.map(t=>'<span class="chip">'+icon('Sparkles',14)+esc(t)+'</span>').join('')+(overlap(p.id).length?'<span class="chip">'+icon('CalendarCheck',14)+'겹치는 날도 있어요</span>':'')+'</div>':aside('서로 다른 취향을 발견해 보세요.'))+'</section>')+
   '<section><h3>요즘 빠진 것</h3><div class="aboutSong">'+icon('Music2',20)+'<span>'+esc(p.obs)+'</span></div></section>'+
   (wants.length?'<section><h3>함께하고 싶은 나들이</h3>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+'</section>':'')+'</div>'
 }
@@ -626,7 +629,7 @@ function sailSettings(){
 function askSail(){
  if(!state.sail&&tab==='sail'){tab='island';visit(0,'')}
  if(state.until>Date.now())return sheet('지금은 쉬어가는 중이에요','<p>항해를 끈 뒤 24시간이 지나면 다시 떠날 수 있어요.</p><small>'+new Date(state.until).toLocaleString('ko-KR')+'부터 가능해요.</small>'+btn('나들이 보기','go:feed'));
- sheet('항해를 떠날까요?','<p>다른 섬을 둘러보고, 돌멩이를 눌러 얼굴을 확인해보세요.</p>'+seekPicker()+'<ul class="hintbox hintList">'+[['Users','항해를 켠 사람끼리만 얼굴이 보여요']].map(([i,t])=>'<li>'+icon(i,18)+t+'</li>').join('')+'</ul>'+btn('얼굴 공개에 동의하고 떠나기','startSail','primary','Sailboat')+btn('다음에 할게요','close','quiet'));
+ sheet('항해를 떠날까요?','<p>다른 섬을 둘러보고, 돌멩이를 눌러 얼굴을 확인해보세요.</p>'+seekPicker()+note('Eye','항해를 켠 사람끼리만 얼굴이 보여요.')+btn('얼굴 공개에 동의하고 떠나기','startSail','primary','Sailboat')+btn('다음에 할게요','close','quiet'));
  readySeek()
 }
 let routeQueue=[],sailStep=null;
@@ -806,7 +809,7 @@ function thrown(t){
  if(!t)return;
  const p=users[t.pid],trip=t.trip===null?null:findTrip(t.trip);
  if(replied(t))return answer(t);
- sheet(p.name+'님에게 닿았어요','<div class="throwResult"><div class="spread">'+avatar(me,62)+skipTrail(t.skips)+avatar(p,62)+'</div></div><div class="center"><h2>'+(t.skips?t.skips+'번 통통!':'물수제비를 던졌어요')+'</h2><p>'+p.name+'님이 물수제비를 돌려주면 대화가 열려요.</p></div><div class="hintbox">답은 오른쪽 아래 대화함의 ‘활동’에서 볼 수 있어요.</div>'+btn('답이 온 장면 체험하기','answerYes:'+state.throws.indexOf(t),'primary','Waves')+btn('거절된 장면 체험하기','answerNo:'+state.throws.indexOf(t),'quiet'))
+ sheet(p.name+'님에게 닿았어요','<div class="throwResult"><div class="spread">'+avatar(me,62)+skipTrail(t.skips)+avatar(p,62)+'</div></div><div class="center"><h2>'+(t.skips?t.skips+'번 통통!':'물수제비를 던졌어요')+'</h2><p>'+p.name+'님이 물수제비를 돌려주면 대화가 열려요.</p></div>'+aside('답은 대화함의 ‘활동’에서 볼 수 있어요.')+btn('답이 온 장면 체험하기','answerYes:'+state.throws.indexOf(t),'primary','Waves')+btn('거절된 장면 체험하기','answerNo:'+state.throws.indexOf(t),'quiet'))
 }
 // Declines look nothing like a match, but still point to the next island.
 function letGo(t){
@@ -951,7 +954,7 @@ function detail(o,posted=false){
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id),h=o.mine?me:host,mate=o.team&&users[o.mine?6:partnerOf(o,o.host)],fans=o.official?interested(o):[],
   facts='<div class="surface stack facts">'+[['MapPin',esc(o.area)+' · '+catLabel(o)],['CalendarDays',o.official?'갈 수 있는 날을 직접 골라요':spoken(o)],['Clock',[o.duration,crowdOf(o),o.mood&&esc(o.mood)].filter(Boolean).join(' · ')],['Wallet','1인 예상 비용 '+esc(o.cost)]].map(([i,t])=>'<div class="cardline">'+icon(i,18)+t+'</div>').join('')+'</div>';
  let body;
- if(o.official)body=(old||state.withdraw.includes(o.id)?'':'<div class="hintbox idea">'+icon('Sparkles',18)+'<p><b>정해진 모임이 아니라, 같이 가고 싶은 곳이에요.</b>갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여드려요.</p></div>')+photo(o.pic,'heroPic')+'<div><h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p></div>'+facts+'<div class="fans dark">'+pebbles(fans,5)+'<b>'+fans.length+'명이 가고 싶어 해요</b></div>';
+ if(o.official)body=(old||state.withdraw.includes(o.id)?'':note('Sparkles','정해진 모임이 아니라, 같이 가고 싶은 곳이에요.','갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여드려요.'))+photo(o.pic,'heroPic')+'<div><h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p></div>'+facts+'<div class="fans dark">'+pebbles(fans,5)+'<b>'+fans.length+'명이 가고 싶어 해요</b></div>';
  else{
   const face=met?btn(photo(h.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+h.id,'faceButton','',h.name+'님 사진 크게 보기'):'<span class="askFace">'+avatar(h,54)+(mate?avatar(mate,32):'')+'</span>',
    words='<span class="grow"><span class="hostLine">'+hostTag+'<b>'+esc(h.name)+'</b><small>'+h.age+'세</small></span><small>'+esc(h.bio)+'</small></span>';
@@ -961,10 +964,10 @@ function detail(o,posted=false){
  if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">날짜가 맞는 사람끼리는 얼굴을 볼 수 있고, 고른 날짜는 공개되지 않아요.</p>';
  if(posted)body+='<small>내 나들이에서 언제든 다시 볼 수 있어요.</small>'+btn('닫기','close');
  else if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
- else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
+ else if(state.withdraw.includes(o.id))body+=note('Ban','조용히 빠진 나들이예요.','다시 신청할 수 없어요.');
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?manageApplication('detail'):likeBtn(o,'dockHeart ')+btn('나도 가고 싶어요','dates');
- else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님의 답을 기다리고 있어요.')+'</div>'+waitingActions();
+ else if(applied)body+=aside(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님의 답을 기다리고 있어요.')+waitingActions();
  else body+=likeBtn(o,'dockHeart ')+btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply');
  if(pulls(o)&&!applied&&!old&&!state.withdraw.includes(o.id))body+='<small>이 나들이에서 '+pulls(o)+'번 빠졌어요. '+PULLS+'번을 넘기면 다시 신청할 수 없어요.</small>';
  sheet(posted?'나들이를 올렸어요':kind(o),body)
@@ -1002,7 +1005,7 @@ function newTrip(again=false){
   '<div class="sayBlock">'+label('어떻게 함께하고 싶어요?','<textarea id="say" class="grows" rows="3" maxlength="76">'+esc(w.say)+'</textarea>')+btn(icon('Sparkles',16)+'예시 문구 써보기','opener','sample')+'</div>'+
   field('만날 장소','area',w.area,26)+whenRow(sel('날짜','day',dates.map((_,i)=>day(i)),day(w.date)))+
   sel('데이트 스타일','duration',moods.map(m=>m.join(' · ')),moods[w.mood].join(' · '))+row(sel('인원','team',['둘이서 1:1','친구와 2:2'],w.team?'친구와 2:2':'둘이서 1:1'),field('1인 예상 비용','cost',w.cost,14))+
-  '<p class="hintbox">활동에 어울리는 사진이 자동으로 들어가요. 나들이를 보고 내 섬에 놀러 온 사람은 내 얼굴을 볼 수 있어요.</p>'+btn('카드 미리보기','previewTrip'));
+  note('Eye','내 얼굴이 보일 수 있어요.','나들이를 보고 내 섬에 놀러 온 사람은 내 얼굴을 볼 수 있어요.')+aside('활동에 어울리는 사진이 자동으로 들어가요.')+btn('카드 미리보기','previewTrip'));
  $('#time').value=w.time;$('#area').placeholder='예) 석촌호수';sayHint()
 }
 const nameHints={cafe:'송리단길 빵집 투어',art:'성수에서 작은 전시 보기',walk:'석촌호수 한 바퀴 산책',food:'송리단길 파스타 맛집',sport:'잠실 한강 러닝',drink:'연남동 LP 바에서 한잔',hobby:'둘이 만드는 나만의 컵'},
@@ -1172,15 +1175,15 @@ const waitingActions=()=>'<div class="cancelRow">'+btn('조용히 빠지기','wi
 function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
- if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p><div class="hintbox">체험에서는 가상 친구 '+users[6].name+'님이 초대를 수락해요. 실제 초대는 발송되지 않아요.</div>'+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
+ if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p>'+aside('체험에서는 가상 친구 '+users[6].name+'님이 초대를 수락해요. 실제 초대는 발송되지 않아요.')+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
  const p=users[o.host],choose=btn('신청할게요','submitApply','primary','Heart')+btn('조금 더 고민할게요','close','quiet');
  // One-to-one: see who it is first, then decide. Team faces wait until both teams agree.
- if(!o.team)return sheet('함께 나들이하고 싶나요?',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox applyNote"><p>신청하면 '+p.name+'님도 내 얼굴을 볼 수 있어요.</p><p>수락하기 전엔 언제든 조용히 빠질 수 있어요.</p></div>'+choose);
- sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3><div class="hintbox applyNote"><p>두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.</p><p>수락하기 전엔 언제든 조용히 빠질 수 있어요. 한 번 빠지면 다시 신청할 수 없어요.</p></div>'+choose)
+ if(!o.team)return sheet('함께 나들이하고 싶나요?',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div>'+note('Eye','신청하면 '+p.name+'님도 내 얼굴을 볼 수 있어요.','수락하기 전엔 언제든 조용히 빠질 수 있어요.')+choose);
+ sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3>'+note('Eye','두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.','수락하기 전엔 언제든 조용히 빠질 수 있어요. 한 번 빠지면 다시 신청할 수 없어요.')+choose)
 }
 function applied(){
  const o=selection,p=users[o.host];
- sheet('신청을 보냈어요',row(o.team?avatar(p,62):btn(photo(p.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+p.id,'faceButton','',p.name+'님 사진 크게 보기'),'<div><h3>'+esc(o.title)+'</h3><small>'+(o.team?'':p.name+'님 · ')+tripTime(o)+'</small></div>')+'<div class="hintbox applyNote"><p>'+(o.team?'상대 팀':p.name+'님')+'의 답을 기다리고 있어요.</p><p>답이 오면 알려드려요.</p></div>'+waitingActions())
+ sheet('신청을 보냈어요',row(o.team?avatar(p,62):btn(photo(p.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+p.id,'faceButton','',p.name+'님 사진 크게 보기'),'<div><h3>'+esc(o.title)+'</h3><small>'+(o.team?'':p.name+'님 · ')+tripTime(o)+'</small></div>')+aside((o.team?'상대 팀':p.name+'님')+'의 답을 기다리고 있어요. 답이 오면 알려드려요.')+waitingActions())
 }
 // The sample stays private to My proposals and never appears in discovery.
 const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,mood:'취향을 함께',pic:'t3',say:'호수 한 바퀴만 같이 걸어요. 걷다 보면 할 말이 생기더라고요.',desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
@@ -1208,7 +1211,7 @@ function candidate(o,id){
   // Opening a one-to-one application turns the applicant around right away.
   const p=users[id];state.opened??={};const seenBy=state.opened[o.id]??=[];if(!seenBy.includes(id))seenBy.push(id);save();
   pending={pid:id,route:'host',trip:o};
-  return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>'+p.name+'님의 한마디</b><br>'+notes[id]+'</div>'+btn('함께할래요','startChat','primary','MessageCircle')+btn('다른 신청도 보기','inbox','quiet'),()=>inbox(o))
+  return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><p class="quote said">“'+notes[id]+'”</p>'+btn('함께할래요','startChat','primary','MessageCircle')+btn('다른 신청도 보기','inbox','quiet'),()=>inbox(o))
  }
  const people=o.team?[users[id],users[partnerOf(o,id)]]:[users[id]];
  const seen=state.opened?.[o.id]?.includes(id);
@@ -1468,7 +1471,7 @@ function stage(){
  let fixed=o&&!o.official;
  return sheet('약속 정하기',(fixed?'<div class="surface"><b>'+tripTime(o)+'</b></div>':whenRow(sel('겹치는 날짜','dateChoice',options.map(day)),'at',o?.time||'14:00'))+field('공개된 만남 장소','place',o?.area||'석촌호수 서호 입구')+'<small>'+(o?.team?'우리 팀과 상대 팀 전원이 동의하면 확정돼요.':'서로 장소와 시간에 동의하면 약속이 확정돼요.')+' 체험에서는 상대가 자동으로 동의해요.</small>'+btn('약속 확정하기','confirm')+btn('조용히 빠지기','leave','quiet'))
  }
- if(c.stage===1)return sheet('약속 장소에 도착했나요?','<h3>'+esc(c.spot)+'</h3><p>'+esc(c.date)+'</p><div class="hintbox">체험에서는 실제 시간이나 위치와 관계없이 도착을 확인할 수 있어요.</div>'+btn('도착했어요','arrive')+btn('약속 정보 복사','copyDate','secondary','Copy')+btn('도움이 필요해요','safety:'+c.pid,'quiet'));
+ if(c.stage===1)return sheet('약속 장소에 도착했나요?','<h3>'+esc(c.spot)+'</h3><p>'+esc(c.date)+'</p>'+aside('체험에서는 실제 시간이나 위치와 관계없이 도착을 확인할 수 있어요.')+btn('도착했어요','arrive')+btn('약속 정보 복사','copyDate','secondary','Copy')+btn('도움이 필요해요','safety:'+c.pid,'quiet'));
  if(c.stage===2)return sheet('함께 만났나요?','<p>두 사람 모두 만남을 확인하면 각자 보물상자를 받아요.</p><small>체험용 상대는 자동으로 인증해요.</small>'+btn('만남 인증하기','verify','primary','CheckCheck')+btn('만나지 못했어요','safety:'+c.pid,'quiet'));
  if(c.stage===3)return sheet('나오길 잘했어요!','<div class="medal">'+art.box+'</div><h2 class="center">보물상자를 받았어요</h2><p class="center small">애프터를 선택하지 않아도 보상은 그대로예요.</p>'+btn('보물상자 열기','claim')+btn('먼저 애프터 고르기','after','secondary'));
  if(c.stage===4)return after();

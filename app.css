@@ -742,5 +742,7 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 @media(min-width:781px){.none{padding:56px 20px}}
 @media(min-width:781px){.asks:before{display:none}.wishes+.asks{margin-top:38px}}
 #tabs,.tabsGhost{position:absolute;inset:0;z-index:6;pointer-events:none}.tabBar{pointer-events:auto}#tabs.over,.tabsGhost.over{z-index:11}
-.idea{display:flex;gap:9px;align-items:flex-start;background:var(--tint);border-radius:14px;padding:12px 14px;color:#445560}.idea svg{flex:none;margin-top:2px;color:var(--brand)}.idea p{margin:0;font-size:14px;line-height:1.5}.idea b{display:block;color:var(--ink);font-size:14.5px}
+.note{display:flex;gap:9px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--tint);color:#445560}.note svg{flex:none;margin-top:2px;color:var(--brand)}.note p{margin:0;font-size:14px;line-height:1.5}.note b{display:block;color:var(--ink);font-size:14.5px}
+.aside{margin:0;color:#687580;font-size:14px;line-height:1.55}.said{text-align:center}.sameTags{margin:0}.sameTags .chip{padding:7px 11px;font-size:13.5px}
 .askTitle{margin:13px 0 -5px;font-size:16.5px;font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
+.center+.aside{text-align:center}
