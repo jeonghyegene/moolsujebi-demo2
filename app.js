@@ -93,7 +93,7 @@ row=(a,b='',cl='')=>'<div class="row '+cl+'">'+a+b+'</div>',
 tags=a=>'<div class="tags">'+a.map(t=>'<span class="chip">#'+esc(t)+'</span>').join('')+'</div>',
 opt=(sym,label,desc,cmd)=>btn('<span class="square">'+icon(sym)+'</span><span class="grow">'+label+(desc?'<small>'+desc+'</small>':'')+'</span>'+icon('ChevronRight',18),cmd,'wide option'),
 toggle=(t,cmd,on)=>btn(t,cmd,'filter '+(on?'on':'')),
-photo=(n,cl='')=>{const face=n>8,k=face?(n-9)%4:n,w=face?2:3;return '<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(face?'people'+['','2','3'][Math.floor((n-9)/4)]:'days')+'.webp);background-size:'+(w*100+(face?2:3))+'%;background-position:'+k%w*100/(w-1)+'% '+Math.floor(k/w)*100/(w-1)+'%"></div>'};
+photo=(n,cl='')=>{if(typeof n==='string')return '<div role="img" aria-label="직접 올린 사진" class="photo own '+cl+'" style="background-image:url('+esc(n)+')"></div>';const face=n>8,k=face?(n-9)%4:n,w=face?2:3;return '<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(face?'people'+['','2','3'][Math.floor((n-9)/4)]:'days')+'.webp);background-size:'+(w*100+(face?2:3))+'%;background-position:'+k%w*100/(w-1)+'% '+Math.floor(k/w)*100/(w-1)+'%"></div>'};
 function toast(t,action=null){let el=$('#toast');el.textContent=t;if(action)el.insertAdjacentHTML('beforeend',btn(action[0],action[1],'toastAction'));el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',action?5000:2600)}
 const brands={mint:'민트',coral:'코랄',lavender:'라벤더',blue:'블루'};
 function applyBrand(){
@@ -369,7 +369,65 @@ function previewUI(){
 function preview(on){editor.preview=on;editor.idx=-1;close();visit(0,'',on)}
 // The photo and the song each have a small sheet of their own.
 const dayPics=['전시','러닝','빵집','음악','산책','공방'];
-function editDaily(){sheet('일상 사진','<div class="picGrid" role="radiogroup" aria-label="사진 고르기">'+dayPics.map((t,i)=>'<button type="button" role="radio" aria-checked="'+(i===me.photo)+'" data-do="pickDay:'+i+'">'+photo(i)+'<span>'+t+'</span></button>').join('')+'</div>'+field('사진에 담긴 이야기','story',me.story,78)+btn('저장하기','saveDaily'))}
+let shot=null,crop=null;
+const own=v=>typeof v==='string';
+function editDaily(fresh=true){
+ if(fresh)shot={pic:me.photo,mine:own(me.photo)?me.photo:'',story:me.story};
+ const tile=(v,i,t)=>'<button type="button" role="radio" aria-checked="'+(v===shot.pic)+'" data-do="pickDay:'+i+'">'+photo(v)+'<span>'+t+'</span></button>';
+ sheet('일상 사진','<div class="picGrid" role="radiogroup" aria-label="사진 고르기"><label class="addPic"><input type="file" accept="image/*" id="dayFile"><i>'+icon('Plus',26)+'</i><span>'+(shot.mine?'다시 올리기':'직접 올리기')+'</span></label>'+(shot.mine?tile(shot.mine,-1,'내 사진'):'')+dayPics.map((t,i)=>tile(i,i,t)).join('')+'</div>'+field('사진에 담긴 이야기','story',shot.story,78)+btn('저장하기','saveDaily'));
+ $('#story').placeholder='어떤 순간인가요?'
+}
+// Any photo, whatever its shape, is moved and zoomed inside a square. It is redrawn small, so nothing but the picture is kept.
+function cropDay(file){
+ if(!file)return;
+ shot.story=val('story');
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.')};
+ img.onload=()=>{
+  if(crop?.url)URL.revokeObjectURL(crop.url);
+  crop={img,url,w:img.naturalWidth,h:img.naturalHeight,zoom:1,x:.5,y:.5};
+  sheet('사진 맞추기','<div class="cropBox" tabindex="0" aria-label="사진 위치. 화살표 키로도 움직일 수 있어요."></div><div class="cropZoom">'+icon('Minus',18)+'<input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="사진 크기">'+icon('Plus',18)+'</div><p class="small center">사진을 끌어서 자리를 맞추고, 두 손가락으로 키워 보세요.</p>'+btn('이 사진으로 할게요','cropDone')+btn('다른 사진 고르기','cropBack','quiet'),()=>editDaily(false));
+  const box=$('.cropBox'),held=new Map();img.alt='';img.draggable=false;box.prepend(img);drawCrop();
+  box.onpointerdown=e=>{e.preventDefault();box.setPointerCapture(e.pointerId);held.set(e.pointerId,[e.clientX,e.clientY])};
+  box.onpointermove=e=>{
+   if(!held.has(e.pointerId))return;
+   const mid=()=>{const p=[...held.values()].slice(0,2);return [p.reduce((s,a)=>s+a[0],0)/p.length,p.reduce((s,a)=>s+a[1],0)/p.length,p[1]?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0]};
+   const a=mid();held.set(e.pointerId,[e.clientX,e.clientY]);const b=mid();
+   if(a[2]&&b[2])zoomCrop(crop.zoom*b[2]/a[2],b[0],b[1]);
+   moveCrop(b[0]-a[0],b[1]-a[1])
+  };
+  box.onpointerup=box.onpointercancel=e=>held.delete(e.pointerId);
+  box.addEventListener('wheel',e=>{e.preventDefault();zoomCrop(crop.zoom*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
+  box.onkeydown=e=>{const d={ArrowLeft:[12,0],ArrowRight:[-12,0],ArrowUp:[0,12],ArrowDown:[0,-12]}[e.key];if(d){e.preventDefault();moveCrop(...d)}};
+  $('#cropZoom').oninput=e=>zoomCrop(Number(e.target.value))
+ };
+ img.src=url
+}
+// x and y are the point of the photo at the middle of the square, from 0 to 1.
+const cropSide=()=>Math.min(crop.w,crop.h)/crop.zoom;
+function drawCrop(){
+ const box=$('.cropBox');if(!box)return;
+ const side=cropSide(),px=side/crop.w/2,py=side/crop.h/2,k=box.clientWidth/side;
+ crop.x=Math.max(px,Math.min(1-px,crop.x));crop.y=Math.max(py,Math.min(1-py,crop.y));
+ crop.img.style.cssText='width:'+crop.w*k+'px;height:'+crop.h*k+'px;transform:translate('+(box.clientWidth/2-crop.x*crop.w*k)+'px,'+(box.clientWidth/2-crop.y*crop.h*k)+'px)';
+ $('#cropZoom').value=crop.zoom
+}
+function moveCrop(dx,dy){const k=$('.cropBox').clientWidth/cropSide();crop.x-=dx/k/crop.w;crop.y-=dy/k/crop.h;drawCrop()}
+function zoomCrop(z,cx,cy){
+ // Grow around the fingers, so what is between them stays put.
+ const r=$('.cropBox').getBoundingClientRect(),dx=cx==null?0:cx-r.left-r.width/2,dy=cy==null?0:cy-r.top-r.height/2,old=cropSide()/r.width;
+ crop.zoom=Math.max(1,Math.min(4,z));const d=old-cropSide()/r.width;
+ crop.x+=dx*d/crop.w;crop.y+=dy*d/crop.h;drawCrop()
+}
+function cropDone(){
+ const side=cropSide(),size=Math.min(900,Math.round(side)),c=document.createElement('canvas');c.width=c.height=size;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);x.imageSmoothingQuality='high';
+ x.drawImage(crop.img,crop.x*crop.w-side/2,crop.y*crop.h-side/2,side,side,0,0,size,size);
+ // A new photo starts a new story.
+ if(shot.story===me.story)shot.story='';
+ shot.pic=shot.mine=c.toDataURL('image/jpeg',.84);URL.revokeObjectURL(crop.url);crop=null;editDaily(false)
+}
+document.addEventListener('change',e=>{if(e.target.id==='dayFile'){cropDay(e.target.files[0]);e.target.value=''}});
 function editSong(){sheet('요즘 빠진 것',field('노래, 책, 취미 무엇이든 좋아요','obs',me.obs)+btn('저장하기','saveSong'))}
 function editorUI(){
  const e=editor,sel=e.items[e.idx],tabs=[['섬 소품',0],['돌멩이',1]].map(([t,v])=>'<button type="button" data-do="edTab:'+v+'" aria-pressed="'+(e.wear===!!v)+'">'+t+'</button>').join('');
@@ -502,7 +560,7 @@ const trimNick=e=>{
 };
 document.addEventListener('input',trimNick);document.addEventListener('compositionend',trimNick);
 function editProfile(){
- sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+field('요즘 빠진 것','obs',me.obs)+sel('일상 사진','photo',['전시','러닝','빵집','음악','산책','공방'],['전시','러닝','빵집','음악','산책','공방'][me.photo])+field('사진에 담긴 이야기','story',me.story,78)+btn('저장하기','saveProfile'))
+ sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+btn('저장하기','saveProfile'))
 }
 // Everything about someone on one page: their face where it may be shown, then who they are, their day and their song.
 function aboutPerson(p,face,outings=false){
@@ -1372,7 +1430,7 @@ function leave(){
 
 function dispatch(cmd){
  let [a,b]=cmd.split(':'),id=Number(b),p=users[who],o=selection,c=getChat();
- if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','rock','wear','roof','roofSet','item','cam','close','back','go','zoom','zoomClose','editProfile','nickIdea','saveProfile','pickDay','saveDaily','saveSong','preview','previewEnd','previewMe',...editor.preview?['daily','song']:[]].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
+ if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','rock','wear','roof','roofSet','item','cam','close','back','go','zoom','zoomClose','editProfile','nickIdea','saveProfile','pickDay','cropDone','cropBack','saveDaily','saveSong','preview','previewEnd','previewMe',...editor.preview?['daily','song']:[]].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
  switch(a){
  case 'close':return close();
  case 'zoom':return zoomPhoto(id);
@@ -1410,15 +1468,19 @@ function dispatch(cmd){
  const name=readNick(),bad=nickProblem(name);
  if(name&&bad){showNick();$('#nickname').focus();return toast(bad)}
  if(!name||!val('intro')||!t.length)return toast('닉네임, 소개와 좋아하는 것을 입력해 주세요.');
- Object.assign(me,{name,bio:val('intro'),tags:t,obs:val('obs')||'새로운 취향 찾기',photo:$('#photo').selectedIndex,story:val('story')||'평범한 하루의 기록'});save();if(editor){close();hud()}else go('island');return toast('프로필을 저장했어요.')}
+ Object.assign(me,{name,bio:val('intro'),tags:t});save();if(editor){close();hud()}else go('island');return toast('프로필을 저장했어요.')}
  case 'preview':return preview(true);
  case 'previewEnd':return preview(false);
  case 'previewMe':return point('me');
- case 'pickDay':all('.picGrid button').forEach((el,i)=>el.setAttribute('aria-checked',String(i===id)));return;
- case 'saveDaily':me.photo=all('.picGrid button').findIndex(el=>el.getAttribute('aria-checked')==='true');me.story=val('story')||'평범한 하루의 기록';save();close();return toast('일상 사진을 바꿨어요.');
+ case 'pickDay':shot.pic=id<0?shot.mine:id;all('.picGrid button').forEach(el=>el.setAttribute('aria-checked',String(el.dataset.do===cmd)));return;
+ case 'cropDone':return cropDone();
+ case 'cropBack':return editDaily(false);
+ case 'editDaily':return editDaily();
+ case 'editSong':return editSong();
+ case 'saveDaily':me.photo=shot.pic;me.story=val('story')||'평범한 하루의 기록';save();close();return toast('일상 사진을 바꿨어요.');
  case 'saveSong':me.obs=val('obs')||'새로운 취향 찾기';save();close();return toast('요즘 빠진 것을 바꿨어요.');
- case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who||editor?.preview?btn('섬으로 돌아가기','close','quiet'):btn('일상 수정','editProfile','secondary','Pencil')));
- case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+btn('섬으로 돌아가기','close','quiet'));
+ case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who||editor?.preview?btn('섬으로 돌아가기','close','quiet'):btn('사진 바꾸기','editDaily','secondary','Pencil')));
+ case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+(who||editor?.preview?btn('섬으로 돌아가기','close','quiet'):btn('바꾸기','editSong','secondary','Pencil')));
  case 'stone':return turnStone();
  case 'saveStone':me.look=stoneDraft.look;save();header();visit(0,'',false);return toast('돌멩이가 새로 단장했어요.');
  case 'bookmark':mutate(state.bag,who);save();close();hud();$('.keep')?.classList.add(state.bag.includes(who)?'pop':'drain');return toast(state.bag.includes(who)?'즐겨찾기에 추가했어요.':'즐겨찾기에서 뺐어요.');
