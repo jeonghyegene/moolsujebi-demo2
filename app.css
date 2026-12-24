@@ -396,3 +396,5 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 @keyframes dotIn{from{transform:scale(0)}}
 .newsArt{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#fff3d9}
 .newsArt svg{width:30px;height:30px}
+/* The tool dot sits on the corner of the button, above its picture. */
+.tools .tool.dot:before{z-index:1;top:-1px;right:0;width:9px;height:9px;background:#e5484d;border:2px solid white}
