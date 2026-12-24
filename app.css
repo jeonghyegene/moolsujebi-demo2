@@ -363,3 +363,4 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 #page .wrap{padding-top:calc(var(--lead) + 14px)}
 #page .thread{padding-top:var(--lead)}
 [data-sky=night] #head:not(.paged)>*,[data-sky=night] .headGhost>*{background:#ffffffdb}
+#app .head-actions .icon{color:#1d3048}
