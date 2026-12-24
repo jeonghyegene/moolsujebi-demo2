@@ -240,7 +240,7 @@ function readNews(kind,pid){let hit=false;for(const n of state.news)if(!n.seen&&
 function notices(at=0){
  newsRoot='';
  const list=liveNews();
- sheet('알림',(list.length?'<div class="newsList">'+list.map(n=>{const [pic,title,note,cmd]=newsKinds[n.kind](n);return mailRow(pic,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</div>':calm('새 소식이 오면 여기에 모아둘게요.'))+btn('나들이 둘러보기','go:feed','secondary','Compass'));
+ sheet('알림',(list.length?'<div class="newsList">'+list.map(n=>{const [pic,title,note,cmd]=newsKinds[n.kind](n);return mailRow(pic,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</div>':calm('새 소식이 오면 여기에 모아둘게요.')));
  $('.sheetContent').scrollTop=at;
  for(const n of state.news)n.seen=true;save();updateBell()
 }
