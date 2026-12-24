@@ -459,3 +459,33 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .facePhoto{display:block;width:100%;height:auto;padding:0}
 .togetherPic{display:block;width:100%;aspect-ratio:1;border-radius:26px}
 .ticketLines{gap:10px;font-size:15px}
+
+/* My outings, and the buttons floating at the bottom of the outing page */
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px}
+.myTrips{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.myTrips .mailPart{margin:0;background:white;border:1px solid var(--border);border-radius:24px;padding:19px 17px 13px;min-width:0}
+.homeDock button{position:relative}
+.homeDock .hasNews::after{content:'';position:absolute;right:16px;top:11px;width:6px;height:6px;border-radius:50%;background:#e5484d}
+.myTrips .mailRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px}
+.myTrips .mailRow>:first-child{grid-row:1/3}
+.myTrips .mailRow .grow{display:contents}
+.myTrips .mailRow strong{grid-column:2/4;align-self:end}
+.myTrips .mailRow small{grid-column:2;margin:0}
+.myTrips .waiting:last-child{border:0;padding-bottom:4px}
+#page .wrap{min-height:100%}
+.homeDock.feedDock{position:sticky;left:auto;right:auto;transform:none;bottom:28px;z-index:5;width:max-content;margin:-84px auto 0}
+@media(max-width:780px){.homeDock.feedDock{bottom:calc(24px + var(--safe));width:auto;margin:calc(-80px - var(--safe)) 88px 0 16px}}
+
+/* Nothing here yet: still water */
+.calm{display:grid;justify-items:center;gap:13px;padding:44px 12px 40px;text-align:center}
+.calm span{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--tint);color:var(--brand)}
+.calm p{margin:0;font-size:15.5px;line-height:1.55;color:#5b6d82}
+.calm.small{padding:16px 8px 18px;gap:9px}
+.calm.small span{width:50px;height:50px}
+.calm.small p{font-size:14px}
+.calm svg{animation:sway 3.6s ease-in-out infinite}
+@keyframes sway{50%{transform:translateX(3px)}}
+.empty .calm{padding:0}
+.homeDock .hasNews::after{right:17px;top:12px}
+.feedHead p{max-width:none}
+#page .empty{background:none;border:0;box-shadow:none;margin-inline:auto}
