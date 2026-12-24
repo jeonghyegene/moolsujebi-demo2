@@ -289,6 +289,7 @@ function go(dest){
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
 const scenery=()=>who?{items:layout(who),sailed:from==='sail'}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
+let leftAt=null;
 function visit(id,src='',reset=true){
  Sound.hush(.4);
  stopTravel();
@@ -301,7 +302,7 @@ function hud(){
  let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+(mine?ib('Pencil','editProfile','프로필 수정'):'')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
  let tools=mine?[['star','즐겨찾기','favorites']]:[['buoy','도움말','safety']],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
- let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','primary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return',from==='member'||canThrow(who)?'secondary':'primary',from==='sail'?'Sailboat':'')+(from==='member'?btn('같이 갈래요','apply','primary','Heart'):canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+'</div>';
+ let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','primary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return',from!=='member'&&canThrow(who)?'secondary':'primary',from==='sail'?'Sailboat':'')+(from!=='member'&&canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
  $('#pins').hidden=wide;
@@ -1382,7 +1383,12 @@ function dispatch(cmd){
  case 'sailStop':return sheet('항해를 끌까요?','<p>한 번 끄면 <b>24시간 뒤에</b> 다시 켤 수 있어요.<br>그래도 끄시겠어요?</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','close','quiet'));
  case 'stopSail':state.sail=false;state.until=Date.now()+86400000;save();return go('island');
  case 'return':if(from==='room'){const base=lastBase;room(threadId);lastBase=base;return}
- if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}{const src=from;go('island');return src==='reply'?leaveGift():dispatch('favorites')}
+ if(from==='member'||from==='official'){
+  // Back to the same sheet, with it and the list behind it where they were.
+  const src=from,at=leftAt;go('feed');newsOpening=!!at?.news;src==='official'?officials():detail(o);newsOpening=false;
+  if(at){$('#page').scrollTop=at.page;$('#sheet>.sheetContent').scrollTop=at.sheet}
+  return
+ }{const src=from;go('island');return src==='reply'?leaveGift():dispatch('favorites')}
  case 'throw':if(from==='favorites'&&!state.sail)return askSail();return throwStone();
  case 'throwCancel':endThrow();return hud();
  case 'thrown':return thrown(state.throws[Number(b)]);
@@ -1393,7 +1399,7 @@ function dispatch(cmd){
  case 'post':return post();
  case 'filter':filter=b.replace('대',':');return feed();
  case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();if(state.liked.includes(id))$('.like[data-do="like:'+id+'"]')?.classList.add('justLiked');return toast(state.liked.includes(id)?'찜했어요.':'찜을 취소했어요.');
- case 'member':case 'official':return visit(id,a);
+ case 'member':case 'official':leftAt={page:$('#page').scrollTop,sheet:$('#sheet>.sheetContent')?.scrollTop||0,news:!!newsRoot};return visit(id,a);
  case 'prefs':return schedules('prefs');
  case 'dates':return schedules('trip',b);
  case 'preset':state.prefs=['언제나','평일 낮','평일 저녁','주말','오늘'][id];draftDays=dates.map((_,i)=>i).filter(i=>id===0||([1,2].includes(id)&&!weekend(i))||id===3&&weekend(i)||id===4&&!i);$('#calendar').innerHTML=dayGrid(draftDays);return toast(state.prefs+' 선택');
