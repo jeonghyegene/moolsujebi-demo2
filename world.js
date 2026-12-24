@@ -28,18 +28,18 @@ function ball(c,x,y,z,a,b=a,d=a,q=0,shape=1){
  let t=(v-.5)*PI,w=u*TAU,pt=[cos(w)*cos(t),sin(t),sin(w)*cos(t)],p=pt.map(i=>Math.sign(i)*pow(abs(i),shape)),n=pt.map(i=>Math.sign(i)*pow(abs(i),2-shape));
  vtx([x+a*p[0],y+b*p[1],z+d*p[2]],unit([n[0]/a,n[1]/b,n[2]/d]),co)})
 }
-// A puffy heart lying flat, its point toward the viewer. The slope is measured, so light rolls over the lobes.
-// Padding it outward rounds off the point.
-function heart(c,y,size,pad,h){
- const line=u=>{const t=u*TAU,z=-(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/16;return [size*pow(sin(t),3),size*(z>0?z*.88:z)]};
- const co=rgb(c),at=(u,v)=>{
-  const q=pow(1-v,.8),[x,z]=line(u),[a,b]=line(u+.035),[c,d]=line(u-.035),l=hypot(a-c,b-d)||1;
-  return [q*(x+pad*(b-d)/l),y+h*pow(max(0,1-pow(q,2.6)),.5),q*(z-pad*(a-c)/l)+size*.06]
+// A chubby heart pebble: plump all around, with its tip toward the viewer.
+function heart(c,size,flat){
+ const co=rgb(c),field=([x,y,z])=>{
+  // Rounder sides and a blunter tip than the textbook curve.
+  x*=.93;return x*x+z*z+2.1*y*y-1+Math.cbrt(1.12*(x*x+.09*y*y+.008))*z
  };
- grid(12,64,(u,v)=>{
-  const e=.002,a=sub(at(u+e,v),at(u-e,v)),b=sub(at(u,min(1,v+e)),at(u,max(0,v-e)));
-  const n=[b[1]*a[2]-b[2]*a[1],b[2]*a[0]-b[0]*a[2],b[0]*a[1]-b[1]*a[0]];
-  vtx(at(u,v),v>.985||hypot(...n)<1e-12?[0,1,0]:unit(n),co)
+ const slope=p=>unit([0,1,2].map(i=>{const e=[0,0,0];e[i]=.004;return field(add(p,e))-field(sub(p,e))}));
+ grid(40,80,(u,v)=>{
+  const t=(v-.5)*PI,w=u*TAU,d=[cos(w)*cos(t),sin(t),sin(w)*cos(t)];let lo=0,hi=1.7;
+  for(let i=0;i<20;i++){const m=(lo+hi)/2;field(mul(d,m))<0?lo=m:hi=m}
+  const p=mul(d,lo),n=slope(p);
+  vtx([p[0]*size,p[1]*size*flat,p[2]*size],unit([n[0],n[1]/flat,n[2]]),co)
  })
 }
 function box(c,x,y,z,w,h,d,r=.025){
@@ -276,7 +276,7 @@ const minerals=[
 ]
 let eyeLine=0
 // The surface of every stone is painted per pixel in the shader, so it stays sharp up close.
-// Codes 0 to 6 are the members' own pebbles, then basalt, granite, marble, sandstone, rose quartz, jade, amethyst and lapis lazuli.
+// Codes 0 to 6 are the members' own pebbles, then basalt, granite, marble, sandstone, rose quartz, jade, amethyst and lapis lazuli. 15 is the heart that gets thrown.
 const stoneTag=code=>1.3+code*.0125,stoneBase=[...minerals.slice(0,7).map(m=>m[5]),'#737883','#e4e0dc','#f3f1ed','#e0ab74','#f3c0be','#8fd6b2','#b79be0','#3d70bf'];
 // Shape and color follow the member unless they picked their own.
 function pebble(who,{hat,glasses,shape,rock},sad=false){
@@ -1026,6 +1026,7 @@ vec3 stone(int k,vec3 p){
   else{t=p.y/.6;c=mix(vec3(.91,.69,.667),vec3(.973,.902,.855),.64*vein(t+.5*p.x+.2*m+.1,.1)+.36*vein(t+.5*p.x+.15*m-.3,.04));}
   return c*(1.+.14*fine+.05*m)+.035*dust;
  }
+ if(k==15)return mix(vec3(1.,.47,.54),vec3(1.,.6,.63),clamp(.5+.55*w+.9*m,0.,1.))*(1.+.13*fine)+.05*dust;
  if(k==7){
   c=mix(vec3(.42,.435,.478),vec3(.49,.506,.549),clamp(.5+.6*wavy(p*1.3),0.,1.))*(1.+.2*fine);
   vec3 r=normalize(p);
@@ -1305,10 +1306,7 @@ function startThrow(p,fn,back=false){
  parts.rain=part(()=>group([0,0,0],0,()=>ball('#ffffff',0,0,0,.042,.19,.042,6),1,1));
  parts.stone=part(()=>group([0,0,0],0,()=>{
   // It leans toward the viewer, so the heart is seen from the front.
-  group([0,.2,0],tilt(.62),()=>{
-   ball('#8fa5b8',0,0,0,.58,.17,.53,28);
-   heart('#ff4d5e',.11,.32,.07,.22)
-  },1,1)
+  group([0,.22,0],tilt(.62),()=>heart('#ff7486',.54,1),1,stoneTag(15))
  },1,1));
  parts.drop=part(()=>group([0,0,0],0,()=>ball('#effdff',0,0,0,.085,.085,.085,6),1,1));
  mat=0;sendMesh();
