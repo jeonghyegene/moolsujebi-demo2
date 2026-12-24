@@ -636,3 +636,4 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 @media(min-width:781px){.tags.picks{margin:0;padding:0}}
 /* A wish is not an appointment yet, so its badge stays neutral. */
 .outing .kind.wish{background:white;color:#33475c}
+.outing .kind.wish.done{background:#33475c;color:white}

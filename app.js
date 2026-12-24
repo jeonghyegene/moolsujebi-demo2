@@ -765,8 +765,8 @@ function feed(){
  let list=catalog().filter(o=>!o.mine&&picks[filter](o));
  if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
  $('#page').innerHTML=top+'<div class="tags picks">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+'</div>'+(filter==='추천'?pickLine():'')+'<div class="feedList">'+(list.map(o=>{
- let p=o.mine?me:users[o.host],status=o.official&&officialStatus(o);
- return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(status?' done':o.official?' wish':'')+'">'+(status?icon('Check',15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(status&&state.joined[o.id]?.days.length?pickedDays(o):tripTime(o))+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>','<span class="hostName">'+(!status?(interested(o).length?'관심 있는 사람 '+interested(o).length+'명':'함께 갈 사람을 찾아요'):matchedPeople(o).length?'날짜 맞는 사람 '+matchedPeople(o).length+'명':'날짜 맞는 사람을 기다려요')+'</span>'):row(avatar(p,39),'<span class="hostName">'+esc(p.name)+hostTag+'<small>'+p.age+'세</small></span>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'찜 취소':'찜하기','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
+ let p=o.mine?me:users[o.host],status=o.official?officialStatus(o):memberStatus(o);
+ return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(o.official?' wish':'')+(status?' done':'')+'">'+(status?icon(status===WAITING?'Clock':'Check',15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(o.official&&status&&state.joined[o.id]?.days?.length?pickedDays(o):tripTime(o))+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>','<span class="hostName">'+(!status?(interested(o).length?'관심 있는 사람 '+interested(o).length+'명':'함께 갈 사람을 찾아요'):matchedPeople(o).length?'날짜 맞는 사람 '+matchedPeople(o).length+'명':'날짜 맞는 사람을 기다려요')+'</span>'):row(avatar(p,39),'<span class="hostName">'+esc(p.name)+hostTag+'<small>'+p.age+'세</small></span>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'찜 취소':'찜하기','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
  }).join('')||empty('해당하는 나들이가 없어요.','모든 나들이 보기','filter:전체'))+'</div></div>'+dock;
  // Keep the row where it was, and the chosen filter in sight.
  const strip=$('#page .picks'),on=strip.querySelector('.on');
@@ -856,6 +856,9 @@ function matchedPeople(o){
  const fans=interested(o);
  return [2,8,1,7,11,4,9,12,3,10,5].filter(id=>fans.includes(id)&&overlap(id,ds).length)
 }
+// A member's outing waits for their answer, then turns into a chat.
+const WAITING='답 기다리는 중';
+function memberStatus(o){return o.mine||state.withdraw.includes(o.id)?'':chatOf(o)?'대화 중':state.joined[o.id]?WAITING:''}
 function officialStatus(o){
  const entry=state.joined[o.id];
  if(!entry||state.withdraw.includes(o.id))return '';
@@ -1104,7 +1107,7 @@ function myTrips(){
   const c=chatOf(o),pic=photo(o.pic,'mailPic'),p=c&&users[c.pid];
   if(c)return '<div class="accepted">'+mailRow(pic,esc(o.title),c.date?esc(c.date):o.official?p.name+'님과 만나요':tripTime(o),mark('수락 완료','on'),'trip:'+o.id,justAccepted(c))+btn(p.name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
   const n=o.official?matchedPeople(o).length:0;
-  const wait=mailRow(pic,esc(o.title),o.official?(n?'날짜 맞는 사람 '+n+'명':'아직 날짜 맞는 사람이 없어요'):tripTime(o),o.official?mark(n?'둘러보기':'기다리는 중',n?'soft':''):mark('답 기다리는 중'),'trip:'+o.id);
+  const wait=mailRow(pic,esc(o.title),o.official?(n?'날짜 맞는 사람 '+n+'명':'아직 날짜 맞는 사람이 없어요'):tripTime(o),o.official?mark(n?'둘러보기':'기다리는 중',n?'soft':''):mark(WAITING),'trip:'+o.id);
   // Nobody real answers in the demo, so the answer can be fetched from here.
   return o.official?wait:'<div class="waiting">'+wait+btn('체험 · 지금 답 받아보기','demoAnswer:'+o.id,'demoLink','Sparkles')+'</div>'
  };
@@ -1341,7 +1344,7 @@ function dispatch(cmd){
  case 'submitApply':{
  let dateKey=new Date().toDateString();if(state.todayKey!==dateKey){state.todayKey=dateKey;state.count=0}
  if(state.count>=3)return toast('오늘 신청할 수 있는 3회를 모두 썼어요.');
- state.count++;state.joined[o.id]={at:Date.now()};save();return applied()}
+ state.count++;state.joined[o.id]={at:Date.now()};save();refreshApplications();return applied()}
  case 'applied':return applied();
  case 'demoAnswer':{const t=catalog().find(x=>x.id===id);if(!t||!state.joined[t.id]||chatOf(t))return;return acceptedBy(t)}
  case 'inbox':return inbox(o);
