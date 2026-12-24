@@ -37,3 +37,7 @@
 ## 닉네임
 
 누구나 자유롭게 지을 수 있고, 다른 회원과 겹칠 수 없습니다. 한글, 영어, 숫자로 2~6자이며 연락처와 SNS 계정, 운영자 사칭, 욕설은 막습니다. 실제 서비스에서는 중복 확인과 금칙어 검사를 서버에서 해야 합니다.
+
+## 글꼴
+
+`fonts/`에 [Pretendard](https://github.com/orioncactus/pretendard) 가변 글꼴을 조각으로 나눠 담았습니다. 화면에 쓰이는 글자 조각만 받습니다. SIL Open Font License 1.1이며 원문은 `fonts/LICENSE.txt`에 있습니다.
