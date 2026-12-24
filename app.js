@@ -4,6 +4,7 @@ function icon(n,w=21){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 
 const graphic=(s,v=64)=>'<svg viewBox="0 0 '+v+' '+v+'" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
 const logo=graphic('<g fill="currentColor"><path d="M7 36C3 30 9 19 19 15C30 11 40 13 43 21C46 30 39 37 25 39C16 41 10 40 7 36Z"/><path d="M5 48Q18 43 32 44Q52 39 59 44C66 50 45 56 29 56C11 57-4 54 5 48M12 50C18 54 48 51 52 46Q27 51 12 50" fill-rule="evenodd"/><ellipse cx="53" cy="15" rx="4" ry="7" transform="rotate(32 53 15)"/><circle cx="59" cy="27" r="3"/></g><g fill="white"><ellipse cx="25" cy="25" rx="2.3" ry="3.3"/><ellipse cx="35" cy="23" rx="2.3" ry="3.3"/></g>');
 const art={
+beer:graphic('<path d="M43 27h6c5 0 8 3 8 8v5c0 5-3 8-8 8h-6" stroke="#c98a2b" stroke-width="6"/><path d="M11 21h34v32c0 4-3 7-7 7H18c-4 0-7-3-7-7Z" fill="#d98518"/><path d="M11 19h34v31c0 4-3 7-7 7H18c-4 0-7-3-7-7Z" fill="#ffb72e"/><path d="M20 29v19M28 29v19M36 29v19" stroke="#ffd97a" stroke-width="4" stroke-linecap="round"/><path d="M8 20c0-5 4-8 8-7 2-6 11-8 15-3 5-4 13-1 13 5 5 0 6 9 0 10-3 1-5-1-5-1s-3 5-8 3c-3 4-9 3-10-1-6 4-13 0-13-6Z" fill="#fff6df"/><path d="M13 21c1 3 5 4 9 1 2 4 7 4 9 1 4 2 8 0 8-3" stroke="#ecd9ae" stroke-width="2.5" stroke-linecap="round"/>'),
 star:graphic('<path d="M32.0 13.5L39.2 25.6L52.9 28.7L43.6 39.3L44.9 53.3L32.0 47.7L19.1 53.3L20.4 39.3L11.1 28.7L24.8 25.6Z" fill="#e58a1c" stroke="#e58a1c" stroke-width="8" stroke-linejoin="round"/><path d="M32.0 10.0L39.2 22.1L52.9 25.2L43.6 35.8L44.9 49.8L32.0 44.2L19.1 49.8L20.4 35.8L11.1 25.2L24.8 22.1Z" fill="#ffcb3d" stroke="#ffcb3d" stroke-width="8" stroke-linejoin="round"/><path d="M17.5 27.5 25 26.2l3-6.4" stroke="#fff3bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
 buoy:graphic('<circle cx="32" cy="33" r="19.5" stroke="#b93a2b" stroke-width="14.5"/><path d="M49.2 42.2A19.5 19.5 0 0 1 41.2 50.2" stroke="#d9c7a4" stroke-width="14.5"/><path d="M22.8 50.2A19.5 19.5 0 0 1 14.8 42.2" stroke="#d9c7a4" stroke-width="14.5"/><path d="M14.8 23.8A19.5 19.5 0 0 1 22.8 15.8" stroke="#d9c7a4" stroke-width="14.5"/><path d="M41.2 15.8A19.5 19.5 0 0 1 49.2 23.8" stroke="#d9c7a4" stroke-width="14.5"/><circle cx="32" cy="30" r="19.5" stroke="#ff634a" stroke-width="14.5"/><path d="M49.2 39.2A19.5 19.5 0 0 1 41.2 47.2" stroke="#fff6e2" stroke-width="14.5"/><path d="M22.8 47.2A19.5 19.5 0 0 1 14.8 39.2" stroke="#fff6e2" stroke-width="14.5"/><path d="M14.8 20.8A19.5 19.5 0 0 1 22.8 12.8" stroke="#fff6e2" stroke-width="14.5"/><path d="M41.2 12.8A19.5 19.5 0 0 1 49.2 20.8" stroke="#fff6e2" stroke-width="14.5"/><path d="M10.8 23.9A22.1 22.1 0 0 1 13.7 17.6" stroke="#ffa48f" stroke-width="3" stroke-linecap="round"/><path d="M23.0 9.8A22.1 22.1 0 0 1 28.9 8.1" stroke="#ffa48f" stroke-width="3" stroke-linecap="round"/>'),
 wheel:graphic('<path d="M48.5 43.0L54.1 46.2M32.0 52.5L32.0 59.0M15.5 43.0L9.9 46.3M15.5 24.0L9.9 20.7M32.0 14.5L32.0 8.0M48.5 24.0L54.1 20.8" stroke="#a54d24" stroke-width="6.6" stroke-linecap="round"/><circle cx="32" cy="33.5" r="17" stroke="#a54d24" stroke-width="6.5"/><path d="M32.0 30.0L45.9 38.0M32.0 30.0L32.0 46.0M32.0 30.0L18.1 38.0M32.0 30.0L18.1 22.0M32.0 30.0L32.0 14.0M32.0 30.0L45.9 22.0" stroke="#dd863c" stroke-width="3.6"/><path d="M48.5 39.5L54.1 42.8M32.0 49.0L32.0 55.5M15.5 39.5L9.9 42.8M15.5 20.5L9.9 17.2M32.0 11.0L32.0 4.5M48.5 20.5L54.1 17.3" stroke="#ffac28" stroke-width="6.6" stroke-linecap="round"/><circle cx="32" cy="30" r="17" stroke="#dd863c" stroke-width="6.5"/><circle cx="32" cy="30" r="5" fill="#ffac28"/>'),
@@ -93,7 +94,7 @@ row=(a,b='',cl='')=>'<div class="row '+cl+'">'+a+b+'</div>',
 tags=a=>'<div class="tags">'+a.map(t=>'<span class="chip">#'+esc(t)+'</span>').join('')+'</div>',
 opt=(sym,label,desc,cmd)=>btn('<span class="square">'+icon(sym)+'</span><span class="grow">'+label+(desc?'<small>'+desc+'</small>':'')+'</span>'+icon('ChevronRight',18),cmd,'wide option'),
 toggle=(t,cmd,on)=>btn(t,cmd,'filter '+(on?'on':'')),
-photo=(n,cl='')=>{if(typeof n==='string')return '<div role="img" aria-label="직접 올린 사진" class="photo own '+cl+'" style="background-image:url('+esc(n)+')"></div>';const face=n>8,k=face?(n-9)%4:n,w=face?2:3;return '<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(face?'people'+['','2','3'][Math.floor((n-9)/4)]:'days')+'.webp);background-size:'+(w*100+(face?2:3))+'%;background-position:'+k%w*100/(w-1)+'% '+Math.floor(k/w)*100/(w-1)+'%"></div>'};
+photo=(n,cl='')=>{if(Array.isArray(n)){const [k,z,x,y]=n,at=(c,f)=>(c+f)*z/(3*z-1)*100;return '<div role="img" aria-label="나들이 사진" class="photo '+cl+'" style="background-image:url(days.webp);background-size:'+300*z+'%;background-position:'+at(k%3,x)+'% '+at(Math.floor(k/3),y)+'%"></div>'}if(typeof n==='string')return '<div role="img" aria-label="직접 올린 사진" class="photo own '+cl+'" style="background-image:url('+esc(n)+')"></div>';const face=n>8,k=face?(n-9)%4:n,w=face?2:3;return '<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(face?'people'+['','2','3'][Math.floor((n-9)/4)]:'days')+'.webp);background-size:'+(w*100+(face?2:3))+'%;background-position:'+k%w*100/(w-1)+'% '+Math.floor(k/w)*100/(w-1)+'%"></div>'};
 function toast(t,action=null){let el=$('#toast');el.textContent=t;if(action)el.insertAdjacentHTML('beforeend',btn(action[0],action[1],'toastAction'));el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',action?5000:2600)}
 const brands={mint:'민트',coral:'코랄',lavender:'라벤더',blue:'블루'};
 function applyBrand(){
@@ -247,7 +248,7 @@ function notices(at=0){
 function header(){
  // Looking around someone's island from the outings is still an island, not the list.
  const listing=tab==='feed'&&!who;
- $('#head').innerHTML=(listing&&feedView==='mine'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').innerHTML=(listing&&feedView!=='browse'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
  $('#head').className=tab==='chat'?'paged room':listing?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
@@ -838,15 +839,26 @@ function turnStone(){
 }
 
 const today=new Date(),dates=Array.from({length:14},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i)),weekday=d=>'일월화수목금토'[d.getDay()],day=i=>{let d=dates[i]||today;return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+weekday(d)+')'},weekend=i=>[0,6].includes(dates[i].getDay()),nextDay=n=>dates.findIndex((d,i)=>d.getDay()===n&&i>0);
+// What members write is how they would say it to one person. gu is the district, cats the shelves it sits on.
 let trips=[
-['성수에서 작은 전시 보고 커피 한 잔','성수동','전시',1,nextDay(3),'14:00','1시간','25,000원','천천히 둘러보고 서로 가장 좋았던 그림 한 점씩 이야기해요.'],
-['한강에서 가볍게 달리고 시원한 맥주 한 잔','잠실 한강공원','러닝',0,null,'19:00','2시간','15,000원','강변을 따라 3km를 가볍게 달려요. 걷는 구간이 있어도 좋아요.'],
-['갓 구운 빵을 찾아 송리단길 한 바퀴','송리단길','카페',4,nextDay(6),'11:00','1시간','12,000원','소금빵과 크루아상을 하나씩 골라서 커피랑 먹어요.'],
-['친구랑 넷이서, 연남동 LP 바','연남동','음악',3,nextDay(5),'19:30','2시간 이상','30,000원','각자 좋아하는 노래 한 곡씩 신청해요. 친구와 한 팀으로 만나요.',true],
-['석촌호수 산책하며 사진 한 장','석촌호수','산책',0,null,'16:00','40분','무료','서호를 한 바퀴 돌면서 마음에 드는 풍경을 담아봐요.'],
-['둘이 만드는 하나뿐인 나만의 컵','해방촌','공예',5,nextDay(0),'13:00','1시간 30분','40,000원','처음이어도 괜찮아요. 같이 물레 체험하고 컵을 만들어요.']
-].map(([title,area,tag,host,date,time,duration,cost,desc,team=false],id)=>({title,area,tag,host,date,time,duration,cost,desc,team,id,pic:id,official:!host}));
-let filter='전체',feedView='browse',browseTop=0,draftDays=[],scheduleMode='prefs',meeting=null,threadId='',pending=null;
+{title:'성수에서 작은 전시 보고 커피 한 잔',area:'성수동',gu:'성동구',tag:'전시',cats:['art','cafe'],host:1,date:nextDay(3),time:'14:00',duration:'1시간',mood:'가볍게',cost:'25,000원',say:'전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.',desc:'한 바퀴는 각자 보고, 한 바퀴는 같이 봐요. 나와서 근처 카페로 가요.'},
+{title:'한강 달리고 맥주 한 잔',area:'잠실 한강공원',gu:'송파구',tag:'러닝',cats:['sport','drink'],host:0,date:null,time:'19:00',duration:'2시간',cost:'15,000원',desc:'강변을 따라 3km를 가볍게 달려요. 걷는 구간이 있어도 좋아요.'},
+{title:'갓 구운 빵을 찾아 송리단길 한 바퀴',area:'송리단길',gu:'송파구',tag:'카페',cats:['cafe','food'],host:4,date:nextDay(6),time:'11:00',duration:'1시간',mood:'가볍게',cost:'12,000원',say:'빵집 세 군데만 같이 돌아요. 혼자 가면 많이 못 먹어서요.',desc:'소금빵이랑 크루아상을 하나씩 골라서 반씩 나눠 먹어요.'},
+{title:'친구랑 넷이서, 연남동 LP 바',area:'연남동',gu:'마포구',tag:'음악',cats:['drink','talk'],host:3,date:nextDay(5),time:'19:30',duration:'2시간 이상',mood:'왁자지껄',cost:'30,000원',say:'각자 요즘 제일 많이 듣는 노래 한 곡씩 신청해요. 제 신청곡은 비밀이에요.',desc:'친구와 한 팀으로 만나요. 네 곡이 다 나오면 한 잔 더 할지 정해요.',team:true},
+{title:'석촌호수에서 사진 한 장',area:'석촌호수',gu:'송파구',tag:'산책',cats:['walk'],host:0,date:null,time:'16:00',duration:'40분',cost:'무료',desc:'서호를 한 바퀴 돌면서 마음에 드는 풍경을 담아봐요.'},
+{title:'둘이 만드는 하나뿐인 나만의 컵',area:'해방촌',gu:'용산구',tag:'공예',cats:['hobby','play'],host:5,date:nextDay(0),time:'13:00',duration:'1시간 30분',mood:'천천히',cost:'40,000원',say:'컵 하나씩 만들어서 서로 바꿔 가질래요? 삐뚤어도 평생 쓸게요.',desc:'처음이어도 괜찮아요. 물레 체험하고 굽는 건 공방에 맡겨요.'},
+{title:'작은 갤러리 두 곳 산책',area:'서촌',gu:'종로구',tag:'전시',cats:['art','walk'],host:0,date:null,time:'14:00',duration:'2시간',cost:'무료',pic:[0,1.75,.27,.22],desc:'골목 안 작은 갤러리 두 곳을 천천히 둘러봐요.'},
+{title:'빵집에서 늦은 아침',area:'망원동',gu:'마포구',tag:'카페',cats:['cafe','food'],host:0,date:null,time:'11:00',duration:'1시간',cost:'12,000원',pic:[2,1.6,.06,.24],desc:'갓 나온 빵이랑 커피로 늦은 아침을 먹어요.'},
+{title:'노래 좋은 바에서 한 잔',area:'을지로',gu:'중구',tag:'음악',cats:['drink','talk'],host:0,date:null,time:'20:00',duration:'2시간',cost:'25,000원',pic:[3,1.7,.4,.34],desc:'음악 소리가 대화보다 작은 바에서 한 잔 해요.'},
+{title:'퇴근하고 뚝섬 한강 3km',area:'뚝섬 한강공원',gu:'광진구',tag:'러닝',cats:['sport'],host:2,date:nextDay(2),time:'19:30',duration:'1시간',mood:'가볍게',cost:'무료',pic:1,say:'한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.',desc:'중간에 걸어도 돼요. 다 뛰면 편의점 앞에서 이온 음료 한 잔!'},
+{title:'망원동 조용한 와인바',area:'망원동',gu:'마포구',tag:'음악',cats:['talk','drink'],host:3,date:nextDay(4),time:'20:00',duration:'2시간',mood:'차분하게',cost:'30,000원',pic:[3,1.5,.02,.3],say:'요즘 무슨 생각하면서 사세요? 조용한 데서 천천히 이야기해 보고 싶어요.',desc:'한 잔씩만 시켜두고 오래 앉아 있어요. 술을 못 마셔도 괜찮아요.'}
+].map((o,id)=>({team:false,pic:id,...o,id,official:!o.host}));
+// Shelves use the same little things that stand on the islands.
+const cats=[['food','맛집',()=>sprite(15),2],['cafe','카페·디저트',()=>sprite(2),2],['drink','술 한잔',()=>art.beer,3],['art','문화·예술',()=>sprite(8),0],['walk','산책·나들이',()=>sprite(1),4],['sport','운동·스포츠',()=>sprite(13),1],['play','놀거리',()=>sprite(19),5],['hobby','취미·체험',()=>sprite(11),5],['talk','취향·대화',()=>sprite(7),3]],
+catOf={맛집:'food',카페:'cafe',전시:'art',영화:'art',패션:'art',산책:'walk',피크닉:'walk',강아지:'walk',바다:'walk',여행:'walk',러닝:'sport',운동:'sport',드라이브:'play',게임:'play',공예:'hobby',캠핑:'hobby',음악:'talk',독서:'talk'},
+catName=k=>cats.find(c=>c[0]===k)?.[1]||'',myCats=()=>[...new Set(me.tags.map(t=>catOf[t]).filter(Boolean))],catsOf=o=>o.cats||[catOf[o.tag]||'talk'];
+let shelf='',crowd='';
+let feedView='browse',browseTop=0,draftDays=[],scheduleMode='prefs',meeting=null,threadId='',pending=null;
 const available=id=>dates.map((_,i)=>i).filter(i=>(i+id)%3!==0||i===0),
 overlap=(id,ds=state.days)=>available(id).filter(i=>!ds.length||ds.includes(i)),
 canSee=o=>o.mine||(!state.blocked.includes(o.host)&&(!o.team||!state.blocked.includes(2))),
@@ -854,33 +866,66 @@ catalog=()=>[...state.posts,...trips].filter(canSee),findTrip=id=>Number(id)===s
 tripTime=o=>o.official?officialTime(o):(o.dateText||day(o.date))+' '+o.time,
 kind=o=>o.sample?'내가 올린 나들이 · 체험용':o.mine?'내가 올린 나들이':o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이',
 mutate=(a,x)=>{let i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1)};
-function suggestion(o){
- if(o.mine||state.prefs==='평일 낮'&&o.time>='18:00'||state.prefs==='평일 저녁'&&o.time<'18:00')return false;
- let hosts=o.official?[1,2,3,4,5,7,8,9,10,11,12]:[o.host];
- return hosts.some(id=>{let p=users[id];return !state.blocked.includes(id)&&(state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(state.area==='서울 전체'||state.area===p.area)&&(o.official?overlap(id).length>0:!state.days.length||state.days.includes(o.date))})
+// Chosen days, ages and a district narrow the list. My tastes and my neighbourhood only decide the order.
+function fits(o){
+ if(state.area!=='서울 전체'&&o.gu!==state.area)return false;
+ if(o.official)return !state.days.length||members().some(p=>overlap(p.id).length);
+ const p=users[o.host];
+ return (state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(!state.days.length||state.days.includes(o.date))&&!(state.prefs==='평일 낮'&&o.time>='18:00'||state.prefs==='평일 저녁'&&o.time<'18:00')
 }
-// The conditions only shape the recommendations, so they show up only there.
+const sameTags=o=>me.tags.filter(t=>users[o.host].tags.includes(t)),
+ score=o=>(catsOf(o).some(c=>myCats().includes(c))?3:0)+(o.gu===me.area?2:0)+(o.official?0:sameTags(o).length)+(state.days.includes(o.date)?2:0),
+ ranked=list=>list.map((o,i)=>[o,score(o),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(a=>a[0]);
+// Why this one is near the top, in words that are true of the two of us.
+function reasons(o){
+ const same=sameTags(o),mine=catsOf(o).find(c=>myCats().includes(c));
+ return [same.length?'둘 다 '+same.slice(0,2).join('·')+' 좋아해요':mine?'내가 좋아하는 '+catName(mine):'',state.days.includes(o.date)?'내가 고른 날이에요':'',o.gu===me.area?'우리 동네에서 만나요':''].filter(Boolean).slice(0,2)
+}
+const spoken=o=>{if(o.official)return tripTime(o);const h=Number(o.time.slice(0,2)),m=o.time.slice(3);return (o.dateText||day(o.date)).replace(/(\d+)월 (\d+)일 \((.)\)/,'$1/$2($3)')+' '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m==='00'?'':' '+Number(m)+'분')},
+ crowdOf=o=>o.team?'친구랑 넷이서':'둘이서',sayOf=o=>o.say||o.desc;
 function pickLine(){
- const days=state.days.length,parts=[days===1?day(state.days[0]):days?'고른 날 '+days+'일':'날짜 전체',state.prefAge==='전체'?'나이 전체':state.prefAge,state.area];
- return '<button type="button" class="pickLine" data-do="prefs" aria-label="추천 조건 바꾸기, '+esc(parts.join(', '))+'">'+icon('SlidersHorizontal',18)+'<span>'+esc(parts.join(' · '))+'</span><em>바꾸기</em></button>'
+ const days=state.days.length,parts=[state.area==='서울 전체'?me.area+' 가까운 순':state.area,days===1?brief(day(state.days[0])):days?'고른 날 '+days+'일':'날짜 전체',state.prefAge==='전체'?'':state.prefAge].filter(Boolean),kept=likedTrips().length;
+ return '<div class="feedBar"><button type="button" class="pickLine" data-do="prefs" aria-label="지역, 날짜, 나이 바꾸기. 지금은 '+esc(parts.join(', '))+'">'+icon('MapPin',18)+'<span>'+esc(parts.join(' · '))+'</span>'+icon('SlidersHorizontal',17)+'</button>'+btn(icon('Heart',18)+'찜'+(kept?' <b>'+kept+'</b>':''),'feedView:liked','keepBtn')+'</div>'
+}
+const brief=t=>t.replace(/(\d+)월 (\d+)일 \((.)\)/,'$1/$2($3)'),likedTrips=()=>catalog().filter(o=>!o.mine&&state.liked.includes(o.id)),
+ listed=()=>catalog().filter(o=>!o.mine&&!talking(o)),likeBtn=o=>ib('Heart','like:'+o.id,state.liked.includes(o.id)?'찜 취소':'찜하기','icon like '+(state.liked.includes(o.id)?'liked':''));
+const pebbles=(ids,n=3)=>'<span class="pebbles" aria-hidden="true">'+ids.slice(0,n).map(id=>avatar(users[id],26)).join('')+'</span>';
+// A place many stones want to go to. The activity leads, and no one in particular is asking.
+function wishCard(o){
+ const status=officialStatus(o),fans=interested(o),met=status?matchedPeople(o):[];
+ return '<article class="outing wishCard">'+btn(photo(o.pic,'cover')+(status?'<span class="kind wish done">'+icon(statusIcon(status),15)+status+'</span>':'')+'<div class="inside"><h3>'+esc(o.title)+'</h3><span class="where">'+icon('MapPin',14)+esc(o.area)+'</span><span class="fans">'+(status?(met.length?pebbles(met)+'날짜 맞는 사람 '+met.length+'명':'날짜 맞는 사람을 기다려요'):fans.length?pebbles(fans)+'관심 있는 돌멩이 '+fans.length+'명':'함께 갈 사람을 찾아요')+'</span></div>','trip:'+o.id,'')+likeBtn(o)+'</article>'
+}
+// A member asking someone out: the stone speaks first, and the place backs it up.
+function askCard(o){
+ const p=users[o.host],status=memberStatus(o),why=reasons(o),mate=o.team&&users[partnerOf(o,o.host)];
+ return '<article class="askCard"><div class="askHead">'+btn('<span class="askFace">'+avatar(p,54)+(mate?avatar(mate,34):'')+'</span><span class="grow"><b>'+esc(p.name)+'</b><small>'+p.age+'세 · '+esc(p.area)+(mate?' · 친구와 함께':'')+'</small></span>','trip:'+o.id,'askWho','',esc(p.name)+'님의 나들이 자세히 보기')+btn(icon('TreePalm',17)+'섬 구경','peek:'+o.id,'peek','',esc(p.name)+'님 섬 구경하기')+'</div>'+
+  btn('<span class="say">'+esc(sayOf(o))+'</span>'+photo(o.pic,'cover')+'<span class="askInfo"><span>'+icon('MapPin',16)+esc(o.area)+'</span><span>'+icon('CalendarDays',16)+spoken(o)+'</span></span><span class="askMood">'+[o.duration.replace(/ 이상$/,'')+(/이상/.test(o.duration)?' 넘게':' 정도'),crowdOf(o),o.mood].filter(Boolean).join(' · ')+'</span>'+(why.length?'<span class="why">'+icon('Sparkles',16)+why.join(' · ')+'</span>':''),'trip:'+o.id,'askBody','',esc(o.title)+' 자세히 보기')+
+  '<footer>'+btn(icon('Heart',19)+(state.liked.includes(o.id)?'찜했어요':'찜하기'),'like:'+o.id,'keepIt'+(state.liked.includes(o.id)?' liked':''))+(status?btn(icon(statusIcon(status),18)+status,'trip:'+o.id,'secondary'):btn('같이 갈래요','ask:'+o.id,'primary'))+'</footer></article>'
 }
 function feed(){
- const slid=$('#page .picks')?.scrollLeft||0;
- const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1>'+(mine?'':'<p>쉬는 날, 무엇을 함께 해볼까요?</p>')+'</div>'+btn('나들이 올리기','newTrip','secondary','Plus')+'</div>';
+ const keep=['.shelves','.wishRow'].map(q=>[q,$('#page '+q)?.scrollLeft||0]),sub={mine:'내 나들이',wish:'돌멩이들이 가고 싶은 곳',liked:'찜한 나들이'}[feedView];
+ const top='<div class="wrap feedWrap"><div class="spread feedHead"><div><h1>'+(sub||'나들이')+'</h1>'+(sub?feedView==='wish'?'<p>날짜를 고르면 같이 갈 사람을 찾아줘요.</p>':'':'<p>쉬는 날, 누구와 무엇을 해볼까요?</p>')+'</div>'+(feedView==='wish'||feedView==='liked'?'':btn('나들이 올리기','newTrip','secondary','Plus'))+'</div>';
  // Two buttons at the bottom, like on my island. My outings keep only the inbox and go back from the top left.
  const dock='<div class="homeDock feedDock">'+btn('나의 섬 가기','go:island','secondary','Undo2')+btn('내 나들이','feedView:mine','primary'+(tripNews()?' hasNews':''),'CalendarCheck')+'</div>';
- if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>';return}
- const picks={전체:()=>true,추천:suggestion,'가고 싶어요':o=>o.official,'1:1':o=>!o.official&&!o.team,'2:2':o=>o.team,찜:o=>state.liked.includes(o.id)};
+ const put=html=>{$('#page').innerHTML=top+html+'</div>'+(sub?'':dock);for(const [q,x] of keep){const el=$('#page '+q);if(el)el.scrollLeft=x}};
+ if(feedView==='mine')return put('<div class="myTrips">'+myTrips()+'</div>');
  // My own proposals live in my outings, and so does an outing once the two of us have started talking.
- let list=catalog().filter(o=>!o.mine&&!talking(o)&&picks[filter](o));
- if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
- $('#page').innerHTML=top+'<div class="tags picks">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+'</div>'+(filter==='추천'?pickLine():'')+'<div class="feedList">'+(list.map(o=>{
- let p=o.mine?me:users[o.host],status=o.official?officialStatus(o):memberStatus(o);
- return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(o.official?' wish':'')+(status?' done':'')+'">'+(status?icon(statusIcon(status),15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(o.official&&status&&state.joined[o.id]?.days?.length?pickedDays(o):tripTime(o))+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>','<span class="hostName">'+(!status?(interested(o).length?'관심 있는 사람 '+interested(o).length+'명':'함께 갈 사람을 찾아요'):matchedPeople(o).length?'날짜 맞는 사람 '+matchedPeople(o).length+'명':'날짜 맞는 사람을 기다려요')+'</span>'):row(avatar(p,39),'<span class="hostName">'+hostTag+esc(p.name)+'<small>'+p.age+'세</small></span>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'찜 취소':'찜하기','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
- }).join('')||empty('해당하는 나들이가 없어요.','모든 나들이 보기','filter:전체'))+'</div></div>'+dock;
- // Keep the row where it was, and the chosen filter in sight.
- const strip=$('#page .picks'),on=strip.querySelector('.on');
- strip.scrollLeft=Math.max(slid,on.offsetLeft+on.offsetWidth-strip.offsetLeft-strip.clientWidth+24)
+ if(feedView==='wish')return put(shelves()+'<div class="feedList">'+(ranked(listed().filter(o=>o.official&&onShelf(o))).map(wishCard).join('')||empty('이 취향으로 가고 싶은 곳은 아직 없어요.','전체 보기','shelf:'))+'</div>');
+ if(feedView==='liked')return put('<div class="feedList">'+(likedTrips().map(o=>o.official?wishCard(o):askCard(o)).join('')||empty('마음에 드는 나들이에 하트를 눌러보세요.','나들이 둘러보기','feedView:browse'))+'</div>');
+ const wishes=ranked(listed().filter(o=>o.official&&fits(o)&&onShelf(o))),asks=ranked(listed().filter(o=>!o.official&&fits(o))),
+  here=asks.filter(o=>onShelf(o)&&(!crowd||!!o.team===(crowd==='2'))),others=asks.filter(o=>!onShelf(o)).slice(0,3),
+  people='<div class="crowd" role="group" aria-label="인원">'+[['','전체'],['1','1:1'],['2','2:2']].map(([k,t])=>'<button type="button" data-do="crowd:'+k+'" aria-pressed="'+(crowd===k)+'">'+t+'</button>').join('')+'</div>';
+ put(pickLine()+shelves()+
+  (wishes.length?'<section class="wishes"><div class="secHead"><h2>요즘 돌멩이들이 가고 싶은 곳</h2>'+btn('전체보기'+icon('ChevronRight',16),'feedView:wish','more')+'</div><div class="wishRow">'+wishes.map(wishCard).join('')+'</div></section>':'')+
+  '<section class="asks"><div class="secHead"><div><h2>'+(shelf?catName(shelf)+', 같이 갈래요?':'나와 잘 맞는 나들이')+'</h2><p>'+(shelf?'돌멩이들이 직접 말을 걸었어요.':'취향과 동네가 가까운 순서예요.')+'</p></div>'+people+'</div><div class="feedList">'+
+  (here.map(askCard).join('')||'<div class="empty stack">'+calm(asks.length?'아직 올라온 나들이가 없어요.<br>먼저 말을 걸어볼까요?':'이 조건에 맞는 나들이가 없어요.')+(asks.length?btn('나들이 올리기','newTrip','secondary','Plus'):btn('조건 바꾸기','prefs','secondary','SlidersHorizontal'))+'</div>')+'</div>'+
+  (!here.length&&others.length&&shelf?'<h3 class="alsoHead">이런 나들이는 어때요?</h3><div class="feedList">'+others.map(askCard).join('')+'</div>':'')+'</section>')
+}
+const onShelf=o=>!shelf||catsOf(o).includes(shelf);
+// Everything first, then what I like, then the rest. Nothing is hidden until I pick a shelf.
+function shelves(){
+ const mine=myCats(),all=[...cats].sort((a,b)=>mine.includes(b[0])-mine.includes(a[0]));
+ return '<div class="shelves" role="group" aria-label="취향">'+[['','전체',()=>art.wheel],...all].map(([k,t,pic])=>'<button type="button" data-do="shelf:'+k+'" aria-pressed="'+(shelf===k)+'"'+(mine.includes(k)?' aria-label="'+t+', 내 취향"':'')+'><i>'+pic()+(mine.includes(k)?'<b>'+icon('Heart',10)+'</b>':'')+'</i>'+t+'</button>').join('')+'</div>'
 }
 // Still water: the same wave wherever there is nothing yet.
 function calm(txt,small=false){return '<div class="calm'+(small?' small':'')+'"><span>'+icon('Waves',small?24:34)+'</span><p>'+txt+'</p></div>'}
@@ -890,11 +935,15 @@ function detail(o){
  if(!o)return;selection=o;let host=users[o.host],applied=state.joined[o.id],old=state.chats.find(c=>c.trip?.id===o.id&&!c.left);
  const going=chatOf(o);if(going&&!state.withdraw.includes(o.id))return togetherDetail(o,going);
  if(o.official&&applied&&!old&&!state.withdraw.includes(o.id))return appliedDetail(o);
- let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
+ const asking=!o.official;
+ let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2>'+(o.desc?'<p class="muted">'+esc(o.desc)+'</p>':'')+'<div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',[o.duration,crowdOf(o),o.mood,esc(o.cost)].filter(Boolean).join(' · ')]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
  // After a one-to-one application the host has already turned around, so show the face.
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
- if(met)body=body.replace('<div class="surface stack">','<div class="row hostRow">'+btn(photo(host.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+host.id,'faceButton','',host.name+'님 사진 크게 보기')+'<div class="grow"><b>'+hostTag+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div>'+btn(icon('TreePalm',22),'member:'+host.id,'hostVisit','',host.name+'님 섬 둘러보기')+'</div>'+'<div class="surface stack">');
- else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+hostTag+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div>'+icon('TreePalm'),'member:'+host.id,'wide option','',host.name+', '+host.age+'세, 올린 사람. 섬 둘러보기');
+ if(asking){
+  const h=o.mine?me:host,mate=o.team&&users[o.mine?6:partnerOf(o,o.host)],why=o.mine?[]:reasons(o);
+  body='<section class="askTop"><div class="row">'+(met?btn(photo(h.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+h.id,'faceButton','',h.name+'님 사진 크게 보기'):'<span class="askFace">'+avatar(h,66)+(mate?avatar(mate,38):'')+'</span>')+'<div class="grow"><b>'+hostTag+esc(h.name)+'</b><small>'+h.age+'세 · '+esc(h.area)+(mate?' · 친구와 함께':'')+'</small></div></div><p class="say">'+esc(sayOf(o))+'</p>'+(why.length?'<span class="why">'+icon('Sparkles',16)+why.join(' · ')+'</span>':'')+'</section>'+body;
+  if(!o.mine)body+=btn('<i>'+icon('TreePalm',21)+'</i><div class="grow"><b>'+host.name+'님의 섬 구경하기</b><small>'+host.bio+'</small></div>'+icon('ChevronRight',18),'member:'+host.id,'wide option islandLink')
+ }
  if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">정해진 모임이 아니에요. 갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여줘요. 날짜가 맞는 사람끼리는 얼굴을 볼 수 있고, 고른 날짜는 공개되지 않아요.</p>';
  if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
@@ -928,15 +977,28 @@ function togetherDetail(o,c){
   btn(avatar(p,50)+'<div class="grow"><b>'+p.name+'의 섬</b><small>'+p.bio+'</small></div>'+icon('TreePalm'),'member:'+p.id,'wide option','',p.name+'님 섬 둘러보기')+
   btn(p.name+'님과 대화하기','room:'+c.id,'primary','MessageCircle')+btn('닫기','close','quiet'))
 }
+// Openers to borrow when the first line will not come.
+const openers={food:['이 집 떡볶이는 둘이 가야 다 먹어요. 같이 도전할래요?','맛집 줄 서는 동안 수다 떨 사람 구해요. 줄은 제가 설게요.'],cafe:['빵집 세 군데만 같이 돌아요. 혼자 가면 많이 못 먹어서요.','창가 자리 맡아둘게요. 커피 한 잔 하면서 얘기해요.'],drink:['퇴근하고 맥주 한잔할래요? 오늘 있었던 일 서로 얘기하면서요.','딱 한 잔만 해요. 안주는 하나씩 골라요.'],art:['전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.','영화 보고 나서 결말 얘기할 사람이 필요해요.'],walk:['커피 하나씩 들고 한 바퀴만 걸어요. 말이 없어도 괜찮아요.','노을 지는 시간에 맞춰서 같이 걸을래요?'],sport:['한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.','클라이밍 처음인데 같이 처음 해볼 사람?'],play:['보드게임 한 판 해요. 지는 사람이 음료 사기!','방탈출 하고 싶은데 저 겁이 많아요. 앞장서 주실 분?'],hobby:['컵 하나씩 만들어서 서로 바꿔 가질래요?','둘 다 처음인 걸 하나 배워보고 싶어요.'],talk:['요즘 무슨 생각하면서 사세요? 조용한 데서 이야기해 보고 싶어요.','요즘 제일 많이 듣는 노래 하나씩 들려주기 해요.']};
+let writing=null;
+const moods=[['가볍게','1시간'],['취향 나누며','1시간 30분'],['천천히','2시간 이상']];
 function newTrip(){
- sheet('나들이 올리기',field('같이 하고 싶은 일','title','',42)+field('만날 장소','area','',26)+sel('활동','tag',trips.map(o=>o.tag))+
- whenRow(sel('날짜','day',dates.map((_,i)=>day(i)),day(new Date().getHours()>=14?1:0)))+sel('데이트 스타일','duration',['잠깐 가볍게 · 1시간','취향을 함께 · 1시간 30분','천천히 알아가기 · 2시간 이상'])+row(sel('인원','team',['1:1','친구와 2:2']),field('예상 비용','cost','무료',14))+'<p class="small">이 브라우저에서만 보이는 나들이예요. 2:2는 가상 친구 다희와 함께해요.</p>'+btn('나들이 올리기','post'))
+ writing={cat:shelf||myCats()[0]||'cafe',n:-1};
+ sheet('나들이 올리기','<div class="writeSay"><span class="askFace">'+avatar(me,54)+'</span><label><textarea id="say" class="grows" rows="2" maxlength="80" aria-label="상대에게 건네는 말" placeholder="한 사람에게 말을 걸듯 써보세요"></textarea></label></div><div class="sayHelp"><small>어떤 사람인지 느껴질수록 답이 잘 와요.</small>'+btn('예시 보기','opener','chipBtn','Dices')+'</div>'+
+ '<div class="field"><b>무엇을 할까요?</b><div class="tags catPick" role="radiogroup" aria-label="무엇을 할까요?">'+cats.map(([k,t])=>'<button type="button" role="radio" class="filter" data-do="tripCat:'+k+'" aria-checked="'+(k===writing.cat)+'">'+t+'</button>').join('')+'</div></div>'+
+ field('어디서 만날까요?','area','',26)+whenRow(sel('날짜','day',dates.map((_,i)=>day(i)),day(new Date().getHours()>=14?1:0)))+
+ sel('어떤 분위기로','duration',moods.map(([m,d])=>m+' · '+d+(d.includes('이상')?'':' 정도')))+row(sel('인원','team',['둘이서','친구랑 넷이서']),field('예상 비용','cost','각자 먹은 만큼',14))+
+ '<p class="small">둘이서 하는 나들이는 ‘같이 갈래요’를 누른 사람에게 내 얼굴이 보여요. 체험에서는 이 브라우저에만 올라가요.</p>'+btn('나들이 올리기','post'))
+}
+function opener(){
+ const list=openers[writing.cat];writing.n=(writing.n+1)%list.length;
+ const el=$('#say');el.value=list[writing.n];growField(el)
 }
 function post(){
- let title=val('title'),area=val('area'),date=$('#day').selectedIndex,time=val('time'),cost=val('cost'),team=$('#team').selectedIndex===1;
- if(!title||!area||!time||!cost)return toast('빈칸을 채워 주세요.');
+ const say=val('say'),area=val('area'),date=$('#day').selectedIndex,time=val('time'),cost=val('cost'),team=$('#team').selectedIndex===1,[mood,duration]=moods[$('#duration').selectedIndex],[key,name,,pic]=cats.find(c=>c[0]===writing.cat);
+ if(!say){$('#say').focus();return toast('상대에게 건넬 한마디를 적어 주세요.')}
+ if(!area||!time||!cost)return toast('빈칸을 채워 주세요.');
  if(!date&&time<=new Date().toTimeString().slice(0,5))return toast('지금보다 늦은 시간을 선택해 주세요.');
- let o={id:Date.now(),title,area,date,dateText:day(date),time,tag:val('tag'),cost,duration:val('duration').split(' · ')[1],mine:true,host:0,pic:$('#tag').selectedIndex,desc:'이 시간을 함께할 돌멩이를 기다려요.',team};
+ let o={id:Date.now(),title:area+'에서 '+name,area,date,dateText:day(date),time,tag:name,cats:[key],say,mood,cost,duration,mine:true,host:0,pic,desc:'',team};
  if(team)state.buddy=true;state.posts.unshift(o);save();feedView='mine';go('feed');detail(o)
 }
 // Official outings store local calendar dates as well as the indices used by matching.
@@ -1062,10 +1124,10 @@ function schedules(mode,source=''){
  draftDays=[...(pref?state.days:entry?.days||state.days)];
  const start=pref?'<div class="tags">'+['모든 날','평일 낮','평일 저녁','주말','오늘'].map((t,i)=>btn(t,'preset:'+i,'filter')).join('')+'</div>':
   '<div><h3>'+esc(o.title)+'</h3><small>'+esc(o.area)+'</small></div>';
- const calendar='<b>앞으로 2주 · 여러 날 선택 가능</b><div id="calendar">'+dayGrid(draftDays)+'</div><small>선택한 날짜는 나만 볼 수 있어요.</small>';
- const prefs=pref?sel('연령대','ages',['전체','30~32세','33~35세'],state.prefAge)+sel('생활권','where',['서울 전체',...new Set(members().map(p=>p.area))],state.area)+opt('Heart','내 취향 바꾸기',me.tags.map(esc).join(' · '),'editProfile'):'';
- const action=pref?btn('추천 받기','saveDates'):'<button type="button" class="primary" data-do="saveDates" '+(draftDays.length?'':'disabled')+'>'+dateAction()+'</button>';
- sheet(pref?'나들이 추천 설정':entry?'날짜 변경':'언제 갈 수 있나요?',start+calendar+prefs+action+(entry?btn('그대로 둘게요','back','quiet'):''),pref?null:()=>outingBack(o,source))
+ const calendar='<b>앞으로 2주 · 여러 날 선택 가능</b><div id="calendar">'+dayGrid(draftDays)+'</div><small>선택한 날짜는 나만 볼 수 있어요.'+(pref?' 고르지 않으면 모든 날을 보여드려요.':'')+'</small>';
+ const prefs=pref?sel('연령대','ages',['전체','30~32세','33~35세'],state.prefAge)+sel('만날 동네','where',[me.area+' 가까운 순으로 모두',...new Set([...trips.map(o=>o.gu),...state.area==='서울 전체'?[]:[state.area]])],state.area)+opt('Heart','내 취향 바꾸기',me.tags.map(esc).join(' · '),'editProfile'):'';
+ const action=pref?btn('이 조건으로 볼게요','saveDates'):'<button type="button" class="primary" data-do="saveDates" '+(draftDays.length?'':'disabled')+'>'+dateAction()+'</button>';
+ sheet(pref?'나들이 조건':entry?'날짜 변경':'언제 갈 수 있나요?',start+calendar+prefs+action+(entry?btn('그대로 둘게요','back','quiet'):''),pref?null:()=>outingBack(o,source))
 }
 function officials(){
  const o=selection;
@@ -1097,7 +1159,7 @@ function applied(){
  sheet('신청을 보냈어요',row(o.team?avatar(p,62):btn(photo(p.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+p.id,'faceButton','',p.name+'님 사진 크게 보기'),'<div><h3>'+esc(o.title)+'</h3><small>'+(o.team?'':p.name+'님 · ')+tripTime(o)+'</small></div>')+'<div class="hintbox applyNote"><p>'+(o.team?'상대 팀':p.name+'님')+'의 답을 기다리고 있어요.</p><p>답이 오면 알려드려요.</p></div>'+waitingActions())
 }
 // The sample stays private to My proposals and never appears in discovery.
-const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
+const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,mood:'천천히',say:'호수 한 바퀴만 같이 걸어요. 걷다 보면 할 말이 생기더라고요.',desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
 const notes={1:'그날 시간 비워뒀어요. 끝나고 근처 카페도 같이 갈까요?',4:'저도 해보고 싶었어요! 근처에 아는 빵집이 하나 있어요.',5:'편하게 이야기하면서 같이 보내는 오후면 좋겠어요.'};
 const partnerOf=(trip,id)=>trip?.mine&&id===4?5:2;
 function applicants(o){
@@ -1528,7 +1590,8 @@ function dispatch(cmd){
  case 'return':if(from==='room'){const base=lastBase;room(threadId);lastBase=base;return}
  if(from==='member'||from==='official'){
   // Back to the same sheet, with it and the list behind it where they were.
-  const src=from,at=leftAt;go('feed');newsOpening=!!at?.news;src==='official'?officials():detail(o);newsOpening=false;
+  const src=from,at=leftAt;go('feed');if(at?.list){$('#page').scrollTop=at.page;return}
+  newsOpening=!!at?.news;src==='official'?officials():detail(o);newsOpening=false;
   if(at){$('#page').scrollTop=at.page;$('#sheet>.sheetContent').scrollTop=at.sheet}
   return
  }go('island');return dispatch('favorites')
@@ -1540,15 +1603,20 @@ function dispatch(cmd){
  case 'trip':return detail(findTrip(b));
  case 'newTrip':return newTrip();
  case 'post':return post();
- case 'filter':filter=b.replace('대',':');return feed();
+ case 'opener':return opener();
+ case 'tripCat':writing.cat=b;writing.n=-1;all('.catPick button').forEach(el=>el.setAttribute('aria-checked',String(el.dataset.do===cmd)));return;
+ case 'shelf':shelf=b;feed();{const row=$('.shelves'),on=row?.querySelector('[aria-pressed=true]');if(on)row.scrollLeft=on.offsetLeft-row.offsetLeft-row.clientWidth/2+on.offsetWidth/2}return;
+ case 'crowd':crowd=b;return feed();
+ case 'ask':selection=findTrip(b);return apply();
+ case 'peek':selection=findTrip(b);leftAt={page:$('#page').scrollTop,sheet:0,list:true,view:feedView};return visit(selection.host,'member');
  case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();if(state.liked.includes(id))$('.like[data-do="like:'+id+'"]')?.classList.add('justLiked');return toast(state.liked.includes(id)?'찜했어요.':'찜을 취소했어요.');
  case 'member':case 'official':leftAt={page:$('#page').scrollTop,sheet:$('#sheet>.sheetContent')?.scrollTop||0,news:!!newsRoot};visit(id,a);if(a==='official')greet();return;
  case 'prefs':return schedules('prefs');
  case 'dates':return schedules('trip',b);
  case 'preset':state.prefs=['언제나','평일 낮','평일 저녁','주말','오늘'][id];draftDays=dates.map((_,i)=>i).filter(i=>id===0||([1,2].includes(id)&&!weekend(i))||id===3&&weekend(i)||id===4&&!i);$('#calendar').innerHTML=dayGrid(draftDays);return toast(state.prefs+' 선택');
  case 'day':return updateDays(id);
- case 'saveDates':if(!draftDays.length)return toast('하루 이상 골라 주세요.');draftDays.sort((a,b)=>a-b);
- if(scheduleMode==='prefs'){state.days=[...draftDays];state.area=val('where');state.prefAge=val('ages');save();filter='추천';feedView='browse';return go('feed')}
+ case 'saveDates':if(!draftDays.length&&scheduleMode!=='prefs')return toast('하루 이상 골라 주세요.');draftDays.sort((a,b)=>a-b);
+ if(scheduleMode==='prefs'){const where=$('#where').selectedIndex;state.days=draftDays.length===dates.length?[]:[...draftDays];state.area=where?val('where'):'서울 전체';state.prefAge=val('ages');save();feedView='browse';return go('feed')}
  return saveApplication(o);
  case 'cancelOfficial':return requestCancellation(o,b);
  case 'cancelOfficialYes':return cancelOfficial(o,id);
