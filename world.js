@@ -286,8 +286,8 @@ function pebble(i,{hat,glasses},sad=false){
    const m=[.52*strand(v1+.04,.102)+.27*strand(v1-.12,.06),.93*strand(v1+.43,.105)+.36*strand(v1+.26,.047),.56*strand(t-.62*x-.11*g-.25,.14)+.35*strand(t-.66*x-.08*g+.25,.12),max(0,speck-.35),max(0,speck-.694)*2.48,clamp((t+.24*g+.09*speck-.18)*2.9,0,.93),.6*strand(t+.5*x+.1*g+.1,.12)+.3*strand(t+.5*x-.3,.05)][i]
    const grain=(i===3?.062:.034)*speck+.043*g
    const r=z>.1?hypot((abs(x-lean*faceY)-gap)/ox,(y-h*faceY)/oy):2
-   const inset=clamp((1.09-r)*2.02,0,1)
-   const contact=1-.314*clamp((1.272-r)*3.5,0,1)
+   const inset=0
+   const contact=1-.07*clamp((1.2-r)*3.5,0,1)
    const shade=cap?1-.24*clamp((t-seam(a)+.08)*6,0,1):1
    // Slip the upper stone under the cap cuff, including slanted and flat-topped stones.
    let uX=x,uZ=z
@@ -322,20 +322,18 @@ function pebble(i,{hat,glasses},sad=false){
    const glaze=(x,y)=>bed(x,y)+.061-.055*pow(radial(x,y),2)
    group([ex,ey,0],0,()=>{
     const profile=[
-     [1.19,-.021,tone,.15],[1.105,.002,tone.map(c=>c*.882),.1],
-     [1.049,.003,tone.map(c=>c*.61),-.28],[.994,-.004,tone.map(c=>c*.365),-.41],
-     [.969,.004,rgb('#bcafa0'),.89],[.906,.016,rgb('#eee0c9'),.83],[.771,.028,rgb('#fff5db'),.71],
-     [.545,.045,rgb('#fffbe9'),.5],[.27,.057,rgb('#fffdf2'),.27],[0,.061,rgb('#fffdf4'),0]]
+     [1.03,-.012,tone,.2],[1.0,.006,tone.map(c=>c*.86),.45],[.965,.013,rgb('#efe5d3'),.6],[.9,.02,rgb('#fbf4e4'),.55],[.771,.029,rgb('#fffaec'),.5],
+     [.545,.04,rgb('#fffdf2'),.36],[.27,.048,rgb('#fffef7'),.18],[0,.05,rgb('#fffef7'),0]]
     grid(profile.length-1,40,(u,v,j)=>{
      const a=u*TAU,[r,d,c,n]=profile[j],x=ox*r*cos(a),y=oy*r*sin(a)
-     const ambient=j<4?1:1-.22*max(0,sin(a))*pow(r,2)
+     const ambient=j<2?1:1-.07*max(0,sin(a))*pow(r,2)
      vtx([x,y,bed(x,y)+d],unit([n*cos(a)-ax*.31,n*sin(a)-ay*.31,sqrt(1-n*n)]),mul(c,ambient))
     })
     // The ink follows the convex porcelain instead of forming a second protruding sphere.
     const px=.022,py=.009
     grid(9,36,(u,v,j)=>{
      const a=u*TAU,r=1-v,x=px+.088*r*cos(a),y=py+.089*r*sin(a)
-     const c=j<1?'#613e28':j<2?'#30211d':'#1a1617',warm=.19*max(-sin(a),0)*r
+     const c='#2a2321',warm=0
      vtx([x,y,glaze(x,y)+.0048+.006*(1-r*r)],unit([5*x,5*y,1]),add(rgb(c),[warm,warm*.67,warm*.34]))
     })
     // A single, soft pinprick in the dark pupil.
