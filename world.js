@@ -1080,7 +1080,12 @@ void main(){
  float dist=length(u)/(1.+.045*sin(a*3.+.3)+.041*cos(5.*a-.5)+.014*sin(9.*a));
  float wave=noise(p*2.+t*.24)*.052+.021*sin(a*26.+t*3.);
  float d=dist+wave;
- vec3 sea=mix(sky[0],sky[1],.56+.42*sin(p.y*.49+p.x*.14));
+ // Close to the island the tones roll in soft bands. Farther out they break into uneven patches,
+ // so a wide view never shows the same stripe twice.
+ float open=smoothstep(1.5,3.1,d);
+ vec2 lay=mat2(.86,.51,-.51,.86)*p;
+ float patchy=noise(lay*vec2(.095,.075)+t*.03)*.5+noise(lay.yx*vec2(.17,.21)+vec2(11.,4.)-t*.04)*.32+noise(p*.43+7.)*.18;
+ vec3 sea=mix(sky[0],sky[1],.56+.42*mix(sin(p.y*.49+p.x*.14),clamp((patchy-.5)*5.4,-1.,1.),open));
  sea=mix(sea,sky[2],.7*(1.-smoothstep(1.,1.97,d)));
  sea=mix(sea,sky[3],1.-smoothstep(1.03,1.31,d));
  sea=mix(sea,vec3(.94,1.,.972),1.-smoothstep(1.044,1.078,d));
@@ -1090,12 +1095,14 @@ void main(){
  vec2 b=p*vec2(1.3,3.7);b.x+=.37*sin(b.y*.95+t);b.y+=.26*sin(p.x*3.+t);
  float w=noise(b+vec2(0,t*.32));
  // Slow swell with soft-edged light, so the water drifts instead of flickering.
- sea*=1.+.028*sin(p.y*.72+p.x*.21+t*2.1+1.4*sin(p.x*.17-t*.8));
+ sea*=1.+.028*(1.-.7*open)*sin(p.y*.72+p.x*.21+t*2.1+1.4*sin(p.x*.17-t*.8));
  sea+=sky[4]*.05*smoothstep(.6,.9,w);
  vec2 bent=p+.073*sin(vec2(2.35*p.y,2.51*p.x)+time*.4)+.042*sin(p.yx*4.6-time*.5);
+ // The weave stretches and tightens across the open sea instead of repeating at one size.
+ bent+=open*2.6*(vec2(noise(lay*.19+3.),noise(lay*.19+vec2(21.,8.)))-.5);
  float lace=caustic(bent,time*.75);
  // The weave thins out into deeper water and fades at the sand, so the sea stays clear.
- lace*=(.62+.38*noise(p*.42+time*.03))*smoothstep(1.03,1.2,d);
+ lace*=(.62+.38*noise(p*.42+time*.03))*smoothstep(1.03,1.2,d)*mix(1.,.3+1.15*smoothstep(.25,.75,noise(lay*vec2(.14,.1)+vec2(5.,17.)+time*.012)),open);
  sea+=sky[4]*(vec3(.25,.13,.11)*lace+.25*pow(max(0.,lace-.5),2.));
  if(islet.z>0.){
  vec2 q=(p-islet.xy)/vec2(1.72,1.36);float b2=atan(q.y,q.x);
