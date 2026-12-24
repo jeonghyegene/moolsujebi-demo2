@@ -1387,11 +1387,12 @@ function launch({skips=1,reach=1,back=false,land=true,speed=1}){
  const me=[DECK[0]-.62,.98,DECK[2]+.5],host=[-.82,.61,1.95];
  const near=[-3.6,0,9.3],bay=[-3.2,0,9.4];
  const from=back?[-.82,.61,1.95]:game.stone.slice(),end=near.map((x,i)=>mix(x,SHORE[i],reach));
- const pts=back?hops([-2.8,0,5.6],bay,skips):hops(near,end,skips);
+ const pier=[-2.8,0,5.6],pts=back?hops(pier,bay.map((x,i)=>mix(pier[i],x,reach)),skips):hops(near,end,skips);
  const legs=[];let at=from,t=0;
  pts.forEach((p,i)=>{const d=hypot(p[0]-at[0],p[2]-at[2]),time=i?.17+.13*d:back?.62:.3;legs.push({a:at,b:p,t,time,high:i?.2+.36*d:back?.85:.12});t+=time;at=p});
  if(land){legs.push({a:at,b:back?me:host,t,time:.6,high:1.25,last:true})}
  for(const leg of legs){leg.t/=speed;leg.time/=speed}
+ if(back&&game.charge)jump=performance.now();
  game.flight={legs,i:0,start:performance.now(),back,land};game.sunk=false;game.shot=back?'back':'fly';game.charge=0;changed=true
 }
 // Let go: the host turns away, the stone sinks, and a small cloud finds my islet at dusk.
@@ -1438,7 +1439,7 @@ function stepThrow(ts,dt,mob){
   if(f.back&&f.over)s.turn=min(1,s.turn+dt*2.6);
   dirty=true
  }else{
-  s.stone=s.back?[-.82,.61+.12*abs(sin(ts*.006)),1.95]:[HAND[0]-.1*s.charge,HAND[1]+.05*sin(ts*.004)+.12*s.charge,HAND[2]+.45*s.charge];s.spin+=dt*(.7+s.charge*11)
+  s.stone=s.back?[-.82-.1*s.charge,.61+.12*abs(sin(ts*.006))*(1-s.charge)+.12*s.charge,1.95-.4*s.charge]:[HAND[0]-.1*s.charge,HAND[1]+.05*sin(ts*.004)+.12*s.charge,HAND[2]+.45*s.charge];s.spin+=dt*(.7+s.charge*11)
  }
  s.drops=s.drops.filter(d=>ts-d.t<620);
  // Frame both shores while aiming, then travel with the stone.

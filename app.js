@@ -608,7 +608,10 @@ function throwStone(){
  if(sent)return thrown(sent);
  close();endGreet();
  if(!openToss())return landed(0);
- $('#hud').innerHTML='<div class="throwUI"><div class="throwTop"><span class="throwTitle" role="status">'+esc(p.name)+'님 섬까지 던져 보세요</span>'+ib('X','throwCancel','그만하기','round')+'</div><div class="throwDock"><div class="gauge" aria-hidden="true"><i></i><b></b></div><button type="button" class="primary throwBtn">'+icon('Waves',21)+'<span>꾹 눌러 힘 모으기</span></button></div></div>';
+ aimUI(p)
+}
+function aimUI(p){
+ $('#hud').innerHTML='<div class="throwUI"><div class="throwTop"><span class="throwTitle" role="status">'+esc(p.name)+(toss.reply?'님 배까지':'님 섬까지')+' 던져 보세요</span>'+ib('X','throwCancel','그만하기','round')+'</div><div class="throwDock"><div class="gauge" aria-hidden="true"><i></i><b></b></div><button type="button" class="primary throwBtn">'+icon('Waves',21)+'<span>꾹 눌러 힘 모으기</span></button></div></div>';
  const ui=$('.throwUI'),button=$('.throwBtn');
  ui.onpointerdown=e=>{if(e.target.closest('[data-do]')||e.button)return;e.preventDefault();ui.setPointerCapture(e.pointerId);charge()};
  ui.onpointerup=release;ui.onpointercancel=calm;ui.oncontextmenu=e=>e.preventDefault();
@@ -617,10 +620,11 @@ function throwStone(){
  button.onblur=calm;
  ready()
 }
-function openToss(back=false,thrower=me){
+// The one on the boat is whoever came over. At home I throw from my own shore.
+function openToss(back=false,thrower=me,home=back){
  if(!back)learned('throw');
  Sound.wake();
- if(reduceMotion()||!Island.startThrow(thrower,tossEvent,back))return false;
+ if(reduceMotion()||!Island.startThrow(thrower,tossEvent,home))return false;
  toss={mode:'aim',misses:0,power:0,skips:0};$('#sea').classList.add('throwing');$('#hud').innerHTML='';return true
 }
 function endThrow(){
@@ -656,8 +660,8 @@ function release(){
  const p=toss.power,[a,b]=band(),off=Math.abs(p-(a+b)/2)/((b-a)/2);
  resetButton();if(p<.06)return ready();
  Sound.play('toss');toss.mode='fly';toss.weak=p<a;$('.throwUI').classList.add('flying');
- if(off<=1){toss.skips=off<.34?7:off<.7?6:5;return Island.launch({skips:toss.skips})}
- Island.launch(p<a?{skips:1+Math.round(p/a*2),reach:.18+p/a*.5,land:false}:{skips:2,reach:.38,land:false})
+ if(off<=1){toss.skips=off<.34?7:off<.7?6:5;return Island.launch({skips:toss.skips,back:!!toss.reply})}
+ Island.launch({...p<a?{skips:1+Math.round(p/a*2),reach:.18+p/a*.5}:{skips:2,reach:.38},land:false,back:!!toss.reply})
 }
 function pop(cl,html,p,dx=0){
  const el=document.createElement('span');el.className=cl;el.innerHTML=html;$('#shine').append(el);
@@ -675,16 +679,17 @@ function tossEvent(kind,n,p){
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
  if(!toss.no)Sound.play(toss.back?'reply':'land');
- const at=toss.back?[-2.55,2.6,11.1]:[0,2.1,1.3];
+ const at=toss.back||toss.reply?[-2.55,2.6,11.1]:[0,2.1,1.3];
  if(toss.back&&!toss.no)$('.throwTitle').textContent='물수제비가 돌아왔어요!';
  if(!toss.no)for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
  const {skips,back}=toss;
  toss.timer=setTimeout(()=>back?back():landed(skips),back?toss.no?250:850:1500)
 }
 function landed(skips){
- const trip=throwTrip(),gift=!trip&&state.received.find(r=>r.pid===who);
+ if(toss?.reply)return answered(toss.reply);
+ const trip=throwTrip();
  // They threw first, so a stone that lands is a match straight away.
- if(gift){gift.back=gift.seen=true;save();endThrow();hud();return match(who,'sail')}
+ if(!trip&&state.received.some(r=>r.pid===who))return answered(who);
  state.sent=[...new Set([...(state.sent||[]),who])];
  state.throws.unshift({pid:who,trip:trip?.id??null,src:from,skips,back:false,at:Date.now()});save();
  endThrow();hud();thrown(state.throws[0]);watchReplies()
@@ -1227,9 +1232,16 @@ function openGift(pid,from='mail'){
  if(r.back)return match(pid,'sail');
  sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true)+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('정중히 거절하기','letPass:'+pid,'quiet'),from==='basket'&&landedStones().length<2?null:leaveGift)
 }
+// Their stone came to my island, so I answer from my own shore, toward the boat they came on.
 function throwBack(pid){
  if(state.blocked.includes(pid))return toast('현재 연결할 수 없어요.');
- tab='sail';wide=false;visit(pid,'reply');throwStone()
+ tab='island';wide=false;visit(0,'');endGreet();
+ if(!openToss(false,users[pid],true))return answered(pid);
+ toss.reply=pid;aimUI(users[pid])
+}
+function answered(pid){
+ const gift=state.received.find(r=>r.pid===pid);if(gift)gift.back=gift.seen=true;
+ save();endThrow();hud();match(pid,'sail')
 }
 // The other side gets their answer once the undo window closes.
 function letPass(pid){
@@ -1429,9 +1441,9 @@ function dispatch(cmd){
   const src=from,at=leftAt;go('feed');newsOpening=!!at?.news;src==='official'?officials():detail(o);newsOpening=false;
   if(at){$('#page').scrollTop=at.page;$('#sheet>.sheetContent').scrollTop=at.sheet}
   return
- }{const src=from;go('island');return src==='reply'?leaveGift():dispatch('favorites')}
+ }go('island');return dispatch('favorites')
  case 'throw':if(from==='favorites'&&!state.sail)return askSail();return throwStone();
- case 'throwCancel':endThrow();return hud();
+ case 'throwCancel':{const back=toss?.reply;endThrow();hud();return back&&openGift(back,giftFrom)}
  case 'thrown':return thrown(state.throws[Number(b)]);
  case 'answer':return answer(state.throws[Number(b)]);
  case 'answerYes':case 'answerNo':{const t=state.throws[Number(b)];if(!t)return;t.no=a==='answerNo';return answer(t)}
