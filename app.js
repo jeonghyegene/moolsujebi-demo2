@@ -961,7 +961,7 @@ function officials(){
  if(!state.joined[o.id]||officialChat(o))return detail(o);
  const members=matchedPeople(o);
  const list=members.map(id=>{let p=users[id];return btn(avatar(p,52)+'<span class="grow">'+p.name+' · '+p.age+'세<small>겹치는 날이 있어요 · '+p.tags.slice(0,2).join(', ')+'</small></span>'+icon('TreePalm'),'official:'+id,'wide option')}).join('');
- sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬을 둘러보고 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false),()=>outingBack(o,peopleFrom))
+ sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬을 둘러보고 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false)+btn('닫기','close','quiet'),()=>outingBack(o,peopleFrom))
 }
 
 // While waiting for an answer: closing is easy to reach, leaving sits quietly at the end.
