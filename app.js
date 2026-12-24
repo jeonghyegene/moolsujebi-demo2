@@ -288,11 +288,11 @@ function go(dest){
  };
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
-const scenery=()=>who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof},wearing=()=>editor?{...me,look:editor.look}:me;
+const scenery=()=>who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen)},wearing=()=>editor?{...me,look:editor.look}:me;
 function visit(id,src='',reset=true){
  stopTravel();
  who=id;from=src;close();$('#page').hidden=true;$('#sea').hidden=false;header();
- Island.show(scenery(),id?users[id]:wearing(),editor,reset);hud()
+ Island.show(scenery(),id?users[id]:wearing(),editor,reset);hud();markBasket()
 }
 function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
@@ -308,7 +308,7 @@ function point(key,value){
  if(tour)return;
  if(key==='water'){let el=document.createElement('b');el.className='rip';el.style.cssText='left:'+value[0]+'px;top:'+value[1]+'px';$('#shine').append(el);setTimeout(()=>el.remove(),900);return}
  if(editor)return editPoint(key,value);
- let act={me:'stone',home:'profile',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'voyage'}[key];dispatch(act)
+ let act={me:'stone',home:'profile',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'voyage',gift:'basket'}[key];dispatch(act)
 }
 function init(){
  // Earlier, one quiet exit closed a one-to-one outing for good. Count it as the first of three instead.
@@ -1098,7 +1098,7 @@ function mailTalk(){
 }
 function mailAct(){
  const got=gifts(),sent=state.throws.map((t,i)=>[t,i]).filter(([t])=>!state.blocked.includes(t.pid));
- return mailPart('내가 받은 물수제비'+(got.length?' <em>'+got.length+'</em>':''),got.map(r=>mailRow(avatar(users[r.pid],50),nameAge(users[r.pid]),r.back?'서로 마음이 닿았어요':r.skips+'번 통통 튀어 왔어요 · '+ago(r.at),r.back?mark('대화 열기','on'):'','gift:'+r.pid,!r.seen)),'아직 도착한 물수제비가 없어요.',got.length?'나만 볼 수 있어요':'')+
+ return mailPart('내가 받은 물수제비'+(got.length?' <em>'+got.length+'</em>':''),got.map(giftRow),'아직 도착한 물수제비가 없어요.',got.length?'나만 볼 수 있어요':'')+
   mailPart('내가 보낸 물수제비'+(sent.length?' <em>'+sent.length+'</em>':''),sent.map(([t,i])=>mailRow(avatar(users[t.pid],50),nameAge(users[t.pid]),t.skips?t.skips+'번 통통 튀어 닿았어요':'물수제비가 닿았어요',replied(t)?mark('답이 왔어요','on'):mark('기다리는 중'),'thrown:'+i)),'항해를 떠나 마음에 드는 섬에 던져보세요.')
 }
 function myTrips(){
@@ -1119,13 +1119,54 @@ function myTrips(){
   mailPart('내가 신청한 나들이',mine.filter(o=>!o.official).map(row),'마음에 드는 나들이에 신청해 보세요.')+
   (mine.some(o=>o.official)?mailPart('가고 싶어요',mine.filter(o=>o.official).map(row)):'')
 }
-function openGift(pid){
- readNews('gift',pid);
- const r=state.received.find(x=>x.pid===pid),p=users[pid];if(!r)return mailbox('act');
+// Stones that reached my beach. A new one first skips in, once, the next time I am home with nothing else going on.
+const waitingStones=()=>gifts().filter(r=>!r.back),landedStones=()=>waitingStones().filter(r=>r.landed);
+const basketKey=()=>landedStones().map(r=>r.pid+(r.seen?'':'*')).join();
+let basketShown='',arriving=null,giftFrom='';
+function markBasket(){
+ basketShown=basketKey();
+ const pin=$('#pins .pin.gift');if(!pin)return;
+ const all=landedStones(),fresh=all.filter(r=>!r.seen).length,text=fresh>1?'물수제비가 '+(fresh>99?'99+':fresh)+'개 왔어요':'물수제비가 왔어요';
+ pin.classList.toggle('say',!!fresh);
+ if(fresh){pin.innerHTML='<span class="pinSay">'+text+'</span>';pin.setAttribute('aria-label',text)}
+ else pin.insertAdjacentHTML('beforeend','<b>'+(all.length>99?'99+':all.length)+'</b>')
+}
+function refreshBasket(){Island.show(scenery(),wearing(),null,false);markBasket()}
+function stonesLanded(){for(const r of arriving||[])r.landed=true;arriving=null;save()}
+setInterval(()=>{
+ // Left home halfway through: they are in the basket by the time I am back.
+ if(arriving&&!Island.arriving())stonesLanded();
+ if(arriving||who||tab!=='island'||tour||!coachSeen().tour||$('#sea').hidden||!coachFree())return;
+ const next=waitingStones().filter(r=>!r.landed);
+ if(next.length){
+  arriving=next;
+  const have=Math.min(3,landedStones().length),on=(kind,n)=>{
+   if(kind==='skip')waterSound('skip',n);
+   if(kind==='in')pop('heartPop',icon('Heart',28),[-1.75,1.9,3.72]);
+   if(kind==='done'){stonesLanded();refreshBasket()}
+  };
+  if(reduceMotion()||!Island.arrive(have,Math.min(3,next.length),on)){stonesLanded();refreshBasket()}
+ }else if(basketKey()!==basketShown)refreshBasket()
+},700);
+const giftRow=r=>mailRow(avatar(users[r.pid],50),nameAge(users[r.pid]),r.back?'서로 마음이 닿았어요':r.skips+'번 통통 튀어 왔어요 · '+ago(r.at),r.back?mark('대화 열기','on'):'','gift:'+r.pid,!r.seen);
+function openBasket(){
+ const all=landedStones();giftFrom='basket';
+ if(!all.length)return toast('물수제비가 오면 이 바구니에 담겨요.');
+ if(all.length===1)return openGift(all[0].pid,'basket');
+ sheet('도착한 물수제비','<div class="newsList">'+all.map(r=>giftRow(r).replace('data-do="gift:','data-do="basketGift:')).join('')+'</div>')
+}
+// Back to wherever the stone was picked up: the basket, or the inbox.
+function leaveGift(){
+ if(giftFrom!=='basket')return mailbox('act');
+ landedStones().length?openBasket():close()
+}
+function openGift(pid,from='mail'){
+ giftFrom=from;readNews('gift',pid);
+ const r=state.received.find(x=>x.pid===pid),p=users[pid];if(!r)return leaveGift();
  if(!r.seen){r.seen=true;save()}
  if(r.back)return match(pid,'sail');
  const common=p.tags.filter(t=>me.tags.includes(t));
- sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+nameAge(p)+'</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(pid).length?' 겹치는 날도 있어요.':'')+'</div>'+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('정중히 거절하기','letPass:'+pid,'quiet'),()=>mailbox('act'))
+ sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+nameAge(p)+'</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(pid).length?' 겹치는 날도 있어요.':'')+'</div>'+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('정중히 거절하기','letPass:'+pid,'quiet'),from==='basket'&&landedStones().length<2?null:leaveGift)
 }
 function throwBack(pid){
  if(state.blocked.includes(pid))return toast('현재 연결할 수 없어요.');
@@ -1141,7 +1182,7 @@ function letPass(pid){
  const name=users[pid].name;let finished=false;
  const done=()=>{
   if(finished)return;finished=true;endThrow();hud();
-  mailbox('act');toast(name+'님의 물수제비를 거절했어요.',['되돌리기','undoPass'])
+  leaveGift();toast(name+'님의 물수제비를 거절했어요.',['되돌리기','undoPass'])
  };
  if(!openToss(true,users[pid]))return done();
  toss.mode='fly';toss.back=done;toss.no=true;
@@ -1292,6 +1333,8 @@ function dispatch(cmd){
  case 'rewards':return rewards();
  case 'openBox':return openBox();
  case 'notice':return notices();
+ case 'basket':return openBasket();
+ case 'basketGift':return openGift(id,'basket');
  case 'news':return openNews(cmd.slice(5));
  case 'newsReply':{const i=state.throws.findIndex(t=>t.pid===id);return i<0?mailbox('act'):thrown(state.throws[i])}
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);if(c)return room(c.id);feedView='mine';return go('feed')}
@@ -1317,7 +1360,7 @@ function dispatch(cmd){
  case 'sailStop':return sheet('항해를 끌까요?','<p>한 번 끄면 <b>24시간 뒤에</b> 다시 켤 수 있어요.<br>그래도 끄시겠어요?</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','close','quiet'));
  case 'stopSail':state.sail=false;state.until=Date.now()+86400000;save();return go('island');
  case 'return':if(from==='room'){const base=lastBase;room(threadId);lastBase=base;return}
- if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}{const src=from;go('island');return src==='reply'?mailbox('act'):dispatch('favorites')}
+ if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}{const src=from;go('island');return src==='reply'?leaveGift():dispatch('favorites')}
  case 'throw':if(from==='favorites'&&!state.sail)return askSail();return throwStone();
  case 'throwCancel':endThrow();return hud();
  case 'thrown':return thrown(state.throws[Number(b)]);

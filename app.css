@@ -637,3 +637,7 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 /* A wish is not an appointment yet, so its badge stays neutral. */
 .outing .kind.wish{background:white;color:#33475c}
 .outing .kind.wish.done{background:#33475c;color:white}
+/* The basket: a small counted marker once looked at, a bubble below it while something is new. */
+.pin.gift b{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e5484d;color:white;font-size:12px;font-weight:700;line-height:19px;text-align:center}
+.pin.gift.say{width:1px;height:1px;border:0;background:none;box-shadow:none;backdrop-filter:none}
+.pin.gift.say:after,.pin.gift.say:before{content:none}

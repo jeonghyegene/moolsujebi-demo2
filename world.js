@@ -253,6 +253,19 @@ function lantern(){
  cyl('#834a2e',0,0,0,.06,1.429);ball('#ffce52',0,1.555,0,.206,.241,.206);cyl('#286769',0,1.74,0,.268,.251,.019)
 }
 function height(x,z){let dx=x+.087,dz=z+.44;return hypot(dx/5.24,dz/3.93)<blob(Math.atan2(dz/3.93,dx/5.24))*.977?.598:.326}
+// The basket on my beach, where skipped stones end up. Three show at most; the marker counts the rest.
+const BASKET=[-1.75,.33,3.72],SLOTS=[[-.37,.98,.2,-.2],[.37,1,.22,.2],[0,1.36,-.12,.03]],
+ heartStone=mode=>group([0,0,0],tilt(.95),()=>heart('#fc5561',.36,1),1,mode);
+function basket(n){
+ const [x,y,z]=BASKET;
+ ball('#e3bd7c',x,y+.012,z+.03,.84,.02,.56,24);
+ cyl('#a86b34',x,y+.02,z,.56,.52,.7,32);
+ for(let i=0;i<8;i++)ring(i%2?'#c98a4b':'#e6b06d',[x,y+.06+i*.068,z],.58+i*.021,.052);
+ ring('#f3c78c',[x,y+.61,z],.765,.075);
+ const arc=i=>{const a=PI*i/18;return [x-.75*cos(a),y+.61+1.22*sin(a),z-.1]};
+ for(let i=0;i<18;i++)line(i%2?'#d79a58':'#eab877',arc(i),arc(i+1),.058);
+ for(const [sx,sy,sz,a] of SLOTS.slice(0,n))group([x+sx,y+sy,z+sz],a,()=>heartStone(0))
+}
 function rock(x,y,z,r){
  group([x,y,z],rnd()*TAU,()=>ball(['#9398a4','#a1a2a1','#b5b5ac','#85939d'][round(rnd()*3)],0,.131*r,0,r,.734*r,r*.85,10,.69))
 }
@@ -838,7 +851,7 @@ function world(i,color){
   rock(x,.331,z,r)
   if(r>.34)rock(x-.348,.325,z+.287,r*.635)
  }
- for(let a of [.561,1.887,2.453,3.309,5.545]){const [x,z]=coast(a+(rnd()-.5)*.19,.898);star(x,z,.193+rnd()*.094)}
+ for(let a of [.561,1.887,2.453,3.309,5.545]){let [x,z]=coast(a+(rnd()-.5)*.19,.898);if(!i&&a===1.887){x+=1.2;z+=.12}star(x,z,.193+rnd()*.094)}
  const birdAt=[[0,1],[0,2],[1,3],[0,3],[1,2],[0,1,2]][i%6]
  for(let j=0;j<4;j++){
   const a=[.196,2.835,3.849,5.714][j]+(rnd()-.5)*.39
@@ -1124,13 +1137,13 @@ void main(){
  float e=length(q)/(1.+.045*sin(b2*3.+.3)+.041*cos(5.*b2-.5)+.014*sin(9.*b2))+wave*1.6;
  sea=mix(sea,vec3(.56,.954,.918),1.-smoothstep(1.1,1.75,e));
  sea=mix(sea,vec3(.94,1.,.972),1.-smoothstep(1.1,1.2,e));
+ }
  for(int i=0;i<8;i++){
  vec4 r=rip[i];if(r.w<=0.||r.z>1.6)continue;
  float far=length(p-r.xy),fade=r.w*(1.-r.z/1.6);
  for(int j=0;j<2;j++){float R=(r.z-float(j)*.2)*1.55;if(R>0.)sea+=.42*fade*(1.-smoothstep(0.,.075+.05*r.z,abs(far-R)));}
  }
  sea*=1.-.3*drop.z*(1.-smoothstep(.12,.42,length((p-drop.xy)*vec2(1.,1.15))));
- }
  if(dist<1.8)sea*=mix(vec3(.49,.82,.876),vec3(1.),shadowed(.0035));
  color=vec4(dusk(hour(sea)),1.);return;
  }
@@ -1216,7 +1229,7 @@ function setup(canvas){
  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);g.bindFramebuffer(g.FRAMEBUFFER,null);
 }
 function upload(){
- len=I.length;mat=4;box(white,0,-.051,0,900,.1,900,0);mat=0;base=I.length;solid=V.length;game=trip=null;
+ len=I.length;mat=4;box(white,0,-.051,0,900,.1,900,0);mat=0;base=I.length;solid=V.length;game=trip=shore=null;
  if(g)sendMesh();
  dirty=true
 }
@@ -1224,7 +1237,37 @@ function upload(){
 let base=0,solid=0,game=null,trip=null;
 function sendMesh(){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW)}
 // Drop the props of an earlier scene and keep only the island.
-function clearProps(){V.length=solid;I.length=base;game=trip=null}
+function clearProps(){V.length=solid;I.length=base;game=trip=shore=null}
+
+// New stones come skipping in from the open sea and hop into the basket.
+let shore=null;
+function arrive(have,count,fn){
+ if(!g||game||trip)return false;
+ clearProps();mat=0;const range=part(()=>heartStone(1));mat=0;sendMesh();
+ const now=performance.now(),stones=Array.from({length:count},(_,i)=>{
+  const [sx,sy,sz,a]=SLOTS[min(2,have+i)],to=add(BASKET,[sx,sy,sz]),side=i%2?.5:0;
+  const pts=[13,10.6,8.75,7.3,6.2,5.35].map((z,j)=>[mix(.5-side,BASKET[0]+.15,j/5),0,z]);let t=i*1000;
+  const legs=pts.slice(1).map((b,j)=>{const time=390-j*38,leg={a:pts[j],b,t,time,high:.95-j*.13};t+=time;return leg});
+  legs.push({a:pts[5],b:to,t,time:560,high:1.15,last:true});
+  return {legs,i:0,a,p:pts[0],angle:0}
+ });
+ shore={range,stones,start:now,rips:[],fn,left:count};changed=true;return true
+}
+function stepShore(ts){
+ const s=shore,at=ts-s.start;changed=dirty=true;
+ for(const o of s.stones){
+  while(o.i<o.legs.length&&at>=o.legs[o.i].t+o.legs[o.i].time){
+   const leg=o.legs[o.i++];o.p=leg.b;
+   if(leg.last){o.angle=o.a;s.left--;s.over=ts;s.fn('in')}
+   else{s.rips.unshift({p:leg.b,t:performance.now(),power:1.1-o.i*.1});s.rips.length=min(8,s.rips.length);s.fn('skip',o.i)}
+  }
+  const leg=o.legs[o.i];if(!leg||at<leg.t)continue;
+  const u=(at-leg.t)/leg.time;o.shown=true;
+  o.p=leg.a.map((v,i)=>mix(v,leg.b[i],u));o.p[1]+=leg.high*4*u*(1-u);
+  o.angle=leg.last?mix(0,o.a,u):.4*sin(at*.012)
+ }
+ if(!s.left&&ts-s.over>900){shore=null;s.fn('done')}
+}
 
 // Sailing: the boat calls at my pier, my pebble hops aboard, and it drops anchor off the next island.
 const BERTH=[-2.35,0,7.7],PIER=[.72,.45,5.1],SEAT=[-.9,.8,.38],ANCHOR=[-1.7,0,10.7];
@@ -1496,6 +1539,7 @@ function draw(ts){
   const big=k*mix(1,2.5,near),mid=add(hero,[0,.62,0]);cx=mix(cx,W*.5-big*dot(mid,basisNow[0]),near);cy=mix(cy,(H-th)*.56+big*dot(mid,basisNow[1]),near);k=big}
  if(game){offshore(mob);stepThrow(ts,dt,mob)}
  if(trip)stepTrip(ts,mob);
+ if(shore)stepShore(ts);
  if(dist>.004){let m=min(1,dt*4.7/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
  hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1))+hop;
  // Redraw the shadow through every hop, or the pebble lands inside its own old shadow.
@@ -1507,18 +1551,20 @@ function draw(ts){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
  g.uniform4f(u('actor'),...hero,trip?.phase==='leave'&&trip.home?trip.face:yaw+.13+spin+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform1f(u('grow'),1);g.uniform2f(u('lids'),heroEye,blink);g.uniform4f(u('vessel'),moorings[isle][0],0,moorings[isle][1],moorings[isle][2]);g.uniform3fv(u('vent'),vent);g.uniform3fv(u('sky'),sky.slice(0,7).flat());g.uniform3fv(u('air'),sky[7]);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),90,90,game||trip?.rips.length?1:0);
- if(!game)g.uniform3f(u('drop'),0,0,0);
+ const low=shore?.stones.find(o=>o.shown&&o.i<o.legs.length&&!o.legs[o.i].last);
+ if(!game)g.uniform3f(u('drop'),low?low.p[0]:0,low?low.p[2]:0,low?clamp(1.15-low.p[1]*.4,.25,1):0);
  if(game){
   g.uniform3f(u('drop'),game.stone[0],game.stone[2],game.stone[1]>0?clamp(1.15-game.stone[1]*.4,.25,1):0);
  }
- const rips=(game||trip)?.rips;
- if(rips)g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()));
+ const rips=(game||trip||shore)?.rips||[];
+ g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()));
  // My moored boat is the one that sails, so leave it out of the scenery then.
  const skip=trip?.phase==='leave'&&trip.home?moored:[n,0];
  g.drawElements(g.TRIANGLES,skip[0],g.UNSIGNED_INT,0);
  if(skip[1])g.drawElements(g.TRIANGLES,n-skip[0]-skip[1],g.UNSIGNED_INT,(skip[0]+skip[1])*4);
  if(game)drawThrow(u,ts);
- if(trip)drawTrip(u,ts)
+ if(trip)drawTrip(u,ts);
+ if(shore)for(const o of shore.stones)if(o.shown)puppet(u,shore.range,o.p,o.angle)
  }
  if(dirty){g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,2048,2048);render(depth,lm,len);g.bindFramebuffer(g.FRAMEBUFFER,null);dirty=false}
  g.clearColor(...mul(sky[1],1),1);g.viewport(0,0,can.width,can.height);render(main,view,base);g.clearColor(0,0,0,0)
@@ -1689,7 +1735,7 @@ function settleItems(items){
  isle=at;return out
 }
 
-const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이'};
+const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이',gift:'도착한 물수제비'};
 let active=new Map(),action,moved=false,span=0;
 function local(e){let r=can.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function controls(cmd){
@@ -1739,7 +1785,8 @@ function init(canvas,holder,fn){
   const [a,b]=project(add(hero,[0,.65,0]));
   return action(hypot(a-p[0],b-p[1])<max(24,k*.8)?'stone':'select',-1)
  }
- for(let [key,s] of Object.entries(spots)){let screen=project(s.p);if(hypot(screen[0]-p[0],screen[1]+k*(key==='home'?1.85:.85)-p[1])<k*(key==='home'?1.41:.638))return action(key)}
+ if(spots.gift&&hypot(...sub(project(spots.gift.hit),p))<max(26,k*.8))return action('gift');
+ for(let [key,s] of Object.entries(spots)){if(s.hit)continue;let screen=project(s.p);if(hypot(screen[0]-p[0],screen[1]+k*(key==='home'?1.85:.85)-p[1])<k*(key==='home'?1.41:.638))return action(key)}
  if(hypot(...sub(project([moorings[isle][0],.9,moorings[isle][1]]),p))<k*1.16)return action('sail');
  if(inside){
  const way=route([x,z]);
@@ -1754,12 +1801,17 @@ function draw3d(data,who,ed){
  person=who;edit=ed;closer=!!ed?.wear;
  const key=who.id+'/'+(data.roof||'');
  if(key!==landKey){world(islandOf(who.id),data.roof);landV=V.length;landI=I.length;landKey=key}
- furnish(data.items);upload()
+ furnish(data.items);
+ if(data.stones!=null){
+  basket(min(3,data.stones));
+  const [x,y,z]=BASKET;if(!ed)spots.gift={p:data.fresh?[x,y,z+.72]:[x,y+1.95,z],hit:[x,y+.7,z],type:'Heart',quiet:!data.stones}
+ }
+ upload()
 }
 function show(data,who,ed,reset){
  visible=true;greeting=null;if(reset){controls('reset');hero=HOST.slice();target=hero.slice();path=[];near=0}
  draw3d(data,who,ed);
- markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
+ markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).filter(([,s])=>!s.quiet).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
  // Pins answer a little beyond their edge, so a tap goes to whichever one is really closest.
  const nearest=e=>{
   const hit=e.target.closest('[data-pin]');if(!hit||!e.detail||e.target.closest('.pinSay'))return hit;
@@ -1776,5 +1828,5 @@ function show(data,who,ed,reset){
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice();path=[]}
 return {turntable,topOf(i){const m=marks[i];return m&&basisNow?project([m.x,ground+objectTall[m.n]+.3,m.z]):null},propPicture,spot,shift,settleItems,
- rebuild(data,who,ed){draw3d(data,who,ed);changed=true},setSky,init,show,controls,turnPortrait,view(){return {yaw,el,zoom,dx,dy,fingers:active.size}},startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=null;visible=false}}
+ rebuild(data,who,ed){draw3d(data,who,ed);changed=true},setSky,init,show,controls,turnPortrait,view(){return {yaw,el,zoom,dx,dy,fingers:active.size}},startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,arrive,arriving:()=>!!shore,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=shore=null;visible=false}}
 })();
