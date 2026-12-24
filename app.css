@@ -722,5 +722,3 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 .field>b{display:block;margin-bottom:8px;font-size:14px;font-weight:600}.catPick{gap:7px}.catPick .filter{min-height:40px;padding:0 13px;font-size:14px}.catPick [aria-checked=true]{background:var(--fill);border-color:transparent;color:var(--on-fill)}
 @media(min-width:781px){.shelves,.wishRow{margin:0;padding-left:0;padding-right:0;flex-wrap:nowrap}.shelves button{min-width:86px}.feedBar{max-width:560px}.wishRow .wishCard{flex-basis:250px}.feedList:has(.askCard){grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}}
 #page:has(.feedWrap){overflow-x:hidden}.feedWrap .feedHead .secondary{background:white;box-shadow:0 2px 8px #1b4a5a0d}
-/* Nothing to press at the bottom: the star takes that line, beside the inbox. */
-#hud:has(.visitFoot:empty) .keep{bottom:36px}@media(max-width:780px){#hud:has(.visitFoot:empty) .keep{right:92px;bottom:calc(30px + var(--safe))}}
