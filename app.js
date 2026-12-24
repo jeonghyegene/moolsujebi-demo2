@@ -167,9 +167,12 @@ function fitSheet(){
 }
 window.visualViewport?.addEventListener('resize',fitSheet);
 window.visualViewport?.addEventListener('scroll',fitSheet);
+// The sheet rises when it opens and sinks when it closes. Moving from one sheet to the next stays put.
+let sinking=0;
 function sheet(title,html,back=null){
- const dialog=$('#sheet');$('#shade').classList.remove('mail');
- backFn=back;$('#shade').hidden=false;
+ const dialog=$('#sheet'),shade=$('#shade');
+ clearTimeout(sinking);shade.classList.remove('mail','sinking');shade.inert=false;
+ backFn=back;shade.hidden=false;
  dialog.innerHTML='<header>'+(back?ib('ChevronLeft','back','이전'):'')+'<h2 id="sheetTitle" class="grow">'+title+'</h2>'+ib('X','close','닫기')+'</header>'+
   '<div class="sheetContent stack">'+html+'</div><footer class="sheetActions"></footer>';
  // Only top-level actions dock. List items, filters and inline controls stay in the body.
@@ -177,7 +180,7 @@ function sheet(title,html,back=null){
  if(buttons.length)$('#sheet>.sheetActions').append(...buttons);
  $('#app').inert=true;
  $('#sheet header button:last-child').focus({preventScroll:true});
- fitSheet();runReveals()
+ fitSheet();void dialog.offsetHeight;shade.classList.add('up');runReveals()
 }
 
 // A larger photo over the open sheet. Closing it returns to the same place.
@@ -194,7 +197,13 @@ function unzoom(){
  const el=$('#zoom');if(!el)return false;
  el.remove();$('#shade').inert=false;zoomFrom?.focus?.({preventScroll:true});zoomFrom=null;return true
 }
-function close(){unzoom();backFn=null;$('#shade').hidden=true;$('#app').inert=false;$('#sheet').innerHTML=''}
+function close(){
+ unzoom();backFn=null;$('#app').inert=false;
+ const shade=$('#shade');if(shade.hidden)return;
+ // It counts as closed right away. Only the picture lingers while it sinks.
+ shade.hidden=true;shade.inert=true;shade.classList.add('sinking');shade.classList.remove('up');
+ clearTimeout(sinking);sinking=setTimeout(()=>{shade.classList.remove('sinking','mail');$('#sheet').innerHTML=''},reduceMotion()?0:300)
+}
 // News for the bell. Each kind knows how to read as a line and where it leads.
 const newsKinds={
  gift:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 물수제비를 던졌어요','누구인지 돌아볼 수 있어요','gift:'+n.pid],

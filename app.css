@@ -431,3 +431,18 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .applicationTicket .row .appliedStatus{margin-bottom:5px}
 .cancelRow{text-align:center}
 .cancelLink{min-height:40px;padding:0 14px;font-size:13.5px;font-weight:500;color:#6b7c90;text-decoration:underline;text-underline-offset:3px}
+
+/* Sheets rise from the bottom and sink back down */
+#shade{background:none;backdrop-filter:none}
+#shade::before{content:'';position:absolute;inset:0;background:#0c253c4a;backdrop-filter:blur(4px);opacity:0;transition:opacity .28s ease;pointer-events:none}
+#sheet{position:relative;animation:none;transform:translateY(calc(100% + 24px));transition:transform .28s cubic-bezier(.4,0,.7,.2);will-change:transform}
+#shade.up::before{opacity:1}
+#shade.up #sheet{transform:none;transition:transform .42s cubic-bezier(.22,.9,.28,1)}
+#shade.sinking[hidden]{display:grid!important;pointer-events:none}
+@media(min-width:781px){
+ #sheet{transform:translateY(60px);opacity:0;transition:transform .24s ease-in,opacity .22s ease-in}
+ #shade.up #sheet{opacity:1;transition:transform .36s cubic-bezier(.22,.9,.28,1),opacity .24s ease-out}
+}
+@media(prefers-reduced-motion:reduce){#shade::before{transition:none}}
+/* Six-letter nicknames fit on one line in the wide layout */
+@media(min-width:951px){.panel{padding-inline:19px}.panel .row{gap:11px}.panel .line{flex-wrap:nowrap;gap:2px}.panel h2{font-size:19.5px;white-space:nowrap}}
