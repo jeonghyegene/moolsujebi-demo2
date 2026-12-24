@@ -805,7 +805,7 @@ function detail(o){
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
  if(met)body=body.replace('<div class="surface stack">','<div class="row hostRow">'+btn(photo(host.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+host.id,'faceButton','',host.name+'님 사진 크게 보기')+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div>'+btn('섬 둘러보기','member:'+host.id,'hostVisit')+'</div>'+'<div class="surface stack">');
  else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div><em>섬 둘러보기</em>','member:'+host.id,'wide option');
- if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">정해진 모임이 아니에요. 되는 날을 골라두면 날짜가 맞는 사람을 보여줘요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
+ if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">정해진 모임이 아니에요. 갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여줘요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
  if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
@@ -823,7 +823,7 @@ function appliedDetail(o){
   (n?'':'<small>아직 날짜 맞는 사람이 없어요. 다른 날을 추가해 보세요.</small>')+
   '<p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline'+(i==='MapPin'?' place':'')+'">'+icon(i,19)+t+'</div>').join('')+'</div>'+
   '<div class="cancelRow">'+btn('관심 취소','cancelOfficial:detail','cancelLink')+'</div>'+
-  (n?btn('날짜 맞는 사람 '+n+'명 보기','officials','primary','Users'):btn('되는 날 변경','dates','primary','CalendarDays'))+btn('닫기','close','quiet'))
+  (n?btn('날짜 맞는 사람 '+n+'명 보기','officials','primary','Users'):btn('날짜 변경','dates','primary','CalendarDays'))+btn('닫기','close','quiet'))
 }
 // Once accepted, an outing opens on the people going, with the plan underneath.
 function togetherDetail(o,c){
@@ -866,7 +866,7 @@ function officialChat(o){return state.chats.find(c=>c.trip?.id===o.id&&!c.left)}
 function officialTime(o){
  const count=state.joined[o.id]?.days?.length;
  // No fixed hour: it is a wish, and the two settle the time in their chat.
- return count?'고른 날 '+count+'일':'되는 날을 골라두세요'
+ return count?'고른 날 '+count+'일':'갈 수 있는 날을 골라봐요'
 }
 // Members who picked this activity, or one that covers it, as their taste.
 const covers={러닝:['러닝','운동']},interested=o=>members().filter(p=>!state.blocked.includes(p.id)&&(covers[o.tag]||[o.tag]).some(t=>p.tags.includes(t))).map(p=>p.id);
@@ -894,7 +894,7 @@ function selectedDates(o){
 function manageApplication(source,showPeople=true){
  const o=selection,n=matchedPeople(o).length;
  let main=showPeople&&n?btn('날짜 맞는 사람 '+n+'명 보기','officials','primary','Users'):'';
- const editDates=btn('되는 날 변경','dates:'+source,main||!showPeople?'manageLink':'primary','CalendarDays');
+ const editDates=btn('날짜 변경','dates:'+source,main||!showPeople?'manageLink':'primary','CalendarDays');
  const cancel=btn('관심 취소','cancelOfficial:'+source,'manageLink');
  if(!main&&showPeople)return editDates+'<div class="manageDates">'+cancel+'</div>';
  return main+'<div class="manageDates">'+editDates+'<i></i>'+cancel+'</div>'
@@ -903,12 +903,12 @@ function receipt(o,edited){
  const here=edited?'edited':'receipt';
  const n=matchedPeople(o).length;
  const caption=n?'만날 날짜는 대화에서 함께 정해요.':'아직 날짜 맞는 사람이 없어요. 다른 날을 추가해 보세요.';
- const title=edited?'되는 날을 변경했어요':'되는 날을 골라뒀어요!';
+ const title=edited?'날짜를 변경했어요':'갈 수 있는 날을 골랐어요!';
  const art='<div class="skipMark" aria-hidden="true">'+avatarArt(me)+'<span>'+icon('Check',22)+'</span>'+icon('Sparkles',23)+'</div>';
  sheet('가고 싶어요','<section class="receipt center" role="status">'+art+'<h2>'+title+'</h2><p class="small">'+caption+'</p></section>'+
   '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><h3 class="cut">'+esc(o.title)+'</h3><small>'+esc(o.area)+'</small></div>')+'<div class="ticketDays">'+selectedDates(o)+(n?btn('변경','dates:'+here,'manageLink ticketLink'):'')+'</div></section>'+
   // Finishing is the easy way out here. Cancelling stays in the outing itself.
-  (n?btn('날짜 맞는 사람 '+n+'명 보기','officials:'+here,'primary','Users'):btn('되는 날 변경','dates:'+here,'primary','CalendarDays'))+btn('닫기','close','quiet'))
+  (n?btn('날짜 맞는 사람 '+n+'명 보기','officials:'+here,'primary','Users'):btn('날짜 변경','dates:'+here,'primary','CalendarDays'))+btn('닫기','close','quiet'))
 }
 function refreshApplications(){
  if($('#page').hidden)return;
@@ -974,7 +974,7 @@ function schedules(mode,source=''){
  const calendar='<b>앞으로 2주 · 여러 날 선택 가능</b><div id="calendar">'+dayGrid(draftDays)+'</div><small>선택한 날짜는 나만 볼 수 있어요.</small>';
  const prefs=pref?sel('연령대','ages',['전체','30~32세','33~35세'],state.prefAge)+sel('생활권','where',['서울 전체',...new Set(members().map(p=>p.area))],state.area)+opt('Heart','내 취향 바꾸기',me.tags.map(esc).join(' · '),'editProfile'):'';
  const action=pref?btn('추천 받기','saveDates'):'<button type="button" class="primary" data-do="saveDates" '+(draftDays.length?'':'disabled')+'>'+dateAction()+'</button>';
- sheet(pref?'나들이 추천 설정':entry?'되는 날 변경':'언제 갈 수 있나요?',start+calendar+prefs+action+(entry?btn('그대로 둘게요','back','quiet'):''),pref?null:()=>outingBack(o,source))
+ sheet(pref?'나들이 추천 설정':entry?'날짜 변경':'언제 갈 수 있나요?',start+calendar+prefs+action+(entry?btn('그대로 둘게요','back','quiet'):''),pref?null:()=>outingBack(o,source))
 }
 function officials(){
  const o=selection;
