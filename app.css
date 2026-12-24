@@ -252,7 +252,7 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 .seg button[aria-selected=true]{background:white;color:#1d3048;box-shadow:0 2px 7px #1d304817}
 .seg i{font-style:normal;background:#e5484d;color:white;border-radius:10px;font-size:12px;min-width:20px;height:20px;padding:0 5px;line-height:20px;font-weight:800;letter-spacing:0}
 .mailPart{margin-bottom:22px}.mailPart h3{font-size:17px}.mailPart>.spread{margin-bottom:3px}
-.mailRow{padding:12px 0;gap:12px}.mailRow strong{display:block;text-wrap:balance;font-size:16px;line-height:1.35}.mailRow small{font-size:13.5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.mailRow{padding:12px 0;gap:12px}.mailRow strong{display:flex;align-items:center;font-size:16px;line-height:1.35}.mailRow small{font-size:13.5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
 .mailRow>svg{color:#9aa9b8}.mailNone{font-size:14px;color:#6b7c90;padding:9px 0 2px}
 .newDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:6px;vertical-align:3px}
 .mark{flex-shrink:0;font-size:12.5px;font-weight:750;border-radius:14px;padding:6px 10px;background:#eff3f7;color:#55677b;white-space:nowrap}
@@ -408,3 +408,18 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .seekArt svg{width:52px;height:52px}
 .seekArt svg+svg{margin-left:-14px}
 @media(max-width:360px){.seekArt svg{width:43px;height:43px}}
+.hintList{list-style:none;margin:0;padding:15px 17px;display:grid;gap:10px}
+.hintList li{display:flex;align-items:center;gap:9px;line-height:1.4}
+
+/* Nickname */
+.nickRow{display:flex;align-items:flex-end;gap:9px}
+.nickRow label{flex:1;min-width:0}
+.nickRow button{flex:none;height:49px;padding:0 15px}
+.nickNote{margin:12px 2px 0;font-size:13.5px;line-height:1.4;color:#5b6d82}
+.nickNote.good{color:var(--ink)}
+.nickNote.bad{color:#c93338}
+
+/* Long titles stay on one line in lists and chat headers */
+.cut{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mailRow .grow,.thread .grow,.outing .inside,.applicationTicket .grow{min-width:0}
+.mailRow .newDot{flex:none}
