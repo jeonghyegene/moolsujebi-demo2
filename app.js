@@ -252,7 +252,7 @@ function header(){
  $('#head').className=tab==='chat'?'paged room':listing?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
- $('#fab').hidden=tab==='chat'||!!editor||listing;updateFab()
+ $('#fab').hidden=tab==='chat'||!!editor;updateFab()
 }
 // The outing page slides over my island from the left edge, and back out the same way.
 let endSlide=null;
@@ -907,10 +907,10 @@ function askCard(o){
   '<div class="tripMeta"><span>'+icon('MapPin',16)+esc(o.area)+'</span><i></i><span>'+icon('CalendarDays',16)+spoken(o)+'</span></div>'+tripTags(o)+
   btn(status?icon(statusIcon(status),17)+status:'같이 갈래요','trip:'+o.id,'softBtn')+'</article>'
 }
-// The outings have their own bar at the bottom. My island and the inbox stay one tap away.
+// The outings have their own bar at the bottom. The inbox is the same round button, in the same corner, as everywhere else.
 function tabBar(){
- const n=mailCounts(),sum=n.talk+n.act,here=k=>feedView===k||k==='browse'&&feedView==='wish';
- return '<div class="feedDock tabBar" role="navigation" aria-label="나들이 메뉴">'+[['House','나의 섬','go:island'],['Compass','나들이','feedView:browse','browse'],['SquarePen','올리기','newTrip'],['CalendarDays','내 나들이','feedView:mine','mine'],['MessageCircle','대화함','mail']].map(([i,t,c,k])=>'<button type="button" data-do="'+c+'" class="'+(k&&here(k)?'current':'')+(k==='mine'&&tripNews()?' hasNews':'')+'"'+(k&&here(k)?' aria-current="page"':'')+'>'+icon(i,23)+t+(c==='mail'&&sum?'<b>'+(sum>99?'99+':sum)+'</b>':'')+'</button>').join('')+'</div>'
+ const here=k=>feedView===k||k==='browse'&&feedView==='wish';
+ return '<div class="feedDock tabBar" role="navigation" aria-label="나들이 메뉴">'+[['House','나의 섬','go:island'],['Compass','나들이','feedView:browse','browse'],['SquarePen','올리기','newTrip'],['CalendarDays','내 나들이','feedView:mine','mine']].map(([i,t,c,k])=>'<button type="button" data-do="'+c+'" class="'+(k&&here(k)?'current':'')+(k==='mine'&&tripNews()?' hasNews':'')+'"'+(k&&here(k)?' aria-current="page"':'')+'>'+icon(i,23)+t+'</button>').join('')+'</div>'
 }
 function feed(){
  const keep=['.shelves','.wishRow'].map(q=>[q,$('#page '+q)?.scrollLeft||0]);
@@ -1498,7 +1498,7 @@ const guideFlows=[
   ['inbox','대화함','보낸 물수제비와 받은 물수제비를 여기서 봐요. 서로 던지면 대화가 열려요.']]]
 ];
 function guide(){
- sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=5" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
+ sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=6" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
   '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
 }
 function roomMenu(){
