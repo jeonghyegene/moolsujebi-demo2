@@ -597,7 +597,8 @@ function thrownTo(id,trip=throwTrip()){return state.throws.find(t=>t.pid===id&&t
 // Nothing to throw while a stone is on its way or answered with one, or once we are talking. A decline clears the way again.
 const connected=id=>state.chats.some(c=>!c.left&&c.pid===id)||state.received.some(r=>r.pid===id&&r.back)&&!state.chats.some(c=>c.pid===id);
 // One throw per person on a voyage. After a decline the way opens again only by going back on purpose, from the favourites.
-const canThrow=id=>!thrownTo(id)&&!connected(id)&&(from!=='sail'||!alreadyMet(id));
+// From an outing's date matches, a throw asks about that outing, so only that outing's own throw or chat closes it.
+const canThrow=id=>!thrownTo(id)&&(from==='official'?!state.chats.some(c=>!c.left&&c.pid===id&&c.trip?.id===throwTrip()?.id):!connected(id)&&(from!=='sail'||!alreadyMet(id)));
 function throwStone(){
  const p=users[who],trip=throwTrip(),sent=thrownTo(who);
  if(state.blocked.includes(who)||trip&&state.withdraw.includes(trip.id))return toast('현재 연결할 수 없어요.');
