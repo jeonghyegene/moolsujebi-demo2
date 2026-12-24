@@ -18,7 +18,9 @@ const tips=[
 const moved={turn:(a,b)=>Math.abs(b.yaw-a.yaw)+Math.abs(b.el-a.el)>.4,zoom:(a,b)=>Math.abs(Math.log(b.zoom/a.zoom))>.16,pan:(a,b)=>Math.hypot(b.dx-a.dx,b.dy-a.dy)>38},
  withMouse=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 let tour=null,tip=null;
-const coachSeen=()=>state.coach||={},
+// Raise this number to show the tour and the tips to everyone once more. Nothing else they saved is touched.
+const coachEdition=2;
+const coachSeen=()=>state.coach?.edition===coachEdition?state.coach:state.coach={edition:coachEdition},
  onScreen=el=>{const r=el?.getBoundingClientRect();return !!r?.width&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight},
  // Nothing else may be going on: no sheet, photo, editing, sailing or throwing.
  coachFree=()=>$('#shade').hidden&&!$('#zoom')&&!$('#openOut')&&!editor&&!wide&&!toss&&!$('#sea').matches('.sailing,.throwing')&&!document.hidden;
