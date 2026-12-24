@@ -1116,6 +1116,7 @@ const mailRow=(pic,title,note,end,cmd,dot=false)=>btn(pic+'<span class="grow"><s
  mark=(t,cl='')=>'<span class="mark '+cl+'">'+t+'</span>',
  mailPart=(title,rows,none='',side='')=>'<section class="mailPart"><div class="spread"><h3>'+title+'</h3>'+(side?'<small>'+side+'</small>':'')+'</div>'+(rows.join('')||calm(none,true))+'</section>',
  nameAge=p=>esc(p.name)+' · '+p.age+'세';
+const daysLeft=c=>{const t=c.date||(c.trip.official?'':tripTime(c.trip)),i=dates.findIndex((_,i)=>t.startsWith(day(i)));return i<0?null:i};
 const tripDay=c=>(c.date||(c.trip&&!c.trip.official?tripTime(c.trip):'')).replace(/ \([^)]*\).*/,'');
 function mailTalk(){
  const talks=state.chats.filter(c=>!c.left&&!state.blocked.includes(c.pid));
@@ -1128,8 +1129,7 @@ function mailAct(){
   mailPart('내가 보낸 물수제비'+(sent.length?' <em>'+sent.length+'</em>':''),sent.map(([t,i])=>mailRow(avatar(users[t.pid],50),nameAge(users[t.pid]),t.skips?t.skips+'번 통통 튀어 닿았어요':'물수제비가 닿았어요',replied(t)?mark('답이 왔어요','on'):mark('기다리는 중'),'thrown:'+i)),'항해를 떠나 마음에 드는 섬에 던져보세요.')
 }
 function myTrips(){
- const mine=catalog().filter(o=>!o.mine&&!talking(o)&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))).sort((a,b)=>!!chatOf(b)-!!chatOf(a));
- const row=o=>{
+ const mine=catalog().filter(o=>!o.mine&&!chatOf(o)&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))); const row=o=>{
   const c=chatOf(o),pic=photo(o.pic,'mailPic'),p=c&&users[c.pid];
   if(c)return '<div class="accepted">'+mailRow(pic,esc(o.title),c.date?esc(c.date):o.official?p.name+'님과 만나요':tripTime(o),mark(talkStatus(c),'on'),'trip:'+o.id,justAccepted(c))+btn(p.name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
   const n=o.official?matchedPeople(o).length:0;
@@ -1137,12 +1137,15 @@ function myTrips(){
   // Nobody real answers in the demo, so the answer can be fetched from here.
   return o.official?wait:'<div class="waiting">'+wait+btn('체험 · 지금 답 받아보기','demoAnswer:'+o.id,'demoLink','Sparkles')+'</div>'
  };
- return mailPart('내 제안에 온 신청',ownTrips().filter(o=>!talking(o)).map(o=>{
+ // Every agreed outing, however it began, is one row of the calendar. Talking happens in the inbox.
+ const ahead=state.chats.filter(c=>c.trip&&!c.left&&c.stage<3&&!state.blocked.includes(c.pid)).map(c=>[c,daysLeft(c)]).sort((a,b)=>(a[1]??99)-(b[1]??99));
+ return (ahead.length?mailPart('다가오는 나들이',ahead.map(([c,d])=>mailRow(photo(c.trip.pic,'mailPic'),esc(c.trip.title),(c.date||!c.trip.official?esc(c.date||tripTime(c.trip)):'날짜를 정하고 있어요')+'<br>'+esc(users[c.pid].name)+'님과 함께',mark(d==null?'날짜 정하기':d?'D-'+d:'오늘',d==null?'':'on'),'trip:'+c.trip.id,justAccepted(c)))):'')+
+  mailPart('내 제안에 온 신청',ownTrips().filter(o=>!chatOf(o)).map(o=>{
    const c=chatOf(o),ids=applicants(o);
    if(c)return '<div class="accepted">'+mailRow(avatar(users[c.pid],50),esc(o.title),users[c.pid].name+'님과 함께해요',mark(talkStatus(c),'on'),'trip:'+o.id,justAccepted(c))+btn(users[c.pid].name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
    return mailRow('<span class="duo">'+ids.map(id=>avatar(users[id],42)).join('')+'</span>',esc(o.title),ids.length+(o.team?'팀':'명')+' 신청',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
   }),'지금은 기다리는 신청이 없어요.')+
-  mailPart('내가 신청한 나들이',mine.filter(o=>!o.official).map(row),'마음에 드는 나들이에 신청해 보세요.')+
+  mailPart('답 기다리는 나들이',mine.filter(o=>!o.official).map(row),'마음에 드는 나들이에 신청해 보세요.')+
   (mine.some(o=>o.official)?mailPart('가고 싶어요',mine.filter(o=>o.official).map(row)):'')+
   (been().length?mailPart('다녀온 나들이',been().map(c=>mailRow(c.trip?photo(c.trip.pic,'mailPic'):avatar(users[c.pid],50),esc(c.trip?.title||'우리의 첫 나들이'),esc(users[c.pid].name)+'님 · '+esc(tripDay(c)),c.left?' ':'',c.left?'':'room:'+c.id))):'')
 }
