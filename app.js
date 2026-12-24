@@ -42,7 +42,9 @@ const basePeople=[
 ['서윤',31,'마포구','잔디에 누워서 좋은 노래 듣는 걸 좋아해요.',['음악','산책','피크닉'],{hat:8,shape:7,rock:8},13,4,'돗자리 들고 나갔다가 벚꽃까지 보고 온 날이에요.','돗자리 위에서 듣는 인디 노래'],
 ['지안',33,'성동구','마음에 드는 옷과 그림을 오래 들여다봐요.',['패션','전시','카페'],{hat:5,shape:8,rock:3},14,0,'조용히 둘러본 전시. 마지막 그림 앞에 한참 서 있었어요.','빈티지 워크 재킷 모으기'],
 ['하린',32,'송파구','창가 자리에 앉아 천천히 책 읽는 걸 좋아해요.',['카페','독서','산책'],{hat:6,shape:0,rock:5},15,2,'창가 자리에서 빵이랑 커피로 시작한 아침이에요.','아이스 아메리카노와 뜨개질'],
-['유나',34,'용산구','늦은 밤 드라이브하고 영화 보는 게 제일 신나요.',['영화','드라이브','산책'],{hat:7,shape:2,rock:7},16,3,'심야 영화 보고 들른 바. 음악이 너무 좋았어요.','심야 영화 보고 걷기']
+['유나',34,'용산구','늦은 밤 드라이브하고 영화 보는 게 제일 신나요.',['영화','드라이브','산책'],{hat:7,shape:2,rock:7},16,3,'심야 영화 보고 들른 바. 음악이 너무 좋았어요.','심야 영화 보고 걷기'],
+['보미',32,'광진구','강아지 보리랑 한강 걷는 시간이 하루 중 제일 좋아요.',['강아지','산책','카페'],{hat:-1,glasses:true,shape:3,rock:4},17,1,'보리랑 매일 걷는 길이에요. 아는 강아지가 벌써 열 마리!','보리 간식 직접 만들기'],
+['수아',35,'마포구','바람 부는 바닷가랑 노을 보는 걸 좋아해요.',['바다','여행','산책'],{hat:2,shape:7,rock:1},18,5,'여행 가서 배워본 물레. 삐뚤빼뚤해도 제일 아끼는 그릇이에요.','제주 노을 명소 모으기']
 ].map(([name,age,area,bio,tags,look,pic,photo,story,obs],id)=>({name,age,area,bio,tags,look,pic,photo,story,obs,id}));
 // Props and wearables share one picture sheet, in this order.
 const kinds=['나무 벤치','나무','티 테이블','데이지','피크닉 매트','파라솔','우편함','턴테이블','바다 그림','수국','모닥불','텐트','정원등'],LAMP=12;
@@ -58,7 +60,9 @@ const placements=[
  [[4,-2.6,1.08,.3],[7,2.35,.95,-.36],[3,-1.35,2.1,0],[6,1.42,.5,-.1],[9,3.3,.35,0]],
  [[8,-2.72,1.12,.27],[0,2.45,.98,-.36],[6,-1.62,1.62,.15],[9,3.35,.2,0],[3,1.95,2.2,0]],
  [[2,-2.5,1.1,.35],[2,2.3,1.15,-.3],[5,3.25,.1,0],[6,1.2,.35,-.1],[9,-1.4,2.15,0]],
- [[10,-2.35,1.45,0],[0,-3.2,.35,.7],[7,2.75,1.25,-.3],[6,-1.2,2.1,.1],[3,1.95,2.25,0]]
+ [[10,-2.35,1.45,0],[0,-3.2,.35,.7],[7,2.75,1.25,-.3],[6,-1.2,2.1,.1],[3,1.95,2.25,0]],
+ [[0,-2.6,1.05,.36],[6,-1.45,1.75,.15],[3,2.05,2.15,0],[9,3.35,.75,0],[4,2.5,1.05,-.3]],
+ [[0,2.4,1.1,-.35],[6,-1.6,1.7,.15],[8,-2.75,1.05,.3],[3,1.9,2.25,0],[5,3.3,.15,0]]
 ],layout=i=>placements[i>6?i-1:i].map(o=>[...o]);
 let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000}]};
 let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStorage.getItem('mul.v4'))||{})}catch{}
@@ -84,7 +88,7 @@ row=(a,b='',cl='')=>'<div class="row '+cl+'">'+a+b+'</div>',
 tags=a=>'<div class="tags">'+a.map(t=>'<span class="chip">#'+esc(t)+'</span>').join('')+'</div>',
 opt=(sym,label,desc,cmd)=>btn('<span class="square">'+icon(sym)+'</span><span class="grow">'+label+(desc?'<small>'+desc+'</small>':'')+'</span>'+icon('ChevronRight',18),cmd,'wide option'),
 toggle=(t,cmd,on)=>btn(t,cmd,'filter '+(on?'on':'')),
-photo=(n,cl='')=>{const face=n>8,k=face?(n-9)%4:n,w=face?2:3;return '<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(n>12?'people2':face?'people':'days')+'.webp);background-size:'+(w*100+(face?2:3))+'%;background-position:'+k%w*100/(w-1)+'% '+Math.floor(k/w)*100/(w-1)+'%"></div>'};
+photo=(n,cl='')=>{const face=n>8,k=face?(n-9)%4:n,w=face?2:3;return '<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(face?'people'+['','2','3'][Math.floor((n-9)/4)]:'days')+'.webp);background-size:'+(w*100+(face?2:3))+'%;background-position:'+k%w*100/(w-1)+'% '+Math.floor(k/w)*100/(w-1)+'%"></div>'};
 function toast(t,action=null){let el=$('#toast');el.textContent=t;if(action)el.insertAdjacentHTML('beforeend',btn(action[0],action[1],'toastAction'));el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',action?5000:2600)}
 const brands={mint:'민트',coral:'코랄',lavender:'라벤더',blue:'블루'};
 function applyBrand(){
@@ -645,7 +649,7 @@ kind=o=>o.sample?'내 제안 · 체험용':o.mine?'내가 제안한 나들이':o
 mutate=(a,x)=>{let i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1)};
 function suggestion(o){
  if(o.mine||state.prefs==='평일 낮'&&o.time>='18:00'||state.prefs==='평일 저녁'&&o.time<'18:00')return false;
- let hosts=o.official?[1,2,3,4,5,7,8,9,10]:[o.host];
+ let hosts=o.official?[1,2,3,4,5,7,8,9,10,11,12]:[o.host];
  return hosts.some(id=>{let p=users[id];return !state.blocked.includes(id)&&(state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(state.area==='서울 전체'||state.area===p.area)&&(o.official?overlap(id).length>0:!state.days.length||state.days.includes(o.date))})
 }
 function feed(){
@@ -710,7 +714,7 @@ function officialTime(o){
 function matchedPeople(o){
  const ds=state.joined[o.id]?.days;
  if(!ds?.length)return [];
- return [2,8,1,7,4,9,3,10,5].filter(id=>!state.blocked.includes(id)&&overlap(id,ds).length)
+ return [2,8,1,7,11,4,9,12,3,10,5].filter(id=>!state.blocked.includes(id)&&overlap(id,ds).length)
 }
 function officialStatus(o){
  const entry=state.joined[o.id];
