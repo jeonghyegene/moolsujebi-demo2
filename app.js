@@ -81,7 +81,10 @@ let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStora
 function save(){try{localStorage.setItem('mul.v4',JSON.stringify(state))}catch{}try{refreshMail()}catch{}}
 let users=[state.me,...basePeople.slice(1)],me=users[0],who=0,tab='island',from='',editor=null,wide=false,selection=null,toastTimer,backFn=null;
 // Everyone with an island to visit. The friend who joins for pairs has none.
-const members=()=>users.filter(p=>p.id&&p.id!==6);
+const members=()=>users.filter(p=>p.id&&p.id!==6),isWoman=p=>!p.id||p.id>5;
+// Who I would like to meet on a voyage. Asked with the consent, changed later in the sailing settings.
+const seeks={women:'여자',men:'남자',all:'모두'},seeking=()=>Object.hasOwn(seeks,state.seek)?state.seek:'all',
+suits=p=>seeking()==='all'||(seeking()==='women')===isWoman(p);
 const btn=(label,cmd,cl='primary',i='',title='')=>'<button type="button" class="'+cl+'" data-do="'+cmd+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+(i?icon(i):'')+label+'</button>',
 ib=(i,cmd,t,cl='icon')=>btn('',cmd,cl,i,t),
 row=(a,b='',cl='')=>'<div class="row '+cl+'">'+a+b+'</div>',
@@ -410,10 +413,25 @@ function openBox(){
  if(!state.prizes.includes(reward))state.prizes.push(reward);state.coins+=30;save();header();if(!$('#sea').hidden)hud();
  sheet('보물을 발견했어요','<div class="center stack"><div class="medal">'+propArt(reward)+'</div><h2>'+kinds[reward]+' · 30 코인</h2><p>섬에 놓아 볼까요?</p></div>'+btn('섬에 꾸미기','prize:'+reward)+btn('나중에 할게요','close','quiet'))
 }
+function seekPicker(){
+ const faces={women:[9],men:[2],all:[7,1]};
+ return '<section class="seek"><b>만나고 싶은 상대</b><div class="seekChoices" role="group" aria-label="만나고 싶은 상대">'+Object.entries(seeks).map(([k,t])=>'<button type="button" data-do="seek:'+k+'" aria-pressed="'+(state.seek===k)+'"><span class="seekArt">'+faces[k].map(id=>flatPebble(id,users[id].look)).join('')+'</span>'+t+'</button>').join('')+'</div></section>'
+}
+// The voyage starts only after a choice is made.
+function readySeek(){const go=$('#sheet [data-do=startSail]');if(go)go.disabled=!Object.hasOwn(seeks,state.seek)}
+function chooseSeek(k){
+ if(!Object.hasOwn(seeks,k))return;
+ state.seek=k;save();readySeek();
+ for(const b of all('.seekChoices button'))b.setAttribute('aria-pressed',String(b.dataset.do==='seek:'+k))
+}
+function sailSettings(){
+ sheet('항해 설정',seekPicker()+'<p class="small">다음에 만날 섬부터 바로 적용돼요. 언제든 바꿀 수 있어요.</p>'+opt('Sailboat','항해 끄기','내 섬과 얼굴이 항해에서 사라져요','sailStop')+btn('완료','close'))
+}
 function askSail(){
  if(!state.sail&&tab==='sail'){tab='island';visit(0,'')}
  if(state.until>Date.now())return sheet('지금은 쉬어가는 중이에요','<p>항해를 끈 뒤 24시간이 지나면 다시 떠날 수 있어요.</p><small>'+new Date(state.until).toLocaleString('ko-KR')+'부터 가능해요.</small>'+btn('나들이 보기','go:feed'));
- sheet('항해를 떠날까요?','<div class="center">'+row(avatar(users[1],75),avatar(users[2],75))+'</div><p>다른 섬을 둘러보고, 궁금한 돌멩이를 눌러 얼굴을 확인해 보세요.</p><div class="hintbox">항해를 켠 사람끼리 서로의 얼굴을 볼 수 있어요. 나들이에서도 같은 돌멩이를 사용해요. 항해를 끄면 24시간 뒤에 다시 켤 수 있어요.</div><small>가상 인물로 체험해요. 내 정보는 실제로 공개되지 않아요.</small>'+btn('동의하고 항해 시작하기','startSail','primary','Sailboat')+btn('다음에 할게요','close','quiet'))
+ sheet('항해를 떠날까요?','<p>다른 섬을 둘러보고, 궁금한 돌멩이를 눌러 얼굴을 확인해 보세요.</p>'+seekPicker()+'<div class="hintbox">항해를 켠 사람끼리 서로의 얼굴을 볼 수 있어요. 나들이에서도 같은 돌멩이를 사용해요. 항해를 끄면 24시간 뒤에 다시 켤 수 있어요.</div><small>가상 인물로 체험해요. 내 정보는 실제로 공개되지 않아요.</small>'+btn('얼굴 공개에 동의하고 떠나기','startSail','primary','Sailboat')+btn('다음에 할게요','close','quiet'));
+ readySeek()
 }
 let routeQueue=[],sailStep=null;
 function stopTravel(){
@@ -424,9 +442,9 @@ function stopTravel(){
 // Pass the island on screen, or null when another page covers it.
 function nextIsland(at=who){
  close();
- const ids=members().map(p=>p.id).filter(id=>!state.blocked.includes(id));
+ const ids=members().filter(suits).map(p=>p.id).filter(id=>!state.blocked.includes(id));
  const choices=ids.filter(id=>id!==at);
- if(!ids.length){go('island');return toast('지금 방문할 수 있는 섬이 없어요.')}
+ if(!ids.length){go('island');return toast('지금 방문할 수 있는 섬이 없어요. 항해 설정을 바꿔 보세요.')}
  if(!choices.length)return toast('지금은 다른 섬이 없어요.');
  // Randomize new islands once, then move each visit to the back of the queue.
  routeQueue=routeQueue.filter(id=>ids.includes(id));
@@ -1100,11 +1118,12 @@ function dispatch(cmd){
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);return c?room(c.id):mailbox('trip')}
  case 'brandChoice':return chooseBrand(b);
  case 'sky':return chooseSky(b);
- case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐':'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
  case 'reset':return sheet('처음부터 시작할까요?','<p>저장한 섬, 대화와 약속, 항해 상태가 모두 초기화돼요.</p>'+btn('체험 기록 초기화','resetYes','danger')+btn('취소','close','quiet'));
  case 'resetYes':try{localStorage.removeItem('mul.v4')}catch{}return location.reload();
- case 'voyage':return state.sail?go('sail'):askSail();
- case 'startSail':state.sail=true;save();return go('sail');
+ case 'voyage':return state.sail&&state.seek?go('sail'):askSail();
+ case 'seek':return chooseSeek(b);
+ case 'startSail':if(!state.seek)return;state.sail=true;save();return go('sail');
  case 'next':return nextIsland(who);
  case 'mail':return openMail();
  case 'mailTab':return mailbox(b);
@@ -1114,7 +1133,8 @@ function dispatch(cmd){
  case 'undoPass':return undoPass();
  case 'applicants':selection=findTrip(b);return inbox(selection);
 
- case 'sailOff':return sheet('항해를 멈출까요?','<p>내 섬과 얼굴이 항해에서 사라져요. 24시간이 지나면 다시 켤 수 있어요.</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','close','quiet'));
+ case 'sailOff':return sailSettings();
+ case 'sailStop':return sheet('항해를 멈출까요?','<p>내 섬과 얼굴이 항해에서 사라져요. 24시간이 지나면 다시 켤 수 있어요.</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','sailOff','quiet'));
  case 'stopSail':state.sail=false;state.until=Date.now()+86400000;save();return go('island');
  case 'return':if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}{const src=from;go('island');return src==='reply'?mailbox('talk'):dispatch('favorites')}
  case 'throw':if(from==='favorites'&&!state.sail)return askSail();return throwStone();

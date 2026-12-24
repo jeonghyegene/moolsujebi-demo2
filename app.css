@@ -398,3 +398,13 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .newsArt svg{width:30px;height:30px}
 /* The tool dot sits on the corner of the button, above its picture. */
 .tools .tool.dot:before{z-index:1;top:4px;right:5px;width:6px;height:6px;background:#e5484d;border:1.5px solid white}
+
+/* Choosing who to meet on a voyage */
+.seek>b{display:block;margin-bottom:10px;font-size:15.5px}
+.seekChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.seekChoices button{flex-direction:column;gap:7px;height:108px;border-radius:20px;background:#f2f7fb;font-size:15.5px;font-weight:700;color:#2b3f55}
+.seekChoices button[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 13%,white);color:var(--ink);box-shadow:inset 0 0 0 2px var(--brand)}
+.seekArt{display:flex;height:52px;align-items:center}
+.seekArt svg{width:52px;height:52px}
+.seekArt svg+svg{margin-left:-14px}
+@media(max-width:360px){.seekArt svg{width:43px;height:43px}}
