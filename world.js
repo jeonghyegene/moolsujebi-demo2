@@ -29,7 +29,7 @@ function ball(c,x,y,z,a,b=a,d=a,q=0,shape=1){
  vtx([x+a*p[0],y+b*p[1],z+d*p[2]],unit([n[0]/a,n[1]/b,n[2]/d]),co)})
 }
 // A puffy heart lying flat, its point toward the viewer. The slope is measured, so light rolls over the lobes.
-// Padding it outward keeps the rim even and rounds off the point.
+// Padding it outward rounds off the point.
 function heart(c,y,size,pad,h){
  const line=u=>{const t=u*TAU,z=-(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/16;return [size*pow(sin(t),3),size*(z>0?z*.88:z)]};
  const co=rgb(c),at=(u,v)=>{
@@ -1283,7 +1283,7 @@ function drawTrip(u,ts){
  if(!(s.phase==='leave'&&s.home))put('me',[s.me[0],s.me[1]+(aboard?sway:0),s.me[2]],s.face)
 }
 // The skipping scene continues from the anchored boat: my pebble throws from the very spot where the boat dropped anchor.
-const DECK=add(ANCHOR,SEAT),HAND=[-3.6,1.22,11.5],SHORE=[-2.9,0,5.2],HOST=[0,.598,1.322],SUNK=[-3.5,0,7.3];
+const DECK=add(ANCHOR,SEAT),HAND=[-3.82,1.2,11.72],SHORE=[-2.9,0,5.2],HOST=[0,.598,1.322],SUNK=[-3.5,0,7.3];
 function part(f){const from=I.length;f();return [from,I.length-from]}
 function figure(p,sad){let eye;const range=part(()=>{eye=statue(p,.98,sad)});range.eye=eye;return range}
 // Draw one movable part. Pebbles also need the height of their own eyelids.
@@ -1307,7 +1307,7 @@ function startThrow(p,fn,back=false){
   // It leans toward the viewer, so the heart is seen from the front.
   group([0,.2,0],tilt(.62),()=>{
    ball('#8fa5b8',0,0,0,.58,.17,.53,28);
-   heart('#fff8ea',.11,.3,.12,.09);heart('#ff4d5e',.13,.3,.06,.2)
+   heart('#ff4d5e',.11,.32,.07,.22)
   },1,1)
  },1,1));
  parts.drop=part(()=>group([0,0,0],0,()=>ball('#effdff',0,0,0,.085,.085,.085,6),1,1));
