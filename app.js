@@ -1175,6 +1175,19 @@ function changeStage(cmd){
  else return;
  save();room(c.id);if(cmd==='verify'||cmd==='after')stage();if(cmd==='claim')return state.boxes?openBox():rewards()
 }
+// How to use the island, in the order people meet each part.
+const guideSteps=[
+ ['stone','돌멩이 누르기','내 돌멩이를 누르면 모양과 색을 꾸며요. 다른 섬에서는 돌멩이를 누르면 사진이 보여요.'],
+ ['outing','나들이 가기','전시, 산책, 공방처럼 하고 싶은 걸 고르고 함께 갈 사람을 찾아요.'],
+ ['voyage','항해 떠나기','배를 타고 다른 사람의 섬을 구경해요.'],
+ ['inbox','대화함','주고받은 물수제비와 열린 대화를 여기서 봐요.'],
+ ['throw','물수제비 던지기','마음에 드는 섬에서 꾹 눌러 힘을 모으고, 밝은 곳에서 손을 떼요. 상대도 던져 주면 대화가 열려요.'],
+ ['mine','내 나들이 구경','내가 신청한 나들이와 내 제안에 온 신청을 모아 봐요.']
+];
+function guide(){
+ sheet('섬 조작 방법','<ol class="guide">'+guideSteps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp" width="720" height="327" alt=""><h3><span>'+(i+1)+'</span>'+t+'</h3><p>'+d+'</p></li>').join('')+'</ol>'+
+  '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
+}
 function roomMenu(){
  const c=getChat(),p=users[c.pid];lastPerson=c.pid;
  sheet('대화방 메뉴','<div>'+opt('TreePalm',esc(p.name)+'의 섬 구경하기','','roomIsland')+opt('Flag','신고하기','불편한 행동 또는 노쇼','report')+opt('Ban','차단하기','상대의 섬과 대화를 숨겨요.','block')+'</div><div class="leaveRow">'+opt('LogOut','대화방 나가기','','leave')+'</div><small>신고하거나 차단해도 상대에게 알리지 않아요. 체험에서는 이 브라우저에만 남아요.</small>')
@@ -1200,7 +1213,7 @@ function dispatch(cmd){
  case 'feedView':feedView=b;feed();$('#page').scrollTop=0;return;
  case 'cam':return Island.controls(b);
  case 'wide':wide=!wide;return hud();
- case 'guide':return sheet('섬 둘러보기','<p>한 손가락으로 섬을 돌리고 두 손가락으로 확대해요. 마우스로는 드래그하고 휠을 돌려요.</p><p>빈 땅을 누르면 돌멩이가 따라가요. 집과 카메라, 음악 표시를 눌러 일상과 취향을 발견해 보세요.</p>'+btn('처음 시점으로','origin','secondary','LocateFixed'));
+ case 'guide':return guide();
  case 'origin':close();return Island.controls('reset');
  case 'edit':return begin();
  case 'prize':begin();return addProp(id);

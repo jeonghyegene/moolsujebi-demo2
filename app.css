@@ -581,3 +581,12 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .leaveRow{border-top:1px solid var(--border);padding-top:4px}
 .leaveRow button,.leaveRow button b,.leaveRow button svg{color:#c93338}
 .leaveRow button .square,.leaveRow button>span:first-child{background:#fdeeee}
+
+/* Illustrated guide */
+.guide{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.guide img{display:block;width:100%;height:auto;border-radius:20px;background:#dff3f6}
+.guide h3{display:flex;align-items:center;gap:8px;margin:13px 0 4px;font-size:17px}
+.guide h3 span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tint);color:var(--ink);font-size:13px;font-weight:700}
+.guide p,.guideMove p{margin:0;font-size:15px;line-height:1.5;color:#5b6d82}
+.guideMove{padding:16px 17px}
+.guideMove button{margin-top:12px}
