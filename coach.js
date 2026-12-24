@@ -1,0 +1,89 @@
+// First steps. A short tour of my island the first time, then one line at a time where it is needed.
+const tourSteps=[
+ {at:'.pin.me',pad:6,round:true,title:'이 돌멩이가 나예요',body:'눌러서 모양과 색을 내 마음대로 꾸며 보세요.'},
+ {at:'.homeDock [data-do=voyage]',pad:6,title:'항해를 떠나 보세요',body:'다른 사람의 섬을 구경하고, 마음에 들면 물수제비를 던져요. 상대도 던져 주면 대화가 열려요.'},
+ {at:'.homeDock [data-do="go:feed"]',pad:6,title:'나들이로도 만나요',body:'전시, 산책, 공방처럼 하고 싶은 걸 고르고 함께 갈 사람을 찾아요.'},
+ {at:'#fab',pad:7,round:true,title:'답은 여기로 와요',body:'주고받은 물수제비와 대화를 모두 여기서 볼 수 있어요.'}
+];
+const tips=[
+ // Once their photo has been seen, the next thing to do is throw.
+ {id:'throw',at:'.homeDock [data-do=throw]',text:'마음에 들면 물수제비를 던져요',when:()=>!$('#sea').hidden&&who&&from==='sail'&&!$('.pinSay')&&!thrownTo(who)},
+ {id:'trips',at:'.feedDock [data-do="feedView:mine"]',text:'신청한 나들이는 여기에 모여요',when:()=>!$('#page').hidden&&tab==='feed'&&feedView==='browse'}
+];
+let tour=null,tip=null;
+const coachSeen=()=>state.coach||={},
+ onScreen=el=>{const r=el?.getBoundingClientRect();return !!r?.width&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight},
+ // Nothing else may be going on: no sheet, photo, editing, sailing or throwing.
+ coachFree=()=>$('#shade').hidden&&!$('#zoom')&&!$('#openOut')&&!editor&&!wide&&!toss&&!$('#sea').matches('.sailing,.throwing')&&!document.hidden;
+
+function startTour(){
+ dropTip();
+ const el=document.createElement('div');el.id='tour';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','tourTitle');
+ el.innerHTML='<svg aria-hidden="true"><mask id="tourHole"><rect width="100%" height="100%" fill="white"/><rect class="hole" fill="black"/></mask><rect width="100%" height="100%" class="dim" mask="url(#tourHole)"/><rect class="hole ring"/></svg><i class="tourArrow"></i><section class="tourCard" tabindex="-1"><div class="tourText" aria-live="polite"></div><div class="tourFoot"><span class="tourDots" aria-hidden="true">'+tourSteps.map(()=>'<i></i>').join('')+'</span><button type="button" class="tourSkip">건너뛰기</button><button type="button" class="primary tourNext"></button></div></section>';
+ document.body.append(el);$('#app').inert=true;
+ tour={el,step:-1,box:null};
+ el.querySelector('.tourSkip').onclick=endTour;el.querySelector('.tourNext').onclick=nextStep;
+ el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();endTour()}};
+ nextStep();requestAnimationFrame(drawTour)
+}
+function nextStep(){
+ if(++tour.step>=tourSteps.length)return endTour();
+ const s=tourSteps[tour.step],last=tour.step===tourSteps.length-1,{el}=tour;
+ el.querySelector('.tourText').innerHTML='<h3 id="tourTitle">'+s.title+'</h3><p>'+s.body+'</p>';
+ el.querySelectorAll('.tourDots i').forEach((d,i)=>d.classList.toggle('on',i===tour.step));
+ el.querySelector('.tourNext').textContent=last?'시작하기':'다음';el.querySelector('.tourSkip').hidden=last;
+ const card=el.querySelector('.tourCard');card.classList.remove('in');void card.offsetWidth;card.classList.add('in');card.focus({preventScroll:true})
+}
+// Follow the target every frame, so the light stays on it through resizes and island movement.
+function drawTour(now){
+ if(!tour)return;
+ const pull=1-Math.exp(-(now-(tour.now||now))/75);tour.now=now;
+ const s=tourSteps[tour.step],t=$(s.at)?.getBoundingClientRect(),{el}=tour,W=innerWidth,H=innerHeight;
+ if(!t?.width)return endTour();
+ let to=[t.left-s.pad,t.top-s.pad,t.width+s.pad*2,t.height+s.pad*2];
+ if(s.round){const d=max2(to[2],to[3]);to=[to[0]+(to[2]-d)/2,to[1]+(to[3]-d)/2,d,d]}
+ const b=tour.box=!tour.box||reduceMotion()?to:tour.box.map((v,i)=>Math.abs(to[i]-v)<.3?to[i]:v+(to[i]-v)*pull);
+ for(const h of el.querySelectorAll('.hole')){h.setAttribute('x',b[0]);h.setAttribute('y',b[1]);h.setAttribute('width',b[2]);h.setAttribute('height',b[3]);h.setAttribute('rx',b[3]/2)}
+ const card=el.querySelector('.tourCard'),arrow=el.querySelector('.tourArrow'),w=card.offsetWidth,h=card.offsetHeight,mid=to[0]+to[2]/2;
+ const below=to[1]+to[3]/2<H*.62&&to[1]+to[3]+18+h<H-8,y=clampTo(below?to[1]+to[3]+18:to[1]-18-h,8,H-h-8),x=clampTo(mid-w/2,20,W-w-20);
+ card.style.transform='translate('+x+'px,'+y+'px)';
+ arrow.style.transform='translate('+(clampTo(mid,x+34,x+w-34)-8)+'px,'+(below?y-7:y+h-9)+'px) rotate(45deg)';
+ requestAnimationFrame(drawTour)
+}
+const max2=Math.max,clampTo=(v,a,b)=>Math.max(a,Math.min(b,v));
+function endTour(){
+ if(!tour)return;
+ const {el}=tour;tour=null;coachSeen().tour=true;save();$('#app').inert=false;
+ el.classList.add('out');setTimeout(()=>el.remove(),reduceMotion()?0:220)
+}
+function showTip(t){
+ const el=document.createElement('div');el.className='tip';el.setAttribute('role','status');
+ el.innerHTML='<span>'+t.text+'</span><button type="button" aria-label="안내 닫기">'+icon('X',19)+'</button><i></i>';
+ el.querySelector('button').onclick=()=>learned(t.id);$('#app').append(el);tip={...t,el};placeTip()
+}
+function placeTip(){
+ if(!tip)return;
+ const target=$(tip.at);if(!target||!coachFree())return dropTip();
+ const r=target.getBoundingClientRect(),{el}=tip,mid=r.left+r.width/2;
+ // Keep clear of the round buttons sitting just above the bottom ones.
+ let left=12,right=innerWidth-12;
+ for(const b of all('#hud .keep,#hud .dock .round,#hud .dockright button')){
+  const q=b.getBoundingClientRect();if(!q.width||q.bottom<r.top-70||q.top>r.top)continue;
+  if(q.left>mid)right=Math.min(right,q.left-8);else if(q.right<mid)left=Math.max(left,q.right+8)
+ }
+ el.style.maxWidth=max2(150,right-left)+'px';
+ const w=el.offsetWidth,x=clampTo(mid-w/2,left,max2(left,right-w));
+ el.style.left=x+'px';el.style.top=r.top-12-el.offsetHeight+'px';
+ el.lastChild.style.left=clampTo(mid-x,18,w-18)-6+'px';
+ requestAnimationFrame(placeTip)
+}
+function dropTip(){tip?.el.remove();tip=null}
+function learned(id){coachSeen()[id]=true;save();if(tip?.id===id)dropTip()}
+document.addEventListener('click',e=>{if(tip&&e.target.closest?.(tip.at))learned(tip.id)},true);
+function replayCoach(){state.coach={};save();go('island')}
+setInterval(()=>{
+ if(tour||!coachFree())return;
+ if(!coachSeen().tour){if(!$('#sea').hidden&&!who&&onScreen($('.pin.me'))&&$('.pin.me').style.left&&onScreen($('.homeDock')))startTour();return}
+ if(tip){if(!tip.when())dropTip();return}
+ const t=tips.find(t=>!coachSeen()[t.id]&&t.when()&&onScreen($(t.at)));if(t)showTip(t)
+},600);

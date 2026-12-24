@@ -925,7 +925,7 @@ const waitingActions=()=>'<div class="cancelRow">'+btn('조용히 빠지기','wi
 function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
- if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p><div class="hintbox">체험에서는 가상 친구 다희가 초대를 수락해요. 실제 초대는 발송되지 않아요.</div>'+btn('다희와 팀 만들기','buddy','primary','Users'));
+ if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p><div class="hintbox">체험에서는 가상 친구 '+users[6].name+'님이 초대를 수락해요. 실제 초대는 발송되지 않아요.</div>'+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
  sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3><p>'+(o.team?'두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.':'신청하면 '+users[o.host].name+'님이 돌아보며 얼굴을 보여줘요. 내 얼굴은 '+users[o.host].name+'님이 신청을 열어보면 보이고, 다른 돌멩이에게는 보이지 않아요.')+'</p><small>약속을 정하기 전에는 언제든 조용히 빠질 수 있어요. 같은 나들이에는 다시 신청할 수 없어요.</small>'+btn('신청할게요','submitApply')+btn('조금 더 고민할게요','close','quiet'))
 }
 function applied(){
@@ -1221,9 +1221,10 @@ function dispatch(cmd){
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);if(c)return room(c.id);feedView='mine';return go('feed')}
  case 'brandChoice':return chooseBrand(b);
  case 'sky':return chooseSky(b);
- case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
  case 'reset':return sheet('처음부터 시작할까요?','<p>저장한 섬, 대화와 약속, 항해 상태가 모두 초기화돼요.</p>'+btn('체험 기록 초기화','resetYes','danger')+btn('취소','close','quiet'));
  case 'resetYes':try{localStorage.removeItem('mul.v4')}catch{}return location.reload();
+ case 'replayCoach':return replayCoach();
  case 'voyage':return state.sail&&state.seek?go('sail'):askSail();
  case 'seek':return chooseSeek(b);
  case 'startSail':if(!state.seek)return;state.sail=true;save();return go('sail');

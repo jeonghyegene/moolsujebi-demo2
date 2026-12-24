@@ -543,3 +543,28 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .openOutCard p{margin:0 0 16px;font-size:15.5px;line-height:1.55;color:#5b6d82}
 .openOutCard .primary,.openOutCard .quiet{width:100%;min-height:52px;font-size:16px}
 .openOutCard a{display:flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* The first tour, and the one-line tips that follow */
+#tour{position:fixed;inset:0;z-index:80;animation:zoomFade .25s ease-out;touch-action:none}
+#tour.out{opacity:0;transition:opacity .2s;pointer-events:none}
+#tour svg{position:absolute;inset:0;width:100%;height:100%}
+#tour .dim{fill:#0b2036;opacity:.66}
+#tour .ring{fill:none;stroke:white;stroke-width:2.5}
+.tourCard,.tourArrow{position:absolute;left:0;top:0;background:white}
+.tourCard{width:min(calc(100% - 40px),400px);border-radius:24px;padding:20px 20px 16px;outline:0}
+.tourArrow{width:16px;height:16px;border-radius:4px}
+.tourCard h3{margin:0 0 6px;font-size:19px;font-weight:700}
+.tourCard p{margin:0;font-size:15px;line-height:1.5;color:#5b6d82}
+.tourCard.in .tourText{animation:tourIn .3s ease-out}
+@keyframes tourIn{from{opacity:0;transform:translateY(6px)}}
+.tourFoot{display:flex;align-items:center;gap:4px;margin-top:14px}
+.tourDots{display:flex;gap:6px;margin-right:auto}
+.tourDots i{width:6px;height:6px;border-radius:3px;background:#dbe3ea;transition:width .25s,background .25s}
+.tourDots i.on{width:18px;background:var(--brand)}
+.tourSkip{height:44px;padding:0 14px;font-size:15px;color:#6b7684}
+.tourSkip[hidden]{display:none}
+.tourCard .tourNext{min-height:44px;height:44px;padding:0 20px;font-size:15px}
+.tip{position:absolute;z-index:13;width:max-content;display:flex;align-items:center;background:#1d3048;color:white;border-radius:18px;padding:0 2px 0 16px;font-size:15px;font-weight:600;line-height:1.4;box-shadow:0 8px 22px #0b203640;animation:tourIn .3s ease-out}
+.tip span{padding:12px 0}
+.tip button{width:42px;height:44px;color:#ffffffb3}
+.tip>i{position:absolute;bottom:-5px;width:12px;height:12px;border-radius:3px;background:inherit;transform:rotate(45deg)}
