@@ -593,3 +593,4 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .guideFlow h2{margin:0 0 12px;font-size:19px}
 .guideFlow+.guideFlow{border-top:8px solid #f2f5f8;margin:8px -20px 0;padding:24px 20px 0}
 .guideFlow+.guideMove{margin-top:8px}
+.guideMove b{display:block;margin-bottom:7px;font-size:16.5px}
