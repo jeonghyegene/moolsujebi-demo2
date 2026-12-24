@@ -425,3 +425,9 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .mailRow .newDot{flex:none}
 .ticketDays{position:relative}
 .ticketLink{position:absolute;right:-6px;top:-10px;min-height:40px;padding:0 10px;font-size:14px;font-weight:700;color:var(--ink)}
+
+/* An outing I applied to */
+.outing .kind.done{display:flex;align-items:center;gap:4px;background:var(--brand);color:white}
+.applicationTicket .row .appliedStatus{margin-bottom:5px}
+.cancelRow{text-align:center}
+.cancelLink{min-height:40px;padding:0 14px;font-size:13.5px;font-weight:500;color:#6b7c90;text-decoration:underline;text-underline-offset:3px}

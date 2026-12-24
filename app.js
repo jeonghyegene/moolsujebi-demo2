@@ -711,12 +711,13 @@ function feed(){
  if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
  $('#page').innerHTML='<div class="wrap"><div class="spread feedHead"><div><h1>나들이</h1><p>쉬는 날, 무엇을 함께 해볼까요?</p></div>'+btn('나들이 제안','newTrip','primary','Plus')+'</div><div class="tags">'+['전체','추천','공식','회원 제안','2:2','좋아요','내 제안'].map(f=>btn(f,'filter:'+f,'filter '+(filter===f?'on solid':''))).join('')+btn('일정과 취향','prefs','filter','SlidersHorizontal')+'</div><div class="feedList">'+(list.map(o=>{
  let p=o.mine?me:users[o.host],status=o.official&&officialStatus(o);
- return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind">'+kind(o)+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+tripTime(o)+' · '+(o.team?'2:2':'1:1')+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>',status?'<span class="grow">물수제비</span><span class="appliedStatus">'+icon('CircleCheck',16)+status+'</span>':'물수제비 <small>· 되는 날을 골라요</small>'):row(avatar(p,39),esc(p.name)+' <small>· '+p.age+'세</small>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'좋아요 취소':'좋아요','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
+ return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(status?' done':'')+'">'+(status?icon('Check',15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(status&&state.joined[o.id]?.days.length?pickedDays(o):tripTime(o))+' · '+(o.team?'2:2':'1:1')+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>',status?'물수제비 <small>· '+(matchedPeople(o).length?'겹치는 돌멩이 '+matchedPeople(o).length+'명':'겹치는 돌멩이를 기다려요')+'</small>':'물수제비 <small>· 되는 날을 골라요</small>'):row(avatar(p,39),esc(p.name)+' <small>· '+p.age+'세</small>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'좋아요 취소':'좋아요','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
  }).join('')||empty('해당하는 나들이가 없어요.','모든 나들이 보기','filter:전체'))+'</div></div>'
 }
 function empty(txt,t,c){return '<div class="empty stack">'+icon('Waves',38)+'<p>'+txt+'</p>'+btn(t,c,'secondary')+'</div>'}
 function detail(o){
  if(!o)return;selection=o;let host=users[o.host],applied=state.joined[o.id],old=state.chats.find(c=>c.trip?.id===o.id&&!c.left);
+ if(o.official&&applied&&!old&&!state.withdraw.includes(o.id))return appliedDetail(o);
  let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
  // After a one-to-one application the host has already turned around, so show the face.
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
@@ -733,6 +734,16 @@ function detail(o){
  else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님이 신청을 열어보면 내 얼굴도 보여요.')+'</div>'+btn(o.team?'두 팀 동의 체험하기':'상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet');
  else body+=btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply','primary','Heart');
  sheet(kind(o),body)
+}
+// An outing I already applied to opens with my application first.
+function appliedDetail(o){
+ const n=matchedPeople(o).length;
+ sheet('공식 나들이','<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><span class="appliedStatus">'+icon('CircleCheck',16)+officialStatus(o)+'</span><h3>'+esc(o.title)+'</h3></div>')+
+  '<div class="ticketDays">'+selectedDates(o)+btn('변경','dates','manageLink ticketLink')+'</div></section>'+
+  (n?'':'<small>아직 날짜가 겹치는 돌멩이가 없어요. 다른 날을 추가해 보세요.</small>')+
+  '<p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['Clock',o.time+' · '+o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline'+(i==='MapPin'?' place':'')+'">'+icon(i,19)+t+'</div>').join('')+'</div>'+
+  '<div class="cancelRow">'+btn('신청 취소','cancelOfficial:detail','cancelLink')+'</div>'+
+  (n?btn('겹치는 돌멩이 '+n+'명 보기','officials','primary','Users'):btn('되는 날 변경','dates','primary','CalendarDays'))+btn('닫기','close','quiet'))
 }
 function newTrip(){
  sheet('나들이 제안하기',field('같이 하고 싶은 일','title','',42)+field('만날 장소','area','',26)+sel('활동','tag',trips.map(o=>o.tag))+
@@ -775,6 +786,7 @@ function officialStatus(o){
  if(officialChat(o))return '대화 중';
  return entry.days?.length?'신청 완료':'날짜 다시 선택'
 }
+const pickedDays=o=>{const d=state.joined[o.id].days;return day(d[0])+(d.length>1?' 외 '+(d.length-1)+'일':'')+' · '+o.time};
 function selectedDates(o){
  const days=state.joined[o.id].days;
  return '<div class="chosenDays"><b>'+icon('CalendarCheck',17)+'내가 고른 날'+(days.length?' · '+days.length+'일':'')+'</b>'+
