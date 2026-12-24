@@ -297,7 +297,12 @@ function init(){
 }
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
 // iOS Safari applies :active only when a touch listener exists.
-document.addEventListener('touchstart',()=>{},{passive:true});
+// Pressed looks are set by hand. Safari can leave :active on when a sheet opens during the tap, which kept pins grey.
+let pressing=null;
+const unpress=()=>{pressing?.classList.remove('pressed');pressing=null};
+document.addEventListener('pointerdown',e=>{unpress();pressing=e.target.closest?.('button');pressing?.classList.add('pressed')},{passive:true,capture:true});
+for(const t of ['pointerup','pointercancel','dragstart'])document.addEventListener(t,unpress,{passive:true,capture:true});
+window.addEventListener('blur',unpress);
 // Safari still pinches the page unless its gesture is refused. The island handles its own zoom.
 for(const name of ['gesturestart','gesturechange'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
