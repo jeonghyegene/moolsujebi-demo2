@@ -232,7 +232,7 @@ const newsKinds={
 };
 const newsPic=o=>photo(o.pic,'newsPic');
 // The notifications are read by what they are about, not only by when they came.
-const newsGroups=[['물수제비','Waves',['gift','reply']],['나들이','CalendarDays',['apply','accept','waiting']],['사이트 소식','Bell',['box','hello']]];
+const newsGroups=[['물수제비','Waves',['gift','reply']],['나들이','CalendarDays',['apply','accept','waiting']],['소식','Bell',['box','hello']]];
 if(!state.news){
  state.news=state.received.filter(r=>!r.back).map(r=>({kind:'gift',pid:r.pid,at:r.at,seen:state.read||!!r.seen}));
  if(state.boxes)state.news.push({kind:'box',at:Date.now()-7200000,seen:state.read})
@@ -252,8 +252,8 @@ function notices(at=0){
  const waiting=catalog().filter(o=>!o.official&&!o.mine&&state.joined[o.id]?.at&&!chatOf(o)&&!state.withdraw.includes(o.id)).map(o=>({kind:'waiting',trip:o.id,at:state.joined[o.id].at,seen:true})),
   list=[...liveNews(),...waiting].sort((a,b)=>b.at-a.at);
  sheet('알림',newsGroups.map(([name,pic,kinds])=>{
-  const rows=list.filter(n=>kinds.includes(n.kind)),fresh=rows.filter(n=>!n.seen).length;
-  return rows.length?'<section class="newsGroup"><h3><i>'+icon(pic,17)+'</i>'+name+(fresh?'<em>새 소식 '+fresh+'</em>':'')+'</h3>'+rows.map(n=>{const [img,title,note,cmd]=newsKinds[n.kind](n);return mailRow(img,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</section>':''
+  const rows=list.filter(n=>kinds.includes(n.kind));
+  return rows.length?'<section class="newsGroup"><h3><i>'+icon(pic,17)+'</i>'+name+'</h3>'+rows.map(n=>{const [img,title,note,cmd]=newsKinds[n.kind](n);return mailRow(img,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</section>':''
  }).join('')||calm('새 소식이 오면 여기에 모아둘게요.'));
  $('.sheetContent').scrollTop=at;
  for(const n of state.news)n.seen=true;save();updateBell()
