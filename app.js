@@ -747,7 +747,13 @@ function suggestion(o){
  let hosts=o.official?[1,2,3,4,5,7,8,9,10,11,12]:[o.host];
  return hosts.some(id=>{let p=users[id];return !state.blocked.includes(id)&&(state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(state.area==='서울 전체'||state.area===p.area)&&(o.official?overlap(id).length>0:!state.days.length||state.days.includes(o.date))})
 }
+// The conditions only shape the recommendations, so they show up only there.
+function pickLine(){
+ const days=state.days.length,parts=[days===1?day(state.days[0]):days?'고른 날 '+days+'일':'날짜 전체',state.prefAge==='전체'?'나이 전체':state.prefAge,state.area];
+ return '<button type="button" class="pickLine" data-do="prefs" aria-label="추천 조건 바꾸기, '+esc(parts.join(', '))+'">'+icon('SlidersHorizontal',18)+'<span>'+esc(parts.join(' · '))+'</span><em>바꾸기</em></button>'
+}
 function feed(){
+ const slid=$('#page .picks')?.scrollLeft||0;
  const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1>'+(mine?'':'<p>쉬는 날, 무엇을 함께 해볼까요?</p>')+'</div>'+btn('나들이 제안','newTrip','secondary','Plus')+'</div>';
  // Two buttons at the bottom, like on my island. My outings keep only the inbox and go back from the top left.
  const dock='<div class="homeDock feedDock">'+btn('나의 섬 가기','go:island','secondary','Undo2')+btn('내 나들이','feedView:mine','primary'+(tripNews()?' hasNews':''),'CalendarCheck')+'</div>';
@@ -756,10 +762,13 @@ function feed(){
  // My own proposals live in my outings.
  let list=catalog().filter(o=>!o.mine&&picks[filter](o));
  if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
- $('#page').innerHTML=top+'<div class="tags">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+btn('일정과 취향','prefs','filter','SlidersHorizontal')+'</div><div class="feedList">'+(list.map(o=>{
+ $('#page').innerHTML=top+'<div class="tags picks">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+'</div>'+(filter==='추천'?pickLine():'')+'<div class="feedList">'+(list.map(o=>{
  let p=o.mine?me:users[o.host],status=o.official&&officialStatus(o);
  return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(status?' done':'')+'">'+(status?icon('Check',15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(status&&state.joined[o.id]?.days.length?pickedDays(o):tripTime(o))+(o.official?' · 1:1':'')+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>','<span class="hostName">물수제비<small>'+(!status?'되는 날을 골라요':matchedPeople(o).length?'겹치는 돌멩이 '+matchedPeople(o).length+'명':'겹치는 돌멩이를 기다려요')+'</small></span>'):row(avatar(p,39),'<span class="hostName">'+esc(p.name)+hostTag+'<small>'+p.age+'세</small></span>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'좋아요 취소':'좋아요','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
- }).join('')||empty('해당하는 나들이가 없어요.','모든 나들이 보기','filter:전체'))+'</div></div>'+dock
+ }).join('')||empty('해당하는 나들이가 없어요.','모든 나들이 보기','filter:전체'))+'</div></div>'+dock;
+ // Keep the row where it was, and the chosen filter in sight.
+ const strip=$('#page .picks'),on=strip.querySelector('.on');
+ strip.scrollLeft=Math.max(slid,on.offsetLeft+on.offsetWidth-strip.offsetLeft-strip.clientWidth+24)
 }
 // Still water: the same wave wherever there is nothing yet.
 function calm(txt,small=false){return '<div class="calm'+(small?' small':'')+'"><span>'+icon('Waves',small?24:34)+'</span><p>'+txt+'</p></div>'}
