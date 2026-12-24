@@ -611,11 +611,13 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .fingers i{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;background:#ffffffd9;border:3px solid white;box-shadow:0 0 0 9px #ffffff52,0 6px 18px #0b203650}
 #tour.turn .fingers i:last-child{display:none}
 #tour.turn .fingers i{animation:fingerTurn 2.1s ease-in-out infinite}
-#tour.two .fingers i:first-child{--x:-1}#tour.two .fingers i:last-child{--x:1}
-#tour.two .fingers i{animation:fingerTwo 4.8s ease-in-out infinite}
+#tour.zoom .fingers i:first-child{--x:-1}#tour.zoom .fingers i:last-child{--x:1}
+#tour.zoom .fingers i{animation:fingerZoom 2.4s ease-in-out infinite}
+#tour.pan .fingers i:first-child{--x:-34px}#tour.pan .fingers i:last-child{--x:34px}
+#tour.pan .fingers i{animation:fingerPan 2.3s ease-in-out infinite}
 @keyframes fingerTurn{0%{opacity:0;transform:translateX(-85px)}18%{opacity:1;transform:translateX(-85px)}78%{opacity:1;transform:translateX(85px)}100%{opacity:0;transform:translateX(85px)}}
-/* Spread, close, then slide together */
-@keyframes fingerTwo{0%{opacity:0;transform:translate(calc(var(--x)*34px + 0px),calc(var(--x)*-20px + 0px))}7%{opacity:1;transform:translate(calc(var(--x)*34px + 0px),calc(var(--x)*-20px + 0px))}24%{transform:translate(calc(var(--x)*95px + 0px),calc(var(--x)*-56px + 0px))}41%{opacity:1;transform:translate(calc(var(--x)*34px + 0px),calc(var(--x)*-20px + 0px))}48%{opacity:0;transform:translate(calc(var(--x)*34px + 0px),calc(var(--x)*-20px + 0px))}49%{opacity:0;transform:translate(calc(var(--x)*34px + -48px),calc(var(--x)*0px + 30px))}58%{opacity:1;transform:translate(calc(var(--x)*34px + -48px),calc(var(--x)*0px + 30px))}88%{opacity:1;transform:translate(calc(var(--x)*34px + 48px),calc(var(--x)*0px + -34px))}97%,100%{opacity:0;transform:translate(calc(var(--x)*34px + 48px),calc(var(--x)*0px + -34px))}}
+@keyframes fingerZoom{0%{opacity:0;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}15%{opacity:1;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}50%{opacity:1;transform:translate(calc(var(--x)*95px),calc(var(--x)*-56px))}85%{opacity:1;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}100%{opacity:0;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}}
+@keyframes fingerPan{0%{opacity:0;transform:translate(calc(var(--x) - 48px),30px)}18%{opacity:1;transform:translate(calc(var(--x) - 48px),30px)}78%{opacity:1;transform:translate(calc(var(--x) + 48px),-34px)}100%{opacity:0;transform:translate(calc(var(--x) + 48px),-34px)}}
 .tourDots{gap:4px}.tourDots i{width:5px;height:5px}.tourDots i.on{width:15px}
 .tourSkip{padding:0 10px;white-space:nowrap}.tourNext{white-space:nowrap}
 #app.practice #pins{opacity:0}

@@ -2,7 +2,8 @@
 const tourSteps=[
  {at:'.pin.me',pad:6,round:true,title:'이 돌멩이가 나예요',body:'눌러서 모양과 색을 내 마음대로 꾸며 보세요.'},
  {move:'turn',title:'섬을 돌려 보세요',body:'한 손가락으로 섬을 밀어 보세요.',mouse:'마우스로 섬을 끌어 보세요.'},
- {move:'two',title:'두 손가락으로 움직여 보세요',body:'벌리거나 오므리면 크기가 바뀌고, 같이 밀면 섬이 옮겨져요.',mouse:'휠을 굴리면 크기가 바뀌고, 오른쪽 버튼으로 끌면 섬이 옮겨져요.'},
+ {move:'zoom',title:'가까이, 또 멀리',body:'두 손가락을 벌리거나 오므려 보세요.',mouse:'마우스 휠을 굴려 보세요.'},
+ {move:'pan',title:'섬을 옮겨 보세요',body:'이번엔 두 손가락을 대고 같은 쪽으로 밀어 보세요.',mouse:'오른쪽 버튼을 누른 채 끌어 보세요.'},
  {at:'.dock [data-do="cam:reset"]',pad:6,round:true,press:true,title:'제자리로 돌아오기',body:'섬이 안 보이거나 멀어지면 이 버튼을 누르세요. 지금 눌러 볼까요?'},
  {at:'.homeDock [data-do=voyage]',pad:6,title:'항해를 떠나 보세요',body:'다른 사람의 섬을 구경하고, 마음에 들면 물수제비를 던져요. 상대도 던져 주면 대화가 열려요.'},
  {at:'.homeDock [data-do="go:feed"]',pad:6,title:'나들이로도 만나요',body:'전시, 산책, 공방처럼 하고 싶은 걸 고르고 함께 갈 사람을 찾아요.'},
@@ -14,7 +15,7 @@ const tips=[
  {id:'trips',at:'.feedDock [data-do="feedView:mine"]',text:'신청한 나들이는 여기에 모여요',when:()=>!$('#page').hidden&&tab==='feed'&&feedView==='browse'}
 ];
 // How far the island has to move before a gesture counts as learned.
-const moved={turn:(a,b)=>Math.abs(b.yaw-a.yaw)+Math.abs(b.el-a.el)>.4,two:(a,b)=>Math.abs(Math.log(b.zoom/a.zoom))>.16||Math.hypot(b.dx-a.dx,b.dy-a.dy)>38},
+const moved={turn:(a,b)=>Math.abs(b.yaw-a.yaw)+Math.abs(b.el-a.el)>.4,zoom:(a,b)=>Math.abs(Math.log(b.zoom/a.zoom))>.16,pan:(a,b)=>Math.hypot(b.dx-a.dx,b.dy-a.dy)>38},
  withMouse=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 let tour=null,tip=null;
 const coachSeen=()=>state.coach||={},
@@ -55,7 +56,7 @@ function drawTour(now){
   el.classList.toggle('touching',at.fingers>0);tour.box=null;
   if(!tour.done&&moved[s.move](tour.from,at)){tour.done=now;el.classList.add('done');el.querySelector('.tourText').innerHTML='<h3 id="tourTitle">잘했어요!</h3><p>이렇게 섬을 움직이면 돼요.</p>'}
   // Wait for the hand to leave before moving on.
-  if(tour.done&&!at.fingers&&now-tour.done>1100)nextStep();
+  if(tour.done&&!at.fingers&&now-tour.done>1300)nextStep();
   return requestAnimationFrame(drawTour)
  }
  const t=$(s.at)?.getBoundingClientRect();
