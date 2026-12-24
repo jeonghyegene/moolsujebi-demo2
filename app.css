@@ -303,6 +303,8 @@ img.sprite{background:none;object-fit:contain}
 .chipBtn:active{background:#e2e9ee}
 .tray .rail{touch-action:pan-x;margin-top:8px}
 .tray .item{touch-action:pan-x;color:#2b3f55}
+.tray .item,.wearGrid .item{height:82px;padding:0 4px;gap:5px;justify-content:center;line-height:1.2;border:0;border-radius:17px}
+.tray .item .sprite,.tray .item .gear,.wearGrid .sprite,.wearGrid .gear{width:42px;height:42px}
 .item[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 13%,white);color:var(--ink);box-shadow:inset 0 0 0 2px var(--brand)}
 .bin{position:absolute;z-index:3;left:50%;bottom:calc(244px + var(--safe));width:62px;height:62px;margin-left:-31px;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#c6474d;background:white;box-shadow:0 5px 16px #13364f38;transition:transform .16s,background .16s,color .16s;animation:binIn .2s ease-out}
 .bin[hidden]{display:none}
@@ -317,7 +319,11 @@ img.sprite{background:none;object-fit:contain}
 .propGhost[hidden]{display:none}
 .propGhost .sprite{width:76px;height:76px}
 .dressUp{display:grid;place-items:center;border-radius:24px;background:linear-gradient(#fbfbfb,var(--tint))}
-.dressUp img{width:min(210px,56vw);aspect-ratio:1}
+.dressUp{position:relative}
+.dressUp canvas{width:min(210px,56vw);aspect-ratio:1;touch-action:none;cursor:grab;outline-offset:-4px;border-radius:24px}
+.dressUp canvas:active{cursor:grabbing}
+.dressUp{padding:2px 0 24px}
+.turnHint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;color:#5d6c7d;white-space:nowrap;pointer-events:none}
 .wearGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .wearGrid .item{min-width:0;width:auto}
 .lookNav{display:flex;gap:6px}
@@ -325,6 +331,12 @@ img.sprite{background:none;object-fit:contain}
 .lookNav .chipBtn[aria-pressed=true]{background:#1d3048;color:white}
 #sheet .lookNav{justify-content:center}
 #sheet .lookNav .chipBtn{height:38px;min-width:76px;font-size:14.5px;border-radius:13px}
-.lookPic{display:block;width:46px;height:46px}
+.lookPic{display:block;width:42px;height:42px}
 .lookPic svg{width:100%;height:100%;display:block}
-.wearGrid{align-content:start;min-height:238px}
+.wearGrid{align-content:start;min-height:262px}
+
+/* Feel like an app: no double-tap or pinch zoom of the page, no text selection on controls. */
+*{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}

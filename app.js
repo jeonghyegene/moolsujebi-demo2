@@ -116,7 +116,7 @@ function whenRow(dateField,id='time',time='14:00'){
 }
 const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function portrait(p,solo=false){
- return '<div class="turnCard'+(solo?' solo':'')+'"><div class="turnFront" aria-hidden="true"><canvas width="224" height="224" data-person="'+p.id+'"></canvas></div>'+photo(p.pic,'turnPicture')+'</div>'
+ return '<div class="turnCard'+(solo?' solo':'')+'"><div class="turnFront" aria-hidden="true"><canvas width="560" height="560" data-person="'+p.id+'"></canvas></div>'+photo(p.pic,'turnPicture')+'</div>'
 }
 function runReveals(){
  const cards=all('#sheet canvas[data-person]');
@@ -235,6 +235,9 @@ function init(){
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
 // iOS Safari applies :active only when a touch listener exists.
 document.addEventListener('touchstart',()=>{},{passive:true});
+// Safari still pinches the page unless its gesture is refused. The island handles its own zoom.
+for(const name of ['gesturestart','gesturechange'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
 let stoneDraft,photoDraft,lastPerson=0;
@@ -334,10 +337,12 @@ document.addEventListener('pointerup',endPull);document.addEventListener('pointe
 function quitEdit(dest='island'){sheet('꾸미기를 마칠까요?', '<p>저장하지 않은 변경 사항은 사라져요.</p>'+btn('저장하고 이동','saveEd:'+dest)+btn('저장하지 않고 나가기','discard:'+dest,'quiet'))}
 const roofs=['#ee5c3d','#ffab22','#22a08c','#3593db','#9471d6','#de7498'];
 function swatches(list,cmd,current){return '<div class="tags">'+list.map((c,i)=>btn('<i style="background:'+c+'"></i>',cmd+':'+i,'pick '+(c===current?'on':''),'',['첫 번째 색','두 번째 색','세 번째 색','네 번째 색','다섯 번째 색','여섯 번째 색'][i])).join('')+'</div>'}
+// The angle stays while trying things on, so the back can be dressed too.
+let dressView={angle:0,tilt:.241};
 function dress(){
  const x=$('.wearGrid')?.scrollTop||0;
- sheet('내 돌멩이 꾸미기','<div class="dressUp">'+'<img alt="" src="'+Island.snapshot(stoneDraft,420)+'">'+'</div>'+lookNav()+'<div class="wearGrid">'+lookList(stoneDraft.look)+'</div>'+btn('이 모습으로 저장','saveStone'));
- $('.wearGrid').scrollTop=x
+ sheet('내 돌멩이 꾸미기','<div class="dressUp"><canvas width="640" height="640" tabindex="0" aria-label="내 돌멩이. 좌우로 밀어서 돌려 보세요."></canvas><span class="turnHint">'+icon('RotateCw',14)+'밀어서 돌려 보세요</span></div>'+lookNav()+'<div class="wearGrid">'+lookList(stoneDraft.look)+'</div>'+btn('이 모습으로 저장','saveStone'));
+ $('.wearGrid').scrollTop=x;Island.turntable($('.dressUp canvas'),stoneDraft,dressView);if(dressView.known)$('.turnHint').remove();$('.dressUp canvas').addEventListener('pointerdown',()=>{dressView.known=true;$('.turnHint')?.remove()},{once:true})
 }
 const label=(t,s)=>'<label>'+t+s+'</label>',field=(t,id,v,n=34)=>label(t,'<input id="'+id+'" maxlength="'+n+'" value="'+esc(v)+'">'),val=id=>$('#'+id).value.trim(),sel=(t,id,options,v)=>label(t,'<select id="'+id+'">'+options.map(a=>'<option '+(a===v?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select>');
 function editProfile(){
@@ -567,7 +572,7 @@ function answer(t){
 }
 function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.name)+' · '+p.age+'세</h3></div>'}
 function turnStone(){
- let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};return dress()}
+ let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};Object.assign(dressView,{angle:0,tilt:.241,home:false});return dress()}
  endGreet();
  if(from!=='sail'||!state.sail)return profile();
  sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div>'+btn('물수제비 던지기','throw','primary','Heart')+btn('섬 더 둘러보기','close','quiet'))
