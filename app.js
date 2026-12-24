@@ -874,20 +874,21 @@ function selectedDates(o){
 function manageApplication(source,showPeople=true){
  const o=selection,n=matchedPeople(o).length;
  let main=showPeople&&n?btn('날짜 맞는 사람 '+n+'명 보기','officials','primary','Users'):'';
- const editDates=btn('되는 날 변경','dates',main||!showPeople?'manageLink':'primary','CalendarDays');
+ const editDates=btn('되는 날 변경','dates:'+source,main||!showPeople?'manageLink':'primary','CalendarDays');
  const cancel=btn('등록 취소','cancelOfficial:'+source,'manageLink');
  if(!main&&showPeople)return editDates+'<div class="manageDates">'+cancel+'</div>';
  return main+'<div class="manageDates">'+editDates+'<i></i>'+cancel+'</div>'
 }
 function receipt(o,edited){
+ const here=edited?'edited':'receipt';
  const n=matchedPeople(o).length;
  const caption=n?'만날 날짜는 대화에서 함께 정해요.':'아직 날짜 맞는 사람이 없어요. 다른 날을 추가해 보세요.';
  const title=edited?'되는 날을 변경했어요':'일정 등록 완료!';
  const art='<div class="skipMark" aria-hidden="true">'+avatarArt(me)+'<span>'+icon('Check',22)+'</span>'+icon('Sparkles',23)+'</div>';
  sheet('가고 싶어요','<section class="receipt center" role="status">'+art+'<h2>'+title+'</h2><p class="small">'+caption+'</p></section>'+
-  '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><h3 class="cut">'+esc(o.title)+'</h3><small>'+esc(o.area)+'</small></div>')+'<div class="ticketDays">'+selectedDates(o)+(n?btn('변경','dates','manageLink ticketLink'):'')+'</div></section>'+
+  '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><h3 class="cut">'+esc(o.title)+'</h3><small>'+esc(o.area)+'</small></div>')+'<div class="ticketDays">'+selectedDates(o)+(n?btn('변경','dates:'+here,'manageLink ticketLink'):'')+'</div></section>'+
   // Finishing is the easy way out here. Cancelling stays in the outing itself.
-  (n?btn('날짜 맞는 사람 '+n+'명 보기','officials','primary','Users'):btn('되는 날 변경','dates','primary','CalendarDays'))+btn('닫기','close','quiet'))
+  (n?btn('날짜 맞는 사람 '+n+'명 보기','officials:'+here,'primary','Users'):btn('되는 날 변경','dates:'+here,'primary','CalendarDays'))+btn('닫기','close','quiet'))
 }
 function refreshApplications(){
  if($('#page').hidden)return;
@@ -903,12 +904,7 @@ function saveApplication(o){
 function requestCancellation(o,source){
  const entry=state.joined[o.id];
  if(!o.official||!entry||officialChat(o))return detail(o);
- const back=()=>{
-  if(source==='people')return officials();
-  if(source==='receipt'||source==='edited')return receipt(o,source==='edited');
-  if(source==='edit')return schedules('trip',true);
-  return detail(o)
- };
+ const back=()=>outingBack(o,source);
  sheet('일정 등록을 취소할까요?', '<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+
   '<p>'+(entry.match?'이미 서로 마음을 확인했어요. 지금 취소하면 다시 등록할 수 없어요.':'골라둔 날짜가 모두 지워져요. 나중에 다시 고를 수 있어요.')+'</p>'+
   btn('등록 취소하기','cancelOfficialYes:'+o.id,'danger')+btn('그대로 둘게요','back','quiet'),back)
@@ -946,23 +942,26 @@ function updateDays(id){
   action.textContent=dateAction()
  }
 }
-function schedules(mode,resume=false){
+// Choosing days goes back to wherever it was opened from.
+let peopleFrom='';
+const outingBack=(o,from)=>from==='people'?officials():from==='receipt'||from==='edited'?receipt(o,from==='edited'):detail(o);
+function schedules(mode,source=''){
  const pref=mode==='prefs',o=selection,entry=!pref&&state.joined[o.id];
  scheduleMode=mode;
- if(!resume)draftDays=[...(pref?state.days:entry?.days||state.days)];
+ draftDays=[...(pref?state.days:entry?.days||state.days)];
  const start=pref?'<div class="tags">'+['모든 날','평일 낮','평일 저녁','주말','오늘'].map((t,i)=>btn(t,'preset:'+i,'filter')).join('')+'</div>':
   '<div><h3>'+esc(o.title)+'</h3><small>'+esc(o.area)+'</small></div>';
  const calendar='<b>앞으로 2주 · 여러 날 선택 가능</b><div id="calendar">'+dayGrid(draftDays)+'</div><small>선택한 날짜는 나만 볼 수 있어요.</small>';
  const prefs=pref?sel('연령대','ages',['전체','30~32세','33~35세'],state.prefAge)+sel('생활권','where',['서울 전체',...new Set(members().map(p=>p.area))],state.area)+opt('Heart','내 취향 바꾸기',me.tags.map(esc).join(' · '),'editProfile'):'';
  const action=pref?btn('추천 받기','saveDates'):'<button type="button" class="primary" data-do="saveDates" '+(draftDays.length?'':'disabled')+'>'+dateAction()+'</button>';
- sheet(pref?'나들이 추천 설정':entry?'되는 날 변경':'언제 갈 수 있나요?',start+calendar+prefs+action+(entry?'<div class="manageDates">'+btn('등록 취소','cancelOfficial:edit','manageLink')+'</div>':''),pref?null:()=>detail(o))
+ sheet(pref?'나들이 추천 설정':entry?'되는 날 변경':'언제 갈 수 있나요?',start+calendar+prefs+action+(entry?btn('그대로 둘게요','back','quiet'):''),pref?null:()=>outingBack(o,source))
 }
 function officials(){
  const o=selection;
  if(!state.joined[o.id]||officialChat(o))return detail(o);
  const members=matchedPeople(o);
  const list=members.map(id=>{let p=users[id];return btn(avatar(p,52)+'<span class="grow">'+p.name+' · '+p.age+'세<small>겹치는 날이 있어요 · '+p.tags.slice(0,2).join(', ')+'</small></span>'+icon('TreePalm'),'official:'+id,'wide option')}).join('');
- sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬을 둘러보고 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false),()=>detail(o))
+ sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬을 둘러보고 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false),()=>outingBack(o,peopleFrom))
 }
 
 // While waiting for an answer: closing is easy to reach, leaving sits quietly at the end.
@@ -1330,7 +1329,7 @@ function dispatch(cmd){
  case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();if(state.liked.includes(id))$('.like[data-do="like:'+id+'"]')?.classList.add('justLiked');return toast(state.liked.includes(id)?'찜했어요.':'찜을 취소했어요.');
  case 'member':case 'official':return visit(id,a);
  case 'prefs':return schedules('prefs');
- case 'dates':return schedules('trip');
+ case 'dates':return schedules('trip',b);
  case 'preset':state.prefs=['언제나','평일 낮','평일 저녁','주말','오늘'][id];draftDays=dates.map((_,i)=>i).filter(i=>id===0||([1,2].includes(id)&&!weekend(i))||id===3&&weekend(i)||id===4&&!i);$('#calendar').innerHTML=dayGrid(draftDays);return toast(state.prefs+' 선택');
  case 'day':return updateDays(id);
  case 'saveDates':if(!draftDays.length)return toast('하루 이상 골라 주세요.');draftDays.sort((a,b)=>a-b);
@@ -1338,7 +1337,7 @@ function dispatch(cmd){
  return saveApplication(o);
  case 'cancelOfficial':return requestCancellation(o,b);
  case 'cancelOfficialYes':return cancelOfficial(o,id);
- case 'officials':return officials();
+ case 'officials':peopleFrom=b||'';return officials();
  case 'apply':return apply();
  case 'buddy':state.buddy=true;save();return apply();
  case 'submitApply':{
