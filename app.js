@@ -487,9 +487,24 @@ document.addEventListener('input',trimNick);document.addEventListener('compositi
 function editProfile(){
  sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+field('요즘 빠진 것','obs',me.obs)+sel('일상 사진','photo',['전시','러닝','빵집','음악','산책','공방'],['전시','러닝','빵집','음악','산책','공방'][me.photo])+field('사진에 담긴 이야기','story',me.story,78)+btn('저장하기','saveProfile'))
 }
+// Everything about someone on one page: their face where it may be shown, then who they are, their day and their song.
+function aboutPerson(p,face,outings=false){
+ const common=p.tags.filter(t=>me.tags.includes(t)),wants=outings?trips.filter(o=>p.tags.includes(o.tag)&&!state.blocked.includes(o.host)).slice(0,2):[];
+ return '<div class="about">'+(face?portrait(p,true):'<div class="aboutStone">'+avatar(p,96)+'</div>')+
+  '<div class="center"><h2>'+nameAge(p)+'</h2><small>서울 '+esc(p.area)+'</small><p>'+esc(p.bio)+'</p>'+tags(p.tags)+'</div>'+
+  '<section><h3>요즘 일상</h3>'+photo(p.photo)+'<p>'+esc(p.story)+'</p></section>'+
+  '<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(p.id).length?' 겹치는 날도 있어요.':'')+'</div>'+
+  '<section><h3>요즘 빠진 것</h3><div class="aboutSong">'+icon('Music2',20)+'<span>'+esc(p.obs)+'</span></div></section>'+
+  (wants.length?'<section><h3>함께하고 싶은 나들이</h3>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+'</section>':'')+'</div>'
+}
 function profile(){
- let p=users[who],common=p.tags.filter(t=>me.tags.includes(t)),wants=trips.filter(o=>p.tags.includes(o.tag)&&!state.blocked.includes(o.host)).slice(0,2);
- sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p>'+esc(p.bio)+'</p>'+tags(p.tags)+(who?'<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(who).length?' 겹치는 날이 있어요.':'')+'</div>':'')+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><h3>함께하고 싶은 나들이</h3><div>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+(!wants.length?btn('나들이 둘러보기','go:feed','secondary full'):'')+'</div>'+(who?btn(state.bag.includes(who)?'즐겨찾기에서 빼기':'즐겨찾기에 추가','bookmark','secondary','Star'):btn('프로필 수정','editProfile','secondary','Pencil')))
+ if(who){
+  if(from==='sail'&&state.sail)return turnStone();
+  const p=users[who];
+  return sheet(esc(p.name)+'의 섬',aboutPerson(p,false,true)+btn(state.bag.includes(who)?'즐겨찾기에서 빼기':'즐겨찾기에 추가','bookmark','secondary','Star'))
+ }
+ let p=me,wants=trips.filter(o=>p.tags.includes(o.tag)&&!state.blocked.includes(o.host)).slice(0,2);
+ sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p>'+esc(p.bio)+'</p>'+tags(p.tags)+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><h3>함께하고 싶은 나들이</h3><div>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+(!wants.length?btn('나들이 둘러보기','go:feed','secondary full'):'')+'</div>'+btn('프로필 수정','editProfile','secondary','Pencil'))
 }
 function rewards(){
  readNews('box');
@@ -737,7 +752,7 @@ function turnStone(){
  let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};Object.assign(dressView,{angle:0,tilt:.241,home:false});return dress()}
  endGreet();
  if(from!=='sail'||!state.sail)return profile();
- sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div>'+btn('물수제비 던지기','throw','primary','Heart')+btn('섬으로 돌아가기','close','quiet'))
+ sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true,true)+btn(thrownTo(who)?'보낸 마음 보기':'물수제비 던지기','throw','primary','Heart')+btn('섬으로 돌아가기','close','quiet'))
 }
 
 const today=new Date(),dates=Array.from({length:14},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i)),weekday=d=>'일월화수목금토'[d.getDay()],day=i=>{let d=dates[i]||today;return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+weekday(d)+')'},weekend=i=>[0,6].includes(dates[i].getDay()),nextDay=n=>dates.findIndex((d,i)=>d.getDay()===n&&i>0);
@@ -1178,8 +1193,7 @@ function openGift(pid,from='mail'){
  const r=state.received.find(x=>x.pid===pid),p=users[pid];if(!r)return leaveGift();
  if(!r.seen){r.seen=true;save()}
  if(r.back)return match(pid,'sail');
- const common=p.tags.filter(t=>me.tags.includes(t));
- sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+nameAge(p)+'</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(pid).length?' 겹치는 날도 있어요.':'')+'</div>'+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('정중히 거절하기','letPass:'+pid,'quiet'),from==='basket'&&landedStones().length<2?null:leaveGift)
+ sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true)+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('정중히 거절하기','letPass:'+pid,'quiet'),from==='basket'&&landedStones().length<2?null:leaveGift)
 }
 function throwBack(pid){
  if(state.blocked.includes(pid))return toast('현재 연결할 수 없어요.');

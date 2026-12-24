@@ -656,3 +656,16 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .toProfile{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:40px;margin-top:11px;padding:10px 0 0;border-top:1px solid #e5eaef;font-size:14px;font-weight:500;color:#5b6b7c;line-height:normal;text-align:left}
 .toProfile b{display:flex;align-items:center;gap:1px;flex:none;font-weight:700;color:#007a55}
 @media(max-width:780px){.panel:has(.toProfile) .tags{display:none}}
+/* One page about a person. */
+.about{display:grid;gap:22px}
+.about section>.photo,.about section>img{aspect-ratio:4/3;height:auto;object-fit:cover}
+.about>.center{margin-top:-8px}
+.about .center small{display:block;margin-top:3px}
+.about .center p{margin:12px 0 0}
+.about .center .tags{justify-content:center;margin-top:12px}
+.about .hintbox{margin:0}
+.about section h3{margin:0 0 12px}
+.about section p{margin:12px 0 0}
+.aboutStone{display:grid;place-items:center}
+.aboutSong{display:flex;align-items:center;gap:11px;padding:15px 16px;border-radius:16px;background:#f2f5f9;font-size:15px;font-weight:600}
+.aboutSong svg{flex:none;color:var(--brand)}
