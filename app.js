@@ -599,6 +599,7 @@ function throwStone(){
  ready()
 }
 function openToss(back=false,thrower=me){
+ if(!back)learned('throw');
  wakeSound();
  if(reduceMotion()||!Island.startThrow(thrower,tossEvent,back))return false;
  toss={mode:'aim',misses:0,power:0,skips:0};$('#sea').classList.add('throwing');$('#hud').innerHTML='';return true

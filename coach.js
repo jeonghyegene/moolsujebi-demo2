@@ -10,8 +10,8 @@ const tourSteps=[
  {at:'#fab',pad:7,round:true,title:'답은 여기로 와요',body:'주고받은 물수제비와 대화를 모두 여기서 볼 수 있어요.'}
 ];
 const tips=[
- // Once their photo has been seen, the next thing to do is throw.
- {id:'throw',at:'.homeDock [data-do=throw]',text:'마음에 들면 물수제비를 던져요',when:()=>!$('#sea').hidden&&who&&from==='sail'&&!$('.pinSay')&&!thrownTo(who)},
+ // Once their photo has been seen, the next thing to do is throw. Anyone who has thrown before knows this.
+ {id:'throw',at:'.homeDock [data-do=throw]',text:'마음에 들면 물수제비를 던져요',when:()=>!$('#sea').hidden&&who&&from==='sail'&&!$('.pinSay')&&!state.throws.length&&!state.chats.length},
  {id:'trips',at:'.feedDock [data-do="feedView:mine"]',text:'신청한 나들이는 여기에 모여요',when:()=>!$('#page').hidden&&tab==='feed'&&feedView==='browse'}
 ];
 // How far the island has to move before a gesture counts as learned.
@@ -103,7 +103,8 @@ function placeTip(){
 }
 function dropTip(){tip?.el.remove();tip=null}
 function learned(id){coachSeen()[id]=true;save();if(tip?.id===id)dropTip()}
-document.addEventListener('click',e=>{if(tip&&e.target.closest?.(tip.at))learned(tip.id)},true);
+// Using the button counts, whether or not its tip was up at the time.
+document.addEventListener('click',e=>{for(const t of tips)if(!coachSeen()[t.id]&&e.target.closest?.(t.at))learned(t.id)},true);
 function replayCoach(){state.coach={};save();go('island')}
 setInterval(()=>{
  if(tour||!coachFree())return;
