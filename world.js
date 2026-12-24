@@ -28,6 +28,20 @@ function ball(c,x,y,z,a,b=a,d=a,q=0,shape=1){
  let t=(v-.5)*PI,w=u*TAU,pt=[cos(w)*cos(t),sin(t),sin(w)*cos(t)],p=pt.map(i=>Math.sign(i)*pow(abs(i),shape)),n=pt.map(i=>Math.sign(i)*pow(abs(i),2-shape));
  vtx([x+a*p[0],y+b*p[1],z+d*p[2]],unit([n[0]/a,n[1]/b,n[2]/d]),co)})
 }
+// A puffy heart lying flat, its point toward the viewer. The slope is measured, so light rolls over the lobes.
+// Padding it outward keeps the rim even and rounds off the point.
+function heart(c,y,size,pad,h){
+ const line=u=>{const t=u*TAU,z=-(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/16;return [size*pow(sin(t),3),size*(z>0?z*.88:z)]};
+ const co=rgb(c),at=(u,v)=>{
+  const q=pow(1-v,.8),[x,z]=line(u),[a,b]=line(u+.035),[c,d]=line(u-.035),l=hypot(a-c,b-d)||1;
+  return [q*(x+pad*(b-d)/l),y+h*pow(max(0,1-pow(q,2.6)),.5),q*(z-pad*(a-c)/l)+size*.06]
+ };
+ grid(12,64,(u,v)=>{
+  const e=.002,a=sub(at(u+e,v),at(u-e,v)),b=sub(at(u,min(1,v+e)),at(u,max(0,v-e)));
+  const n=[b[1]*a[2]-b[2]*a[1],b[2]*a[0]-b[0]*a[2],b[0]*a[1]-b[1]*a[0]];
+  vtx(at(u,v),v>.985||hypot(...n)<1e-12?[0,1,0]:unit(n),co)
+ })
+}
 function box(c,x,y,z,w,h,d,r=.025){
  let size=[w/2,h/2,d/2],co=rgb(c);r=min(r,...size)*.996;let u=r?[0,.5,1,2,2.5,3]:[0,3];
  for(let k=0;k<3;k++)for(let sign of [-1,1]){
@@ -1269,7 +1283,7 @@ function drawTrip(u,ts){
  if(!(s.phase==='leave'&&s.home))put('me',[s.me[0],s.me[1]+(aboard?sway:0),s.me[2]],s.face)
 }
 // The skipping scene continues from the anchored boat: my pebble throws from the very spot where the boat dropped anchor.
-const DECK=add(ANCHOR,SEAT),HAND=[-3.47,1.22,11.5],SHORE=[-2.9,0,5.2],HOST=[0,.598,1.322],SUNK=[-3.5,0,7.3];
+const DECK=add(ANCHOR,SEAT),HAND=[-3.6,1.22,11.5],SHORE=[-2.9,0,5.2],HOST=[0,.598,1.322],SUNK=[-3.5,0,7.3];
 function part(f){const from=I.length;f();return [from,I.length-from]}
 function figure(p,sad){let eye;const range=part(()=>{eye=statue(p,.98,sad)});range.eye=eye;return range}
 // Draw one movable part. Pebbles also need the height of their own eyelids.
@@ -1290,9 +1304,11 @@ function startThrow(p,fn,back=false){
  },1,1));
  parts.rain=part(()=>group([0,0,0],0,()=>ball('#ffffff',0,0,0,.042,.19,.042,6),1,1));
  parts.stone=part(()=>group([0,0,0],0,()=>{
-  ball('#8fa5b8',0,.1,0,.5,.15,.42,16);
-  for(let s of [-1,1])ball(red,s*.09,.235,-.04,.12,.045,.112,10);
-  ball(red,0,.233,.06,.1,.045,.12,10)
+  // It leans toward the viewer, so the heart is seen from the front.
+  group([0,.2,0],tilt(.62),()=>{
+   ball('#8fa5b8',0,0,0,.58,.17,.53,28);
+   heart('#fff8ea',.11,.3,.12,.09);heart('#ff4d5e',.13,.3,.06,.2)
+  },1,1)
  },1,1));
  parts.drop=part(()=>group([0,0,0],0,()=>ball('#effdff',0,0,0,.085,.085,.085,6),1,1));
  mat=0;sendMesh();
@@ -1386,7 +1402,7 @@ function drawThrow(u,ts){
   const top=[DECK[0]-3.6*(1-s.cloud),3.05+.07*sin(ts*.002),DECK[2]+.25];part('cloud',top,0);
   if(s.cloud>.9)for(let i=0;i<22;i++){const fall=(ts*.0011+i*.383)%1,a=i*2.4;part('rain',[top[0]+cos(a)*(.3+.13*(i%6)),mix(2.65,.85,fall),top[2]+.35+sin(a)*(.2+.09*(i%5))],0)}
  }
- if(!s.sunk||s.stone[1]>-.6)part('stone',s.stone,s.spin);
+ if(!s.sunk||s.stone[1]>-.6)part('stone',s.stone,yaw+.42*sin(s.spin));
  for(const d of s.drops){const t=(ts-d.t)/1000,p=[d.p[0]+d.v[0]*t,d.p[1]+.05+d.v[1]*t-4.4*t*t,d.p[2]+d.v[2]*t];if(p[1]>-.08)part('drop',p,0)}
 }
 function blocked(x,z,r=.24){
