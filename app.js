@@ -288,28 +288,31 @@ function go(dest){
  };
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
-const scenery=()=>who?{items:layout(who),sailed:from==='sail'}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
+const scenery=()=>editor?.preview?{items:editor.items,roof:editor.roof,guest:true}:who?{items:layout(who),sailed:from==='sail'}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
 let leftAt=null;
 function visit(id,src='',reset=true){
  Sound.hush(.4);
  stopTravel();
  who=id;from=src;close();$('#page').hidden=true;$('#sea').hidden=false;header();
- Island.show(scenery(),id?users[id]:wearing(),editor,reset);hud();markBasket()
+ Island.show(scenery(),id?users[id]:wearing(),editor?.preview?null:editor,reset);hud();markBasket()
 }
 function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
  const common=shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'겹치는 날이 있어요':'';
- let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+(mine?ib('Pencil','editProfile','프로필 수정'):'')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
- let tools=mine?[['star','즐겨찾기','favorites']]:[['buoy','도움말','safety']],kept=state.bag.includes(who);
+ let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
+ let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[['buoy','도움말','safety']],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
  let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','secondary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+(from==='member'?'':canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'<button type="button" class="primary thrownAlready" disabled>'+icon(whyNot(who)==='이미 던졌어요'?'Check':'MessageCircle')+whyNot(who)+'</button>')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
- $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
+ $('#sea').classList.toggle('editing',!!editor&&!editor.preview);document.body.classList.toggle('previewing',!!editor?.preview);
+ $('#hud').innerHTML=editor?.preview?previewUI():editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
  $('#pins').hidden=wide;
 }
 function point(key,value){
  if(tour)return;
  if(key==='water'){let el=document.createElement('b');el.className='rip';el.style.cssText='left:'+value[0]+'px;top:'+value[1]+'px';$('#shine').append(el);setTimeout(()=>el.remove(),900);return}
+ // The preview answers exactly as it would for a visitor.
+ if(editor?.preview){const show={me:()=>sheet(esc(me.name)+'의 섬',aboutPerson(me,true)),daily:()=>dispatch('daily'),song:()=>dispatch('song')}[key];return show?.()}
  if(editor)return editPoint(key,value);
  let act={me:'stone',home:who?'profile':'edit',chest:'rewards',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'wheel',wheel:'wheel',gift:'basket'}[key];dispatch(act)
 }
@@ -347,7 +350,7 @@ window.addEventListener('blur',unpress);
 // Safari still pinches the page unless its gesture is refused. The island handles its own zoom.
 for(const name of ['gesturestart','gesturechange'])document.addEventListener(name,e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor?.preview)preview(false);else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
 let stoneDraft,photoDraft,lastPerson=0;
 const sameLook=(a,b)=>a.hat===b.hat&&['shape','rock'].every(k=>(a[k]||0)===(b[k]||0))&&!!a.glasses===!!b.glasses;
@@ -359,13 +362,22 @@ const snap=()=>structuredClone({items:editor.items,roof:editor.roof,look:editor.
 function begin(wear=false){close();editor={items:structuredClone(state.items),roof:state.roof,look:{...me.look},idx:-1,wear,past:[],future:[]};visit(0,'',true)}
 function undoPoint(before=snap()){editor.past.push(before);if(editor.past.length>60)editor.past.shift();editor.future=[]}
 function timeTravel(from,to){if(!editor[from].length)return;editor[to].push(snap());Object.assign(editor,editor[from].pop(),{idx:-1});refreshEd()}
+// What a visitor sees: the card, the photo and song pins, and none of my own controls.
+function previewUI(){
+ return '<div class="previewTop"><span role="status">'+icon('Eye',18)+'놀러 온 사람에게 이렇게 보여요</span></div><section class="panel" data-do="previewMe"><div class="row">'+avatar(wearing(),56)+'<div class="grow"><h2>'+esc(me.name)+'의 섬</h2><div class="small">'+me.age+'세 · 서울 '+me.area+'</div></div></div><p>'+esc(me.bio)+'</p></section><div class="previewDock">'+btn('편집으로 돌아가기','previewEnd','primary','Undo2')+'</div>'
+}
+function preview(on){editor.preview=on;editor.idx=-1;close();visit(0,'',on)}
+// The photo and the song each have a small sheet of their own.
+const dayPics=['전시','러닝','빵집','음악','산책','공방'];
+function editDaily(){sheet('일상 사진','<div class="picGrid" role="radiogroup" aria-label="사진 고르기">'+dayPics.map((t,i)=>'<button type="button" role="radio" aria-checked="'+(i===me.photo)+'" data-do="pickDay:'+i+'">'+photo(i)+'<span>'+t+'</span></button>').join('')+'</div>'+field('사진에 담긴 이야기','story',me.story,78)+btn('저장하기','saveDaily'))}
+function editSong(){sheet('요즘 빠진 것',field('노래, 책, 취미 무엇이든 좋아요','obs',me.obs)+btn('저장하기','saveSong'))}
 function editorUI(){
  const e=editor,sel=e.items[e.idx],tabs=[['섬 소품',0],['돌멩이',1]].map(([t,v])=>'<button type="button" data-do="edTab:'+v+'" aria-pressed="'+(e.wear===!!v)+'">'+t+'</button>').join('');
  const step=(cmd,t,list)=>'<button type="button" class="icon '+cmd+'" data-do="'+cmd+'" aria-label="'+t+'" '+(list.length?'':'disabled')+'>'+icon('Undo2')+'</button>';
  const actions=e.wear?lookNav():
   '<span class="instruction">끌어서 섬에 놓아요</span>'+btn('추천 배치','arrange','chipBtn')+btn('비우기','clearAll','chipBtn')+btn('지붕 색','roof','chipBtn');
  const list=e.wear?lookList(e.look):kinds.map((n,k)=>k===LAMP&&!state.prizes.includes(k)?'':'<button type="button" class="item" data-kind="'+k+'" data-do="item:'+k+'" aria-label="'+n+' 놓기">'+propArt(k)+n+'</button>').join('');
- return '<section class="tray"><div class="editbar">'+(e.wear?'':ib('LocateFixed','cam:reset','시점 초기화','round'))+btn('취소','quit','quiet')+btn('저장','saveEd','primary','Check')+'</div><div class="row edHead"><div class="edTabs">'+tabs+'</div>'+step('undo','이전으로',e.past)+step('redo','다시 하기',e.future)+'</div><div class="row edTools">'+actions+'</div><div class="rail">'+list+'</div></section><div class="bin" hidden aria-hidden="true">'+icon('Trash2',26)+'</div>'+(sel?'<div class="propTools">'+ib('RotateCw','turn',kinds[sel[0]]+' 돌리기','')+ib('Trash2','remove',kinds[sel[0]]+' 치우기','')+'</div>':'')
+ return '<div class="editTop">'+btn(avatar(wearing(),36)+'<b class="cut">'+esc(me.name)+'의 섬</b>'+icon('Pencil',18),'editProfile','editName','','닉네임과 소개 고치기')+btn('미리 보기','preview','previewBtn','Eye')+'</div><section class="tray"><div class="editbar">'+(e.wear?'':ib('LocateFixed','cam:reset','시점 초기화','round'))+btn('취소','quit','quiet')+btn('저장','saveEd','primary','Check')+'</div><div class="row edHead"><div class="edTabs">'+tabs+'</div>'+step('undo','이전으로',e.past)+step('redo','다시 하기',e.future)+'</div><div class="row edTools">'+actions+'</div><div class="rail">'+list+'</div></section><div class="bin" hidden aria-hidden="true">'+icon('Trash2',26)+'</div>'+(sel?'<div class="propTools">'+ib('RotateCw','turn',kinds[sel[0]]+' 돌리기','')+ib('Trash2','remove',kinds[sel[0]]+' 치우기','')+'</div>':'')
 }
 const worn=(l,h)=>h===GLASSES?!!l.glasses:h<0?l.hat<0&&!l.glasses:l.hat===h,
 wearList=l=>wearOrder.map(h=>'<button type="button" class="item" data-do="wear:'+h+'" aria-pressed="'+worn(l,h)+'">'+wearArt(h)+(h<0?'벗기':hatNames[h])+'</button>').join('');
@@ -396,10 +408,12 @@ function addProp(k){
 const overBin=v=>{const r=$('.bin').getBoundingClientRect();return Math.hypot(v.x-r.left-r.width/2,v.y-r.top-r.height/2)<50};
 // Taps and drags that the island reports while decorating.
 function editPoint(key,v){
+ if(key==='daily')return editDaily();
+ if(key==='song')return editSong();
  if(key==='stone'){editor.wear=!editor.wear;editor.idx=-1;return refreshEd()}
  if(key==='select'){if(editor.wear)return;const next=editor.idx===v?-1:v;if(next!==editor.idx){editor.idx=next;refreshEd()}return}
  const bin=$('.bin');
- if(key==='lift'){bin.hidden=false;$('.propTools')?.remove();return}
+ if(key==='lift'){bin.hidden=false;$('#pins').hidden=true;$('.propTools')?.remove();return}
  if(key==='hover'){const on=overBin(v);bin.classList.toggle('on',on);return on}
  if(key==='drop'){
   const gone=v&&overBin(v);bin.hidden=true;editor.idx=-1;
@@ -496,7 +510,7 @@ function aboutPerson(p,face,outings=false){
  return '<div class="about">'+(face?portrait(p,true):'<div class="aboutStone">'+avatar(p,96)+'</div>')+
   '<div class="center"><h2>'+nameAge(p)+'</h2><small>서울 '+esc(p.area)+'</small><p>'+esc(p.bio)+'</p>'+tags(p.tags)+'</div>'+
   '<section><h3>요즘 일상</h3>'+photo(p.photo)+'<p>'+esc(p.story)+'</p></section>'+
-  '<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(p.id).length?' 겹치는 날도 있어요.':'')+'</div>'+
+  (p===me?'':'<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(p.id).length?' 겹치는 날도 있어요.':'')+'</div>')+
   '<section><h3>요즘 빠진 것</h3><div class="aboutSong">'+icon('Music2',20)+'<span>'+esc(p.obs)+'</span></div></section>'+
   (wants.length?'<section><h3>함께하고 싶은 나들이</h3>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+'</section>':'')+'</div>'
 }
@@ -1358,7 +1372,7 @@ function leave(){
 
 function dispatch(cmd){
  let [a,b]=cmd.split(':'),id=Number(b),p=users[who],o=selection,c=getChat();
- if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','rock','wear','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
+ if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','rock','wear','roof','roofSet','item','cam','close','back','go','zoom','zoomClose','editProfile','nickIdea','saveProfile','pickDay','saveDaily','saveSong','preview','previewEnd','previewMe',...editor.preview?['daily','song']:[]].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
  switch(a){
  case 'close':return close();
  case 'zoom':return zoomPhoto(id);
@@ -1396,8 +1410,14 @@ function dispatch(cmd){
  const name=readNick(),bad=nickProblem(name);
  if(name&&bad){showNick();$('#nickname').focus();return toast(bad)}
  if(!name||!val('intro')||!t.length)return toast('닉네임, 소개와 좋아하는 것을 입력해 주세요.');
- Object.assign(me,{name,bio:val('intro'),tags:t,obs:val('obs')||'새로운 취향 찾기',photo:$('#photo').selectedIndex,story:val('story')||'평범한 하루의 기록'});save();go('island');return toast('프로필을 저장했어요.')}
- case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who?btn('섬으로 돌아가기','close','quiet'):btn('일상 수정','editProfile','secondary','Pencil')));
+ Object.assign(me,{name,bio:val('intro'),tags:t,obs:val('obs')||'새로운 취향 찾기',photo:$('#photo').selectedIndex,story:val('story')||'평범한 하루의 기록'});save();if(editor){close();hud()}else go('island');return toast('프로필을 저장했어요.')}
+ case 'preview':return preview(true);
+ case 'previewEnd':return preview(false);
+ case 'previewMe':return point('me');
+ case 'pickDay':all('.picGrid button').forEach((el,i)=>el.setAttribute('aria-checked',String(i===id)));return;
+ case 'saveDaily':me.photo=all('.picGrid button').findIndex(el=>el.getAttribute('aria-checked')==='true');me.story=val('story')||'평범한 하루의 기록';save();close();return toast('일상 사진을 바꿨어요.');
+ case 'saveSong':me.obs=val('obs')||'새로운 취향 찾기';save();close();return toast('요즘 빠진 것을 바꿨어요.');
+ case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who||editor?.preview?btn('섬으로 돌아가기','close','quiet'):btn('일상 수정','editProfile','secondary','Pencil')));
  case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+btn('섬으로 돌아가기','close','quiet'));
  case 'stone':return turnStone();
  case 'saveStone':me.look=stoneDraft.look;save();header();visit(0,'',false);return toast('돌멩이가 새로 단장했어요.');

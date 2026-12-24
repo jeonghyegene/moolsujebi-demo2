@@ -886,19 +886,20 @@ function furniture(o){
 }
 
 // Put the props and the pebble on a finished island. Each prop keeps its vertex range so it can be dragged.
-function furnish(items){
+function furnish(items,open){
  V.length=landV;I.length=landI;mat=0;seed=2428;marks=[];spots={home:homePin};
  items.forEach((o,id)=>{
   const start=V.length;furniture(o);
   if(edit?.idx===id)group([o[1],ground,o[2]],0,()=>ring('#3188ff',[0,.075,0],max(.5,radius[o[0]]*.9),.04));
   marks.push({id,n:o[0],x:o[1],z:o[2],start,end:V.length})
  });
- if(!edit){
+ // While editing, and in the preview, the photo and the song are marked whatever stands on my island.
+ {
   const pin=(key,type,kinds)=>{const own=marks.filter(m=>!m.pin),taken=marks.filter(m=>m.pin),far=m=>min(9,...taken.map(t=>hypot(t.x-m.x,t.z-m.z)));
    const m=kinds.map(n=>own.find(m=>m.n===n)).find(Boolean)||guest&&key!=='mail'&&own.sort((a,b)=>far(b)-far(a))[0];if(m){m.pin=key;spots[key]={p:[m.x,ground+objectTall[m.n]+.3,m.z],type}}};
   // Every host has a daily photo and a song, whatever stands on the island.
-  const guest=person.id;
-  pin('mail','Mail',[6]);pin('daily','Camera',[4,8]);pin('song','Music2',[7])
+  const guest=person.id||edit||open;
+  if(!guest)pin('mail','Mail',[6]);pin('daily','Camera',[4,8]);pin('song','Music2',[7])
  }
  heroEye=statue(person,1.09)
 }
@@ -1827,23 +1828,29 @@ function draw3d(data,who,ed){
  person=who;edit=ed;closer=!!ed?.wear;
  const key=who.id+'/'+(data.roof||'');
  if(key!==landKey){world(islandOf(who.id),data.roof);landV=V.length;landI=I.length;landKey=key}
- furnish(data.items);
+ furnish(data.items,data.guest);
  if(data.stones!=null){
   basket(min(3,data.stones));
   const [x,y,z]=BASKET;if(!ed)spots.gift={p:data.fresh?[x,y,z+.72]:[x+.86,y+.98,z+.1],hit:[x,y+.7,z],type:'',quiet:!data.stones}
  }
  if(data.box){chest();if(!ed)spots.chest={p:add(CHEST,[.62,1,.1]),hit:add(CHEST,[0,.4,0]),type:''}}
  // At home the house opens decorating. On other islands only their photo and their song are marked.
- if(!ed){delete spots.mail;if(who.id)delete spots.home;else spots.home={...spots.home,type:'Paintbrush'}}
+ // My own island stays free of pins until I edit it, though its things still answer a tap.
+ delete spots.mail;
+ if(ed||who.id||data.guest)delete spots.home;else for(const key of ['home','daily','song'])if(spots[key])spots[key].quiet=true;
  // My boat carries the wheel: at my pier, and off an island I sailed to.
- if(!ed&&(!who.id||data.sailed))spots.wheel={p:mooredMast(),type:'ShipWheel'};
+ if(!ed&&!data.guest&&(!who.id||data.sailed))spots.wheel={p:mooredMast(),type:'ShipWheel'};
  upload()
 }
 const mooredMast=()=>[moorings[isle][0],2.35,moorings[isle][1]];
+function drawPins(){
+ const list=edit?(edit.wear||edit.idx>=0?{}:{daily:spots.daily,song:spots.song}):{...spots,me:{type:''}};
+ markers.innerHTML=Object.entries(list).filter(([,s])=>s&&!s.quiet).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
+}
 function show(data,who,ed,reset){
  visible=true;greeting=null;if(reset){controls('reset');hero=HOST.slice();target=hero.slice();path=[];near=0}
  draw3d(data,who,ed);
- markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).filter(([,s])=>!s.quiet).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
+ drawPins();
  // Pins answer a little beyond their edge, so a tap goes to whichever one is really closest.
  const nearest=e=>{
   const hit=e.target.closest('[data-pin]');if(!hit||!e.detail||e.target.closest('.pinSay'))return hit;
@@ -1860,5 +1867,5 @@ function show(data,who,ed,reset){
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice();path=[]}
 return {turntable,topOf(i){const m=marks[i];return m&&basisNow?project([m.x,ground+objectTall[m.n]+.3,m.z]):null},propPicture,spot,shift,settleItems,
- rebuild(data,who,ed){draw3d(data,who,ed);changed=true},setSky,init,show,controls,turnPortrait,view(){return {yaw,el,zoom,dx,dy,fingers:active.size}},startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,arrive,arriving:()=>!!shore,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=shore=null;visible=false}}
+ rebuild(data,who,ed){draw3d(data,who,ed);if(ed)drawPins();changed=true},setSky,init,show,controls,turnPortrait,view(){return {yaw,el,zoom,dx,dy,fingers:active.size}},startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,arrive,arriving:()=>!!shore,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=shore=null;visible=false}}
 })();

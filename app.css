@@ -679,3 +679,11 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 @media(max-width:780px){.editbar{left:calc(var(--pad) - 2.5vw);right:calc(var(--pad) - 2.5vw)}.editbar :is(.quiet,.primary){height:42px;border-radius:15px;font-size:15px}.editbar .quiet{padding:0 17px}.editbar .primary{padding:0 20px}.editbar .primary svg{width:19px;height:19px}}
 .editbar{transition:opacity .16s}.tray:has(~.bin:not([hidden])) .editbar{opacity:0;pointer-events:none}
 .editbar>*{pointer-events:auto}.tray:has(~.bin:not([hidden])) .editbar>*{pointer-events:none}.editbar .round{margin-right:auto}
+/* Editing my island: my card and the preview on top, the box below. */
+.editTop{position:absolute;top:var(--lead);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;gap:10px;pointer-events:none}.editTop button{pointer-events:auto;min-height:46px;border-radius:17px;background:#fffffff5;color:#1d3048;box-shadow:var(--shadow);font-size:15px}
+.editName{display:flex;align-items:center;gap:8px;min-width:0;padding:0 14px 0 7px}.editName .ava{flex:none}.editName>svg:last-child{flex:none;color:var(--brand)}.previewBtn{flex:none;padding:0 15px}.previewBtn svg{color:var(--brand)}
+body.previewing #head,body.previewing #fab{visibility:hidden}
+.previewTop{position:absolute;top:calc(var(--safeTop,0px) + 14px);left:0;right:0;display:grid;place-items:center;pointer-events:none}.previewTop span{display:flex;align-items:center;gap:7px;padding:12px 18px;border-radius:99px;background:#1d3048ee;color:white;font-size:14.5px;font-weight:600}
+.previewDock{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:grid}.previewDock button{min-height:56px;border-radius:99px}
+@media(min-width:781px){.previewDock{justify-content:center}.previewDock button{padding:0 34px}}
+.picGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.picGrid button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;gap:6px;padding:0;background:none;font-size:14px;font-weight:600;color:var(--ink)}.picGrid button>:first-child{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:16px!important;margin:0;object-fit:cover}.picGrid [aria-checked=true]>:first-child{outline:3px solid var(--fill);outline-offset:2px}.picGrid [aria-checked=true]{color:var(--brand)}
