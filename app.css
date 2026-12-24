@@ -652,3 +652,7 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .tourWays svg{width:24px!important;height:24px!important}
 .tourWays{margin-bottom:6px}
 .panel[data-do]{cursor:pointer}
+/* The way into someone's profile, spelled out at the foot of their card. */
+.toProfile{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:40px;margin-top:11px;padding:10px 0 0;border-top:1px solid #e5eaef;font-size:14px;font-weight:500;color:#5b6b7c;line-height:normal;text-align:left}
+.toProfile b{display:flex;align-items:center;gap:1px;flex:none;font-weight:700;color:#007a55}
+@media(max-width:780px){.panel:has(.toProfile) .tags{display:none}}
