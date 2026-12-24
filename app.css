@@ -668,3 +668,5 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .aboutStone{display:grid;place-items:center}
 .aboutSong{display:flex;align-items:center;gap:11px;padding:15px 16px;border-radius:16px;background:#f2f5f9;font-size:15px;font-weight:600}
 .aboutSong svg{flex:none;color:var(--brand)}
+
+.applyNote{display:grid;gap:6px}.applyNote p{margin:0;font-size:14px;line-height:1.5}

@@ -812,7 +812,7 @@ function detail(o){
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?manageApplication('detail'):btn('나도 가고 싶어요','dates','primary','Heart');
- else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님이 신청을 열어보면 내 얼굴도 보여요.')+'</div>'+waitingActions();
+ else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님의 답을 기다리고 있어요.')+'</div>'+waitingActions();
  else body+=btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply','primary','Heart');
  if(pulls(o)&&!applied&&!old&&!state.withdraw.includes(o.id))body+='<small>이 나들이에서 '+pulls(o)+'번 빠졌어요. '+PULLS+'번을 넘기면 다시 신청할 수 없어요.</small>';
  sheet(kind(o),body)
@@ -999,13 +999,14 @@ function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
  if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p><div class="hintbox">체험에서는 가상 친구 '+users[6].name+'님이 초대를 수락해요. 실제 초대는 발송되지 않아요.</div>'+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
- sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3><p>'+(o.team?'두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.':'신청하면 '+users[o.host].name+'님이 돌아보며 얼굴을 보여줘요. 내 얼굴은 '+users[o.host].name+'님이 신청을 열어보면 보이고, 다른 돌멩이에게는 보이지 않아요.')+'</p><small>약속을 정하기 전에는 언제든 조용히 빠질 수 있어요. 같은 나들이에는 다시 신청할 수 없어요.</small>'+btn('신청할게요','submitApply')+btn('조금 더 고민할게요','close','quiet'))
+ const p=users[o.host],choose=btn('신청할게요','submitApply','primary','Heart')+btn('조금 더 고민할게요','close','quiet');
+ // One-to-one: see who it is first, then decide. Team faces wait until both teams agree.
+ if(!o.team)return sheet('함께 나들이하고 싶나요?',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox applyNote"><p>신청하면 '+p.name+'님도 내 얼굴을 볼 수 있어요.</p><p>수락하기 전엔 언제든 조용히 빠질 수 있어요.</p></div>'+choose);
+ sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3><div class="hintbox applyNote"><p>두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.</p><p>수락하기 전엔 언제든 조용히 빠질 수 있어요. 한 번 빠지면 다시 신청할 수 없어요.</p></div>'+choose)
 }
 function applied(){
- let o=selection,p=users[o.host];
- // One-to-one hosts turn around right away. Team faces wait until both teams agree.
- if(!o.team)return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>'+esc(o.title)+'</b><br>'+tripTime(o)+' · 신청을 보냈어요<br>'+p.name+'님이 신청을 열어보면 내 얼굴도 보여요.<br>답이 오면 알려드려요. ‘내 나들이’에서도 볼 수 있어요.</div>'+waitingActions());
- sheet('신청을 보냈어요',row(avatar(users[o.host],62),'<div><h3>'+esc(o.title)+'</h3><small>'+tripTime(o)+'</small></div>')+'<div class="hintbox">상대 팀의 답을 기다리고 있어요. 답이 오면 알려드려요. ‘내 나들이’에서도 볼 수 있어요.</div>'+waitingActions())
+ const o=selection,p=users[o.host];
+ sheet('신청을 보냈어요',row(o.team?avatar(p,62):btn(photo(p.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+p.id,'faceButton','',p.name+'님 사진 크게 보기'),'<div><h3>'+esc(o.title)+'</h3><small>'+(o.team?'':p.name+'님 · ')+tripTime(o)+'</small></div>')+'<div class="hintbox applyNote"><p>'+(o.team?'상대 팀':p.name+'님')+'의 답을 기다리고 있어요.</p><p>답이 오면 알려드려요.</p></div>'+waitingActions())
 }
 // The sample stays private to My proposals and never appears in discovery.
 const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
