@@ -302,7 +302,7 @@ function hud(){
  let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+(mine?ib('Pencil','editProfile','프로필 수정'):'')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
  let tools=mine?[['star','즐겨찾기','favorites']]:[['buoy','도움말','safety']],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
- let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','secondary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return',from==='sail'&&!canThrow(who)?'primary':'secondary',from==='sail'?'Sailboat':'')+(from==='member'?'':canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'<button type="button" class="primary thrownAlready" disabled>'+icon(whyNot(who)==='이미 던졌어요'?'Check':'MessageCircle')+whyNot(who)+'</button>')+'</div>';
+ let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','secondary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+(from==='member'?'':canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'<button type="button" class="primary thrownAlready" disabled>'+icon(whyNot(who)==='이미 던졌어요'?'Check':'MessageCircle')+whyNot(who)+'</button>')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
  $('#pins').hidden=wide;
@@ -747,7 +747,8 @@ function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.na
 function turnStone(){
  let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};Object.assign(dressView,{angle:0,tilt:.241,home:false});return dress()}
  endGreet();
- if(from!=='sail'||!state.sail)return profile();
+ // Faces show among people on a voyage, people whose days match, and people already talking. A host's face waits for 같이 갈래요.
+ if(from==='member'||['sail','favorites'].includes(from)&&!state.sail)return profile();
  sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true,true)+(canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+btn('섬으로 돌아가기','close','quiet'))
 }
 
@@ -809,7 +810,7 @@ function detail(o){
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
  if(met)body=body.replace('<div class="surface stack">','<div class="row hostRow">'+btn(photo(host.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+host.id,'faceButton','',host.name+'님 사진 크게 보기')+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div>'+btn(icon('TreePalm',22),'member:'+host.id,'hostVisit','',host.name+'님 섬 둘러보기')+'</div>'+'<div class="surface stack">');
  else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세'+hostTag+'</b><small>'+host.bio+'</small></div>'+icon('TreePalm'),'member:'+host.id,'wide option','',host.name+', '+host.age+'세, 제안자. 섬 둘러보기');
- if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">정해진 모임이 아니에요. 갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여줘요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
+ if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">정해진 모임이 아니에요. 갈 수 있는 날을 고르면 날짜가 맞는 사람을 보여줘요. 날짜가 맞는 사람끼리는 얼굴을 볼 수 있고, 고른 날짜는 공개되지 않아요.</p>';
  if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
@@ -986,7 +987,7 @@ function officials(){
  if(!state.joined[o.id]||officialChat(o))return detail(o);
  const members=matchedPeople(o);
  const list=members.map(id=>{let p=users[id];return btn(avatar(p,52)+'<span class="grow">'+p.name+' · '+p.age+'세<small>겹치는 날이 있어요 · '+p.tags.slice(0,2).join(', ')+'</small></span>'+icon('TreePalm'),'official:'+id,'wide option','',p.name+', '+p.age+'세. 섬 둘러보기')}).join('');
- sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬을 둘러보고 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false)+btn('닫기','close','quiet'),()=>outingBack(o,peopleFrom))
+ sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬에서 돌멩이를 누르면 얼굴이 보여요. 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false)+btn('닫기','close','quiet'),()=>outingBack(o,peopleFrom))
 }
 
 // While waiting for an answer: closing is easy to reach, leaving sits quietly at the end.
@@ -1439,7 +1440,7 @@ function dispatch(cmd){
  case 'post':return post();
  case 'filter':filter=b.replace('대',':');return feed();
  case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();if(state.liked.includes(id))$('.like[data-do="like:'+id+'"]')?.classList.add('justLiked');return toast(state.liked.includes(id)?'찜했어요.':'찜을 취소했어요.');
- case 'member':case 'official':leftAt={page:$('#page').scrollTop,sheet:$('#sheet>.sheetContent')?.scrollTop||0,news:!!newsRoot};return visit(id,a);
+ case 'member':case 'official':leftAt={page:$('#page').scrollTop,sheet:$('#sheet>.sheetContent')?.scrollTop||0,news:!!newsRoot};visit(id,a);if(a==='official')greet();return;
  case 'prefs':return schedules('prefs');
  case 'dates':return schedules('trip',b);
  case 'preset':state.prefs=['언제나','평일 낮','평일 저녁','주말','오늘'][id];draftDays=dates.map((_,i)=>i).filter(i=>id===0||([1,2].includes(id)&&!weekend(i))||id===3&&weekend(i)||id===4&&!i);$('#calendar').innerHTML=dayGrid(draftDays);return toast(state.prefs+' 선택');
