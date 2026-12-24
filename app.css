@@ -671,3 +671,6 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .mailRow small.mailTrip{display:flex;align-items:center;gap:4px;margin-top:5px;color:var(--brand);font-size:13px;font-weight:600}.mailTrip svg{flex:none}.mailTrip .cut{flex:0 1 auto;min-width:0}.mailTrip span{white-space:nowrap}
 .thread .surface .spread{gap:12px}.thread .surface .mailPic{flex:none}
 .myTrips .mailRow>:first-child{grid-row:1/4}.myTrips .mailRow{gap:3px 12px}.myTrips .mailRow small{align-self:center}.myTrips .mailRow small:not(:last-child){grid-column:2/4}
+.otherPlan{display:flex;align-items:center;gap:7px;width:100%;min-height:44px;padding:10px 2px 0;border-top:1px solid var(--border);color:var(--ink);font-size:14px;font-weight:600;text-align:left}.otherPlan>svg:first-child{color:var(--brand)}.otherPlan svg{flex:none}.otherPlan .cut{flex:0 1 auto;min-width:0}.otherPlan small{flex:1 0 auto;font-weight:500}
+.planLine{align-self:center;display:flex;align-items:center;gap:6px;max-width:92%;padding:8px 14px;border-radius:16px;background:var(--tint);color:var(--brand);font-size:13.5px;font-weight:600;line-height:1.4}.planLine svg{flex:none}
+.visitFoot .thrownAlready:disabled{opacity:1;background:color-mix(in srgb,var(--fill) 62%,#c9efe6);box-shadow:none;border-color:transparent;color:white;text-shadow:0 1px 2px #0a5f4a55}

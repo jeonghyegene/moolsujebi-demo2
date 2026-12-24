@@ -302,7 +302,7 @@ function hud(){
  let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+(mine?ib('Pencil','editProfile','프로필 수정'):'')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
  let tools=mine?[['star','즐겨찾기','favorites']]:[['buoy','도움말','safety']],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
- let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','secondary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return',from==='sail'&&!canThrow(who)?'primary':'secondary',from==='sail'?'Sailboat':'')+(from!=='member'&&canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+'</div>';
+ let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','secondary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return',from==='sail'&&!canThrow(who)?'primary':'secondary',from==='sail'?'Sailboat':'')+(from==='member'?'':canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'<button type="button" class="primary thrownAlready" disabled>'+icon(whyNot(who)==='이미 던졌어요'?'Check':'MessageCircle')+whyNot(who)+'</button>')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
  $('#pins').hidden=wide;
@@ -599,6 +599,8 @@ const connected=id=>state.chats.some(c=>!c.left&&c.pid===id)||state.received.som
 // One throw per person on a voyage. After a decline the way opens again only by going back on purpose, from the favourites.
 // From an outing's date matches, a throw asks about that outing, so only that outing's own throw or chat closes it.
 const canThrow=id=>!thrownTo(id)&&(from==='official'?!state.chats.some(c=>!c.left&&c.pid===id&&c.trip?.id===throwTrip()?.id):!connected(id)&&(from!=='sail'||!alreadyMet(id)));
+// Say why there is nothing to throw, rather than leaving the button out.
+const whyNot=id=>!thrownTo(id)&&state.chats.some(c=>!c.left&&c.pid===id)?'이미 대화 중이에요':'이미 던졌어요';
 function throwStone(){
  const p=users[who],trip=throwTrip(),sent=thrownTo(who);
  if(state.blocked.includes(who)||trip&&state.withdraw.includes(trip.id))return toast('현재 연결할 수 없어요.');
@@ -1060,10 +1062,32 @@ function match(id,route,o=null){
 }
 
 const getChat=()=>state.chats.find(c=>c.id===threadId),statusName=['약속 정하기','도착 체크','만남 인증','보물상자','애프터','나들이 완료'];
+// One person, one conversation. Each outing keeps its own plan, and the plans share a single log.
+// A two-on-two is a room of four, so it stays apart.
+const threadOf=(pid,team=false)=>state.chats.filter(c=>!c.left&&c.pid===pid&&!!c.trip?.team===!!team),mates=c=>c.trip?.team?[c]:threadOf(c.pid);
+// A saved log comes back as separate copies, and older versions kept separate rooms. Tie them together again.
+function joinThreads(){
+ for(const pid of new Set(state.chats.map(c=>c.pid))){
+  let all=threadOf(pid);if(all.length<2)continue;
+  const same=all.every(c=>JSON.stringify(c.log)===JSON.stringify(all[0].log)),log=same?all[0].log:[...all].reverse().flatMap((c,i)=>i&&c.trip?[[2,c.trip.title],...c.log]:c.log);
+  const idle=all.filter(c=>!c.trip&&!c.stage);if(idle.length<all.length)state.chats=state.chats.filter(c=>!idle.includes(c));
+  else state.chats=state.chats.filter(c=>c===idle[0]||!idle.includes(c));
+  threadOf(pid).forEach(c=>c.log=log)
+ }
+}
+joinThreads();
 function createChat(pid,trip,route){
  state.throws=state.throws.filter(t=>!(t.pid===pid&&t.trip===(trip?.id??null)));
  if(!trip)state.received=state.received.filter(r=>r.pid!==pid);
- const c={pid,trip,route,id:String(Date.now()),stage:0,log:[[0,trip?'반가워요! '+trip.area+'에서 같이 만날 날이 기대돼요.':'안녕하세요! 섬 구경은 즐거우셨어요? 같이 가보고 싶은 곳 있으세요?']]};
+ const known=trip?.team?[]:threadOf(pid);
+ if(known.length){
+  if(!trip)return known[0];
+  const log=known[0].log,open=known.find(c=>!c.trip&&!c.stage);
+  log.push([2,trip.title],[0,'이 나들이도 같이 가요! '+trip.area+'에서 만날 날이 기대돼요.']);
+  if(open)return Object.assign(open,{trip,shown:false});
+  const c={pid,trip,route,id:String(Date.now()+state.chats.length),stage:0,log};state.chats.unshift(c);return c
+ }
+ const c={pid,trip,route,id:String(Date.now()+state.chats.length),stage:0,log:[[0,trip?'반가워요! '+trip.area+'에서 같이 만날 날이 기대돼요.':'안녕하세요! 섬 구경은 즐거우셨어요? 같이 가보고 싶은 곳 있으세요?']]};
  state.chats.unshift(c);return c
 }
 function startChat(){
@@ -1083,7 +1107,7 @@ const talking=o=>{const c=chatOf(o);return !!c&&talkStatus(c)===TALKING},been=()
 function ago(at){const m=Math.floor((Date.now()-at)/60000);return m<2?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'}
 function mailCounts(){
  const fresh=state.chats.filter(c=>c.fresh&&!c.left&&!state.blocked.includes(c.pid));
- return {talk:fresh.length,act:gifts().filter(r=>!r.seen).length+state.throws.filter(t=>replied(t)&&!t.back&&!state.blocked.includes(t.pid)).length}
+ return {talk:new Set(fresh.map(c=>mates(c)[0])).size,act:gifts().filter(r=>!r.seen).length+state.throws.filter(t=>replied(t)&&!t.back&&!state.blocked.includes(t.pid)).length}
 }
 // An accepted outing is news until its page has been opened once.
 const justAccepted=c=>!!(c.trip&&c.fresh&&!c.shown),
@@ -1117,11 +1141,14 @@ const mailRow=(pic,title,note,end,cmd,dot=false)=>btn(pic+'<span class="grow"><s
  mark=(t,cl='')=>'<span class="mark '+cl+'">'+t+'</span>',
  mailPart=(title,rows,none='',side='')=>'<section class="mailPart"><div class="spread"><h3>'+title+'</h3>'+(side?'<small>'+side+'</small>':'')+'</div>'+(rows.join('')||calm(none,true))+'</section>',
  nameAge=p=>esc(p.name)+' · '+p.age+'세';
-const daysLeft=c=>{const t=c.date||(c.trip.official?'':tripTime(c.trip)),i=dates.findIndex((_,i)=>t.startsWith(day(i)));return i<0?null:i};
+const daysLeft=c=>{const t=c.date||(!c.trip||c.trip.official?'':tripTime(c.trip)),i=t?dates.findIndex((_,i)=>t.startsWith(day(i))):-1;return i<0?null:i};
 const tripDay=c=>(c.date||(c.trip&&!c.trip.official?tripTime(c.trip):'')).replace(/ \([^)]*\).*/,'');
+// The room opens on what is new, then on the closest outing still ahead.
+const mainPlan=all=>[...all].sort((a,b)=>!!b.fresh-!!a.fresh||(a.stage>=3)-(b.stage>=3)||(daysLeft(a)??90)-(daysLeft(b)??90))[0],
+ plansLeft=c=>mates(c).filter(m=>m!==c&&m.stage<3).length;
 function mailTalk(){
- const talks=state.chats.filter(c=>!c.left&&!state.blocked.includes(c.pid));
- return talks.length?'<div>'+talks.map(c=>mailRow(avatar(users[c.pid],50),esc(users[c.pid].name)+(c.trip?.team?' 외 2명':''),esc(c.log.at(-1)[1])+(c.trip?'</small><small class="mailTrip">'+icon('Compass',14)+'<span class="cut">'+esc(c.trip.title)+'</span>'+(tripDay(c)?'<span>· '+esc(tripDay(c))+'</span>':''):''),mark(statusName[c.stage]),'room:'+c.id,c.fresh)).join('')+'</div>':
+ const seen=new Set(),talks=state.chats.filter(c=>!c.left&&!state.blocked.includes(c.pid)&&!seen.has(mates(c)[0])&&seen.add(mates(c)[0])).map(c=>mainPlan(mates(c)));
+ return talks.length?'<div>'+talks.map(c=>mailRow(avatar(users[c.pid],50),esc(users[c.pid].name)+(c.trip?.team?' 외 2명':''),esc(c.log.at(-1)[1])+(c.trip?'</small><small class="mailTrip">'+icon('Compass',14)+'<span class="cut">'+esc(c.trip.title)+'</span>'+(tripDay(c)?'<span>· '+esc(tripDay(c))+'</span>':'')+(plansLeft(c)?'<span>외 '+plansLeft(c)+'개</span>':''):''),mark(statusName[c.stage]),'room:'+c.id,mates(c).some(m=>m.fresh))).join('')+'</div>':
   calm('아직 열린 대화가 없어요.<br>서로 마음이 닿으면 여기서 이야기해요.')
 }
 function mailAct(){
@@ -1243,11 +1270,11 @@ function room(id){
  else if(tab==='feed'&&$('#sea').hidden&&($('#shade').hidden||!$('#shade').classList.contains('mail'))){roomVia='trips';tripsAt=$('#page').scrollTop}
  close();stopTravel();threadId=String(id);let c=getChat();if(!c||c.left||state.blocked.includes(c.pid))return go('chat');
  if(tab!=='chat')lastBase=tab==='feed'&&$('#sea').hidden?'feed':'island';
- if(c.fresh){c.fresh=false;save()}
+ if(mates(c).some(m=>m.fresh)){mates(c).forEach(m=>m.fresh=false);save()}
  readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
- let p=users[c.pid];lastPerson=c.pid;
- $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':roomVia==='trips'?(feedView==='mine'?'내 나들이로':'나들이로'):'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
+ let p=users[c.pid];lastPerson=c.pid;const first=mates(c).at(-1);
+ $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':roomVia==='trips'?(feedView==='mine'?'내 나들이로':'나들이로'):'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div>'+mates(c).filter(m=>m!==c&&m.stage<3).map(m=>btn(icon('Compass',16)+'<span class="cut">'+esc(m.trip?.title||'우리의 첫 나들이')+'</span><small>'+esc(tripDay(m)||'날짜 정하는 중')+'</small>'+icon('ChevronRight',16),'room:'+m.id,'otherPlan')).join('')+'</div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(first.trip?.mine?p.name+'님의 신청을 수락했어요':first.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>self===2?'<div class="planLine">'+icon('Compass',15)+'<span>‘'+esc(s)+'’ 나들이도 함께해요</span></div>':'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
  $('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};$('.messages').scrollTop=$('.messages').scrollHeight
 }
 function send(){
@@ -1312,7 +1339,8 @@ function safety(id){
 }
 function leave(){
  let c=getChat();if(!c)return;
- c.left=true;if(c.trip&&!c.trip.mine){state.withdraw.push(c.trip.id);delete state.joined[c.trip.id]}save();if(roomVia!=='trips')roomVia='';go('chat');toast('대화에서 나왔어요.')
+ for(const m of mates(c)){m.left=true;if(m.trip&&!m.trip.mine){state.withdraw.push(m.trip.id);delete state.joined[m.trip.id]}}
+ save();if(roomVia!=='trips')roomVia='';go('chat');toast('대화에서 나왔어요.')
 }
 
 function dispatch(cmd){
@@ -1449,7 +1477,7 @@ function dispatch(cmd){
  case 'safety':return safety(id);
  case 'roomMenu':return roomMenu();
  case 'roomIsland':tab='island';return visit(c.pid,'room');
- case 'leave':return sheet('대화방에서 나갈까요?','<p>대화가 사라지고 약속도 함께 취소돼요.'+(c.trip&&!c.trip.mine?'<br><b>나간 나들이에는 다시 신청할 수 없어요.</b>':'')+'</p>'+btn('대화방 나가기','leaveYes','danger')+btn('계속 대화하기','close','quiet'),roomMenu);
+ case 'leave':return sheet('대화방에서 나갈까요?','<p>대화가 사라지고 '+(plansLeft(c)?'이 사람과의 나들이 '+(plansLeft(c)+(c.stage<3))+'개도':'약속도')+' 함께 취소돼요.'+(mates(c).some(m=>m.trip&&!m.trip.mine)?'<br><b>나간 나들이에는 다시 신청할 수 없어요.</b>':'')+'</p>'+btn('대화방 나가기','leaveYes','danger')+btn('계속 대화하기','close','quiet'),roomMenu);
  case 'leaveYes':return leave();
  case 'report':return sheet('신고 사유',sel('어떤 일이 있었나요?','reason',['노쇼','무례한 대화','허위 정보','안전 위협','기타'])+btn('체험 기록 남기기','reportYes'));
  case 'reportYes':state.reports.push([lastPerson,val('reason')]);save();close();return toast('신고 연습을 마쳤어요. 실제로 전송되지는 않아요.');
