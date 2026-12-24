@@ -12,8 +12,14 @@ const bodies=[
  {body:P('#404251','M14 50C17 31 40 30 66 33C79 34 89 40 89 57C89 76 74 90 49 90C24 90 8 79 14 50Z'),eyes:[42,57,64,56.3]},
  {body:P('#DF8F68','M7 60C6 46 19 37 36 36C57 34 74 36 85 47C97 59 94 74 79 82C65 90 39 91 23 83C14 79 8 71 7 60Z')+O('#FFC797',24,46,4.5,2.25,-29)+O('#FFC797',79,48,4.2,2.1,31)+O('#FFC797',27,75,4.7,2.3,19),marks:O('#FFC797',62,82,4.6,2.15,-12)+O('#FFC797',81,71,4.6,2.15,-35),eyes:[42,60,64,59.55]},
  {body:P('#8CA6A2','M8 57C9 41 16 31 34 28C55 24 81 28 89 42C98 60 86 78 67 81C38 87 7 83 8 57Z')+P('#A4C83B','M11 43C13 27 29 20 49 19C72 18 84 27 88 37Z'),eyes:[42,55,64,54.25]},
- {body:P('#EDB5AE','M9 59C8 44 22 35 39 34C60 32 77 36 86 48C95 61 91 76 77 83C62 90 38 90 23 82C14 77 9 69 9 59Z')+P('#F8D8D2','M10 66C28 60 40 76 58 73C72 71 80 62 91 64L90 69C78 68 72 77 58 79C40 81 28 66 11 71Z'),eyes:[42,57,64,56.4]}
+ {body:P('#EDB5AE','M9 59C8 44 22 35 39 34C60 32 77 36 86 48C95 61 91 76 77 83C62 90 38 90 23 82C14 77 9 69 9 59Z')+P('#F8D8D2','M10 66C28 60 40 76 58 73C72 71 80 62 91 64L90 69C78 68 72 77 58 79C40 81 28 66 11 71Z'),eyes:[42,57,64,56.4]},
+ {body:P('#F7E6C7','M13 54C13 32 29 17 50 17C72 17 88 33 88 54C88 75 72 90 50 90C28 90 13 75 13 54Z')+P('#ECC997','M13.4 58C30 50 40 66 57 64C70 62 78 53 87.8 57L87 62C76 59 70 68 57 70C40 72 30 56 14.2 63Z'),eyes:[41,53,63,52.4]},
+ {body:P('#F7E6C7','M14 35C15 24 24 21 48 21C76 20 84 24 86 36C89 56 88 70 84 80C79 89 66 89 47 89C26 89 17 87 14 77C11 64 12 48 14 35Z')+P('#ECC997','M12.4 60C32 56 48 77 87 71L86.4 76C54 82 34 63 12.7 66Z'),eyes:[41,50,63,49.4]}
 ];
+const inks=[['#F7E6C7','#ECC997'],['#4C6075','#9AAEBE'],['#E7AC5A','#F1C07F'],['#404251','#404251'],['#DF8F68','#FFC797'],['#8CA6A2','#A4C83B'],['#EDB5AE','#F8D8D2'],['#F7E6C7','#ECC997'],['#F7E6C7','#ECC997']],
+// The same nine colors as the 3D pebbles, in the flat palette.
+dyes=[inks[0],inks[6],inks[4],['#F2CF72','#FFF0BF'],['#A9D9BD','#E3F6E6'],['#A6CBE8','#E2F0FB'],['#C4B3E2','#EBE2F8'],['#ABB5B2','#D9E0DC'],['#4C6075','#9AAEBE']],
+paint=(svg,from,to)=>svg.split(from[0]).join(to[0]).split(from[1]).join(to[1]);
 // Some hats stand behind the pebble, the rest are worn over it.
 const behind={
  0:P('#4D9D28','M48 38Q47 25 51 20L54 23Q51 28 52 39Z')+P('#8BC329','M50 27C47 13 35 8 29 13S33 23 50 27Z')+P('#399F32','M50 27C51 15 63 7 71 13C78 19 62 24 50 27Z'),
@@ -30,19 +36,22 @@ const behind={
  9:P('#048579','M7 45Q7 37 13 35C30 30 68 28 84 31Q91 32 92 41L92 44C71 41 33 43 8 48Z')+P('#FFFFFF','M7.7 41C27 35 72 33 90.8 36L92 39.2C69 36.5 28 39 7 44Z')+R('#006F61',16.5,32.1,7,14,1.5,'-5 20 39')
 };
 // Each hat was drawn for one pebble. Elsewhere it moves with the top of the head.
-const top=[34,8,24,32,35,19,34],home={0:0,1:2,2:4,3:0,4:3,5:0,6:0,7:0,8:0,9:5};
-function fit(shape,h,id){
+const top=[34,8,24,32,35,19,34,17,21],home={0:0,1:2,2:4,3:0,4:3,5:0,6:0,7:0,8:0,9:5};
+function fit(shape,h,id,high){
  if(!shape||home[h]===id)return shape||'';
  if(h===8)return id===1?put(move(18,-14,'.64 1'),shape):shape;
  if(h===9)return id===1?put(move(18.5,-17,'.63 .9'),shape):put(move(id===0||id===6?4:0,id===0||id===6?4.5:0,'.94'),shape);
  // Hats from the reference set cover the head by different amounts.
  const rest={0:34,1:29,2:35,3:34,4:31,5:33,6:34,7:34}[h],slim=id===1,s=slim?.72:1;
- return put(move(slim?50-51*s:0,Math.max(top[id]-rest*s,slim?-2:-7),s),shape)
+ return put(move(slim?50-51*s:0,high?top[id]-rest*s:Math.max(top[id]-rest*s,-7),s),shape)
 }
-return (id,look,small=false)=>{
- const b=bodies[id]||bodies[0],[x,y,u,v]=small&&b.tiny||b.eyes,r=small?9.55:8.25,q=small?5.2:4.55,wide=small?11.9:10.6,h=look.hat;
- return '<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+fit(behind[h],h,id)+b.body+(small?'':b.marks||'')+fit(over[h],h,id)+
+return (who,look,small=false)=>{
+ const id=look.shape??who,b=bodies[id]||bodies[0],[x,y,u,v]=small&&b.tiny||b.eyes,r=small?9.55:8.25,q=small?5.2:4.55,wide=small?11.9:10.6,h=look.hat;
+ const dye=s=>id===who&&look.tint==null?s:paint(s,inks[id],dyes[look.tint]||inks[who]);
+ // Tall pebbles shrink a little so a hat still fits inside the circle.
+ const high=top[id]<22&&home[h]!==id&&h>=0&&h!==6&&h<8,wrap=high?['<g transform="translate(12 21.5) scale(.76)">','</g>']:['',''];
+ return '<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+wrap[0]+fit(behind[h],h,id,high)+dye(b.body+(small?'':b.marks||''))+fit(over[h],h,id,high)+
  (look.glasses?R('#FAB52F',x-wide-2.1,(y+v)/2-1.45,u-x+2*wide+4.2,2.9,1.4)+C('#FAB52F',x,y,wide)+C('#FAB52F',u,v,wide):'')+
- C('#FFFFFF',x,y,r)+C('#FFFFFF',u,v,r)+C('#29231F',x+2.47,y-.52,q)+C('#29231F',u+2.47,v-.52,q)+'</svg>'
+ C('#FFFFFF',x,y,r)+C('#FFFFFF',u,v,r)+C('#29231F',x+2.47,y-.52,q)+C('#29231F',u+2.47,v-.52,q)+wrap[1]+'</svg>'
 }
 })();

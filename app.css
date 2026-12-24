@@ -298,9 +298,9 @@ img.sprite{background:none;object-fit:contain}
 .tray .icon:disabled{opacity:.3}
 .tray .edTools{min-height:32px;margin-top:9px;gap:6px}
 .edTools .instruction{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.edTools .chipBtn{height:32px;min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;font-weight:700;background:#f0f4f7;color:#2b3f55;white-space:nowrap;gap:5px}
-.edTools .chipBtn svg{width:16px;height:16px}
-.edTools .chipBtn:active{background:#e2e9ee}
+.chipBtn{height:32px;min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;font-weight:700;background:#f0f4f7;color:#2b3f55;white-space:nowrap;gap:5px}
+.chipBtn svg{width:16px;height:16px}
+.chipBtn:active{background:#e2e9ee}
 .tray .rail{touch-action:pan-x;margin-top:8px}
 .tray .item{touch-action:pan-x;color:#2b3f55}
 .item[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 13%,white);color:var(--ink);box-shadow:inset 0 0 0 2px var(--brand)}
@@ -320,3 +320,11 @@ img.sprite{background:none;object-fit:contain}
 .dressUp img{width:min(210px,56vw);aspect-ratio:1}
 .wearGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .wearGrid .item{min-width:0;width:auto}
+.lookNav{display:flex;gap:6px}
+.lookNav .chipBtn{min-width:58px;padding:0 15px}
+.lookNav .chipBtn[aria-pressed=true]{background:#1d3048;color:white}
+#sheet .lookNav{justify-content:center}
+#sheet .lookNav .chipBtn{height:38px;min-width:76px;font-size:14.5px;border-radius:13px}
+.lookPic{display:block;width:46px;height:46px}
+.lookPic svg{width:100%;height:100%;display:block}
+.wearGrid{align-content:start;min-height:238px}

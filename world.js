@@ -256,12 +256,17 @@ const minerals=[
  [.75,.65,.60,.02,.79,'#494853','#2a2b35'],
  [.84,.52,.60,-.05,.81,'#dd875d','#ffe5b5'],
  [.80,.54,.59,.06,.76,'#91a39b','#aecf42'],
- [.78,.60,.58,-.03,.78,'#d9a7a0','#f8e6da']
+ [.78,.60,.58,-.03,.78,'#e8b0aa','#f8e6da'],
+ [.69,.71,.63,0,.93,'#f5e4cb','#dba971'],
+ [.68,.60,.54,-.03,.5,'#f5e4cb','#dba971']
 ]
+// Colors a member can pick: base tone, then veins and speckles.
+const dyes=[['#f5e4cb','#dba971'],['#e8b0aa','#f8e6da'],['#dd875d','#ffe5b5'],['#e3c169','#fff3cd'],['#a3cdb4','#eef9ec'],['#9dc0dc','#eef6fd'],['#b9a9d6','#f3edfb'],['#a3aba8','#dfe5df'],['#4c5263','#a9b3c0']];
 let eyeLine=0
-function pebble(i,{hat,glasses},sad=false){
- const [rx,h,rz,lean,p,color,accent]=minerals[i],tone=rgb(color),vein=rgb(accent)
- const signed=x=>Math.sign(x)*pow(abs(x),p),cap=hat===4,rollHat=[-.04,-.11,.106,.07,-.06,.06,-.05][i]
+// Shape and color follow the member unless they picked their own.
+function pebble(who,{hat,glasses,shape,tint},sad=false){
+ const i=shape??who,[rx,h,rz,lean,p]=minerals[i],[color,accent]=dyes[tint]||minerals[who].slice(5),tone=rgb(color),vein=rgb(accent)
+ const signed=x=>Math.sign(x)*pow(abs(x),p),cap=hat===4,rollHat=[-.04,-.11,.106,.07,-.06,.06,-.05,0,-.04][i]
  const center=h*.978+.022,faceY=i===1?-.05:-.095
  const noise=(a,b)=>sin(a*3+b*6.1+i)*.5+sin(a*5-b*3)*.28+sin(2*a+3*b)*.22
  const seam=(a)=>.41+rollHat*cos(a)+.045*sin(a)
@@ -283,7 +288,7 @@ function pebble(i,{hat,glasses},sad=false){
    const strand=(d,w)=>max(0,1-abs(d)/w)
    const g=noise(a,t),speck=2*((sin(x*34.21+y*97.36+z*23.42)*1243.78+2463)%1)-1
    const v1=t+x*.85+.075*g
-   const m=[.52*strand(v1+.04,.102)+.27*strand(v1-.12,.06),.93*strand(v1+.43,.105)+.36*strand(v1+.26,.047),.56*strand(t-.62*x-.11*g-.25,.14)+.35*strand(t-.66*x-.08*g+.25,.12),max(0,speck-.35),max(0,speck-.694)*2.48,clamp((t+.24*g+.09*speck-.18)*2.9,0,.93),.6*strand(t+.5*x+.1*g+.1,.12)+.3*strand(t+.5*x-.3,.05)][i]
+   const m=[.52*strand(v1+.04,.102)+.27*strand(v1-.12,.06),.93*strand(v1+.43,.105)+.36*strand(v1+.26,.047),.56*strand(t-.62*x-.11*g-.25,.14)+.35*strand(t-.66*x-.08*g+.25,.12),max(0,speck-.35),max(0,speck-.694)*2.48,clamp((t+.24*g+.09*speck-.18)*2.9,0,.93),.6*strand(t+.5*x+.1*g+.1,.12)+.3*strand(t+.5*x-.3,.05),.5*strand(v1+.1,.1)+.27*strand(v1-.2,.05),.8*strand(v1+.4,.1)+.3*strand(v1+.24,.045)][i]
    const grain=(i===3?.062:.034)*speck+.043*g
    const r=z>.1?hypot((abs(x-lean*faceY)-gap)/ox,(y-h*faceY)/oy):2
    const inset=0
@@ -348,7 +353,7 @@ function pebble(i,{hat,glasses},sad=false){
   }
   // Lifted inner brows for the moment a stone is let go.
   if(sad)for(const side of [-1,1]){
-   const at=(x,y)=>{const u=faceX+side*x,v=ey+y;return [u,v,frontDepth(u,v)+.028]},ink=i===1||i===3?'#d8cdbd':'#2b211e'
+   const at=(x,y)=>{const u=faceX+side*x,v=ey+y;return [u,v,frontDepth(u,v)+.028]},ink=dot(tone,[.3,.59,.11])<.42?'#d8cdbd':'#2b211e'
    line(ink,at(gap-.085,.215),at(gap+.1,.15),.017)
   }
   if(glasses)line('#9d5730',[faceX-.049,ey+.008,rz+.139],[faceX+.049,ey+.008,rz+.139],.023)
@@ -388,7 +393,7 @@ function pebble(i,{hat,glasses},sad=false){
    })
   }
   if(hat===9){
-   const edge=a=>.398+.079*cos(a)*[.4,-1,1,.5,-.4,.7,.4][i]
+   const edge=a=>.398+.079*cos(a)*[.4,-1,1,.5,-.4,.7,.4,.3,.4][i]
    const rib=[[0,.004,'#16413e'],[.037,.024,'#024338'],[.084,.033,'#009378'],[.19,.036,'#029c83'],[.197,.038,'#ffeaba'],[.316,.038,'#fff9e6'],[.325,.036,'#057a62'],[.664,.036,'#00a584'],[.675,.038,'#fbeed0'],[.796,.038,'#fffdea'],[.805,.036,'#04826e'],[.924,.033,'#06a684'],[.978,.024,'#006758'],[1,.004,'#094c42']]
    grid(rib.length-1,112,(u,v,j)=>{
     const [f,offset,c]=rib[j],a=u*TAU,t=edge(a)+(f-.5)*.193/h,[x,y,z]=crossPt(a,t)
@@ -740,9 +745,9 @@ function furnish(items){
  heroEye=statue(person,1.09)
 }
 // Pebbles are detailed, so shape each look once and stamp it wherever it stands.
-const carved=new Map();
+const carved=new Map(),lookKey=({id,look:l})=>[id,l.hat,!!l.glasses,l.shape??id,l.tint??''].join('/');
 function carve(p,sad=false){
- const key=p.id+'/'+p.look.hat+'/'+!!p.look.glasses+'/'+sad;
+ const key=lookKey(p)+'/'+sad;
  if(!carved.has(key)){
   if(carved.size>24)carved.clear();
   const old=[V,I,T,R,S,mat,eyeLine];
@@ -1327,7 +1332,7 @@ const frameOf=(m,w)=>{const s=min(w*.508,.837*w/(m.top+.061));return [s,w*.531+m
 // A still portrait for the round profile pictures. Each look is drawn once.
 const stills=new Map();
 function snapshot(p,w=176){
- const key=p.id+'/'+p.look.hat+'/'+!!p.look.glasses+'/'+w;
+ const key=lookKey(p)+'/'+w;
  if(!stills.has(key)){
   if(stills.size>40)stills.clear();
   const canvas=document.createElement('canvas'),m=carve(p),[s,y]=frameOf(m,w);canvas.width=canvas.height=w;

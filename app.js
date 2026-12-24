@@ -236,7 +236,10 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
 let stoneDraft,photoDraft,lastPerson=0;
-const sameLook=(a,b)=>a.hat===b.hat&&!!a.glasses===!!b.glasses;
+const sameLook=(a,b)=>['hat','shape','tint'].every(k=>a[k]===b[k])&&!!a.glasses===!!b.glasses;
+// Pebble shapes and colors a member can choose, as [name, index].
+const shapes=[['납작한 돌',0],['동그란 돌',7],['통통한 돌',3],['길쭉한 돌',1],['네모난 돌',8],['기울어진 돌',2]],tints=['크림','분홍','살구','꿀','민트','하늘','라벤더','회색','먹색'],lookTabs=[['shape','모양'],['tint','색'],['wear','소품']];
+let lookTab='shape';
 // Decorating works on a copy until it is saved. Every step can be undone and redone.
 const snap=()=>structuredClone({items:editor.items,roof:editor.roof,look:editor.look});
 function begin(wear=false){close();editor={items:structuredClone(state.items),roof:state.roof,look:{...me.look},idx:-1,wear,past:[],future:[]};visit(0,'',true)}
@@ -245,13 +248,16 @@ function timeTravel(from,to){if(!editor[from].length)return;editor[to].push(snap
 function editorUI(){
  const e=editor,sel=e.items[e.idx],tabs=[['섬 소품',0],['돌멩이',1]].map(([t,v])=>'<button type="button" data-do="edTab:'+v+'" aria-pressed="'+(e.wear===!!v)+'">'+t+'</button>').join('');
  const step=(cmd,t,list)=>'<button type="button" class="icon '+cmd+'" data-do="'+cmd+'" aria-label="'+t+'" '+(list.length?'':'disabled')+'>'+icon('Undo2')+'</button>';
- const actions=e.wear?'<span class="instruction">눌러서 바로 입혀 보세요</span>':
+ const actions=e.wear?lookNav():
   '<span class="instruction">끌어서 섬에 놓아요</span>'+btn('추천 배치','arrange','chipBtn')+btn('비우기','clearAll','chipBtn')+btn('지붕 색','roof','chipBtn');
- const list=e.wear?wearList(e.look):kinds.map((n,k)=>k===LAMP&&!state.prizes.includes(k)?'':'<button type="button" class="item" data-kind="'+k+'" data-do="item:'+k+'" aria-label="'+n+' 놓기">'+propArt(k)+n+'</button>').join('');
+ const list=e.wear?lookList(e.look):kinds.map((n,k)=>k===LAMP&&!state.prizes.includes(k)?'':'<button type="button" class="item" data-kind="'+k+'" data-do="item:'+k+'" aria-label="'+n+' 놓기">'+propArt(k)+n+'</button>').join('');
  return '<div class="spread editbar">'+btn('취소','quit','quiet')+'<div class="line">'+(e.wear?'':ib('LocateFixed','cam:reset','시점 초기화','round'))+btn('저장','saveEd','primary','Check')+'</div></div><section class="tray"><div class="row edHead"><div class="edTabs">'+tabs+'</div>'+step('undo','이전으로',e.past)+step('redo','다시 하기',e.future)+'</div><div class="row edTools">'+actions+'</div><div class="rail">'+list+'</div></section><div class="bin" hidden aria-hidden="true">'+icon('Trash2',26)+'</div>'+(sel?'<div class="propTools">'+ib('RotateCw','turn',kinds[sel[0]]+' 돌리기','')+ib('Trash2','remove',kinds[sel[0]]+' 치우기','')+'</div>':'')
 }
 const worn=(l,h)=>h===GLASSES?!!l.glasses:h<0?l.hat<0&&!l.glasses:l.hat===h,
 wearList=l=>wearOrder.map(h=>'<button type="button" class="item" data-do="wear:'+h+'" aria-pressed="'+worn(l,h)+'">'+wearArt(h)+(h<0?'벗기':hatNames[h])+'</button>').join('');
+// One of the three pages: shape, color or wearables. Shape and color previews show the pebble as it is now.
+const lookList=l=>lookTab==='wear'?wearList(l):(lookTab==='shape'?shapes:tints.map((t,i)=>[t,i])).map(([t,n])=>'<button type="button" class="item" data-do="'+lookTab+':'+n+'" aria-pressed="'+((l[lookTab]??0)===n)+'"><span class="lookPic">'+flatPebble(0,{...l,hat:-1,glasses:false,[lookTab]:n})+'</span>'+t+'</button>').join(''),
+lookNav=()=>'<div class="lookNav">'+lookTabs.map(([k,t])=>'<button type="button" class="chipBtn" data-do="lookTab:'+k+'" aria-pressed="'+(k===lookTab)+'">'+t+'</button>').join('')+'</div>';
 function changeLook(l,h){if(h<0){l.hat=-1;l.glasses=false}else if(h===GLASSES)l.glasses=!l.glasses;else l.hat=l.hat===h?-1:h}
 function refreshEd(mesh=true){
  const x=$('.rail')?.scrollLeft||0;
@@ -328,7 +334,7 @@ const roofs=['#ee5c3d','#ffab22','#22a08c','#3593db','#9471d6','#de7498'];
 function swatches(list,cmd,current){return '<div class="tags">'+list.map((c,i)=>btn('<i style="background:'+c+'"></i>',cmd+':'+i,'pick '+(c===current?'on':''),'',['첫 번째 색','두 번째 색','세 번째 색','네 번째 색','다섯 번째 색','여섯 번째 색'][i])).join('')+'</div>'}
 function dress(){
  const x=$('.wearGrid')?.scrollTop||0;
- sheet('내 돌멩이 꾸미기','<div class="dressUp">'+'<img alt="" src="'+Island.snapshot(stoneDraft,420)+'">'+'</div><div class="wearGrid">'+wearList(stoneDraft.look)+'</div>'+btn('이 모습으로 저장','saveStone'));
+ sheet('내 돌멩이 꾸미기','<div class="dressUp">'+'<img alt="" src="'+Island.snapshot(stoneDraft,420)+'">'+'</div>'+lookNav()+'<div class="wearGrid">'+lookList(stoneDraft.look)+'</div>'+btn('이 모습으로 저장','saveStone'));
  $('.wearGrid').scrollTop=x
 }
 const label=(t,s)=>'<label>'+t+s+'</label>',field=(t,id,v,n=34)=>label(t,'<input id="'+id+'" maxlength="'+n+'" value="'+esc(v)+'">'),val=id=>$('#'+id).value.trim(),sel=(t,id,options,v)=>label(t,'<select id="'+id+'">'+options.map(a=>'<option '+(a===v?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select>');
@@ -984,7 +990,7 @@ function leave(){
 
 function dispatch(cmd){
  let [a,b]=cmd.split(':'),id=Number(b),p=users[who],o=selection,c=getChat();
- if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','wear','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
+ if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','tint','wear','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
  switch(a){
  case 'close':return close();
  case 'zoom':return zoomPhoto(id);
@@ -999,6 +1005,8 @@ function dispatch(cmd){
  case 'prize':begin();return addProp(id);
  case 'item':if(performance.now()-pulledAt<350)return;return addProp(id);
  case 'edTab':editor.wear=!!id;editor.idx=-1;refreshEd();$('.rail').scrollLeft=0;return;
+ case 'lookTab':lookTab=b;if(!editor)return dress();refreshEd(false);$('.rail').scrollLeft=0;return;
+ case 'shape':case 'tint':if(!editor){stoneDraft.look[a]=id;return dress()}if((editor.look[a]??0)===id)return;undoPoint();editor.look[a]=id;return refreshEd();
  case 'wear':if(!editor){changeLook(stoneDraft.look,id);return dress()}undoPoint();changeLook(editor.look,id);return refreshEd();
  case 'undo':return timeTravel('past','future');
  case 'redo':return timeTravel('future','past');
