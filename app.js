@@ -1175,17 +1175,19 @@ function changeStage(cmd){
  else return;
  save();room(c.id);if(cmd==='verify'||cmd==='after')stage();if(cmd==='claim')return state.boxes?openBox():rewards()
 }
-// How to use the island, in the order people meet each part.
-const guideSteps=[
- ['stone','돌멩이 누르기','내 돌멩이를 누르면 모양과 색을 꾸며요. 다른 섬에서는 돌멩이를 누르면 사진이 보여요.'],
- ['outing','나들이 가기','전시, 산책, 공방처럼 하고 싶은 걸 고르고 함께 갈 사람을 찾아요.'],
- ['voyage','항해 떠나기','배를 타고 다른 사람의 섬을 구경해요.'],
- ['inbox','대화함','주고받은 물수제비와 열린 대화를 여기서 봐요.'],
- ['throw','물수제비 던지기','마음에 드는 섬에서 꾹 눌러 힘을 모으고, 밝은 곳에서 손을 떼요. 상대도 던져 주면 대화가 열려요.'],
- ['mine','내 나들이 구경','내가 신청한 나들이와 내 제안에 온 신청을 모아 봐요.']
+// How to use the island, told as the two ways of meeting someone.
+const guideFlows=[
+ ['내 섬에서',[['stone','돌멩이 누르기','내 돌멩이를 누르면 모양과 색을 꾸며요. 다른 섬에서는 돌멩이를 누르면 사진이 보여요.']]],
+ ['나들이로 만나기',[
+  ['outing','나들이 가기','전시, 산책, 공방처럼 하고 싶은 걸 고르고 함께 갈 사람을 찾아요.'],
+  ['mine','내 나들이','신청한 나들이의 답과 내 제안에 온 신청을 여기서 확인해요.']]],
+ ['항해로 만나기',[
+  ['voyage','항해 떠나기','배를 타고 다른 사람의 섬을 구경해요.'],
+  ['throw','물수제비 던지기','마음에 들면 꾹 눌러 힘을 모으고, 밝은 곳에서 손을 떼요.'],
+  ['inbox','대화함','보낸 물수제비와 받은 물수제비를 여기서 봐요. 서로 던지면 대화가 열려요.']]]
 ];
 function guide(){
- sheet('섬 조작 방법','<ol class="guide">'+guideSteps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp" width="720" height="327" alt=""><h3><span>'+(i+1)+'</span>'+t+'</h3><p>'+d+'</p></li>').join('')+'</ol>'+
+ sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
   '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
 }
 function roomMenu(){

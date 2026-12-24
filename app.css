@@ -590,3 +590,6 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .guide p,.guideMove p{margin:0;font-size:15px;line-height:1.5;color:#5b6d82}
 .guideMove{padding:16px 17px}
 .guideMove button{margin-top:12px}
+.guideFlow h2{margin:0 0 12px;font-size:19px}
+.guideFlow+.guideFlow{border-top:8px solid #f2f5f8;margin:8px -20px 0;padding:24px 20px 0}
+.guideFlow+.guideMove{margin-top:8px}
