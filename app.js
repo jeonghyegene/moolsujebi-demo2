@@ -1130,22 +1130,22 @@ function mailAct(){
 }
 // Three plain groups: what I applied to, what I posted, where I have been. An agreed one stays in its group.
 function myTrips(){
- const who=c=>esc(users[c.pid].name)+'님과 함께',when=(o,c)=>c?.date?esc(c.date):o.official?'날짜를 정하고 있어요':tripTime(o),
+ const type=o=>(o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이')+'<br>',who=c=>esc(users[c.pid].name)+'님과 함께',when=(o,c)=>c?.date?esc(c.date):o.official?'날짜를 정하고 있어요':tripTime(o),
   over=o=>state.chats.some(c=>c.trip?.id===o.id&&c.stage>=3),
-  agreed=(o,c)=>mailRow(photo(o.pic,'mailPic'),esc(o.title),when(o,c)+'<br>'+who(c),mark('수락됐어요','on'),'trip:'+o.id,justAccepted(c)),
+  agreed=(o,c)=>mailRow(photo(o.pic,'mailPic'),esc(o.title),type(o)+when(o,c)+'<br>'+who(c),mark('수락됐어요','on'),'trip:'+o.id,justAccepted(c)),
   order=o=>{const c=chatOf(o);return c?daysLeft(c)??90:100};
  const applied=catalog().filter(o=>!o.mine&&!over(o)&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))).sort((a,b)=>order(a)-order(b)).map(o=>{
   const c=chatOf(o),pic=photo(o.pic,'mailPic');if(c)return agreed(o,c);
-  if(o.official){const n=matchedPeople(o).length;return mailRow(pic,esc(o.title),'가고 싶어요<br>'+(n?'날짜 맞는 사람 '+n+'명':'아직 날짜 맞는 사람이 없어요'),mark(n?'둘러보기':'찾는 중',n?'soft':''),'trip:'+o.id)}
+  if(o.official){const n=matchedPeople(o).length;return mailRow(pic,esc(o.title),type(o)+(n?'날짜 맞는 사람 '+n+'명':'아직 날짜 맞는 사람이 없어요'),mark(n?'둘러보기':'찾는 중',n?'soft':''),'trip:'+o.id)}
   // Nobody real answers in the demo, so the answer can be fetched from here.
-  return '<div class="waiting">'+mailRow(pic,esc(o.title),(o.team?'2:2':'1:1')+' 나들이<br>'+tripTime(o),mark(WAITING),'trip:'+o.id)+btn('체험 · 지금 답 받아보기','demoAnswer:'+o.id,'demoLink','Sparkles')+'</div>'
+  return '<div class="waiting">'+mailRow(pic,esc(o.title),type(o)+tripTime(o),mark(WAITING),'trip:'+o.id)+btn('체험 · 지금 답 받아보기','demoAnswer:'+o.id,'demoLink','Sparkles')+'</div>'
  });
  const posted=ownTrips().filter(o=>!over(o)).map(o=>{
   const c=chatOf(o),ids=applicants(o);if(c)return agreed(o,c);
-  return mailRow(photo(o.pic,'mailPic'),esc(o.title),tripTime(o)+'<br>'+ids.length+(o.team?'팀이':'명이')+' 신청했어요',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
+  return mailRow(photo(o.pic,'mailPic'),esc(o.title),type(o)+tripTime(o)+'<br>'+ids.length+(o.team?'팀이':'명이')+' 신청했어요',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
  });
  return mailPart('신청한 나들이',applied,'마음에 드는 나들이에 신청해 보세요.')+mailPart('내가 올린 나들이',posted,'함께하고 싶은 나들이를 올려 보세요.')+
-  (been().length?mailPart('다녀온 나들이',been().map(c=>mailRow(c.trip?photo(c.trip.pic,'mailPic'):avatar(users[c.pid],50),esc(c.trip?.title||'우리의 첫 나들이'),esc(tripDay(c))+'<br>'+who(c),c.left?' ':'',c.left?'':'room:'+c.id))):'')
+  (been().length?mailPart('다녀온 나들이',been().map(c=>mailRow(c.trip?photo(c.trip.pic,'mailPic'):avatar(users[c.pid],50),esc(c.trip?.title||'우리의 첫 나들이'),(c.trip?type(c.trip):'')+esc(tripDay(c))+'<br>'+who(c),c.left?' ':'',c.left?'':'room:'+c.id))):'')
 }
 // Stones that reached my beach. A new one first skips in, once, the next time I am home with nothing else going on.
 const waitingStones=()=>gifts().filter(r=>!r.back),landedStones=()=>waitingStones().filter(r=>r.landed);

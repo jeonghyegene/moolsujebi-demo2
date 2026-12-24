@@ -670,4 +670,4 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .applyNote{display:grid;gap:6px}.applyNote p{margin:0;font-size:14px;line-height:1.5}
 .mailRow small.mailTrip{display:flex;align-items:center;gap:4px;margin-top:5px;color:var(--brand);font-size:13px;font-weight:600}.mailTrip svg{flex:none}.mailTrip .cut{flex:0 1 auto;min-width:0}.mailTrip span{white-space:nowrap}
 .thread .surface .spread{gap:12px}.thread .surface .mailPic{flex:none}
-.myTrips .mailRow small{-webkit-line-clamp:2;line-height:1.45}
+.myTrips .mailRow small{-webkit-line-clamp:3;line-height:1.45}
