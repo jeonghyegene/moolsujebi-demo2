@@ -534,3 +534,12 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .pin:not(.me).pressed{transform:translate(-50%,-100%) scale(.94)}
 .pin.me,.pin.me.pressed{transform:translate(-50%,-50%)}
 @media(hover:hover){.pin:hover{scale:none}.pin:not(.me):hover:not(.pressed){transform:translate(-50%,-100%) scale(1.07)}}
+
+/* Shown inside chat and social apps while handing the page to the default browser */
+#openOut{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:linear-gradient(#e9f8fa,#fff)}
+.openOutCard{width:min(100%,340px);display:grid;gap:10px;text-align:center;justify-items:stretch}
+.openOutCard>svg{width:76px;height:76px;padding:19px;border-radius:50%;background:var(--tint);color:var(--brand);margin:0 auto 8px}
+.openOutCard h2{margin:0;font-size:22px}
+.openOutCard p{margin:0 0 16px;font-size:15.5px;line-height:1.55;color:#5b6d82}
+.openOutCard .primary,.openOutCard .quiet{width:100%;min-height:52px;font-size:16px}
+.openOutCard a{display:flex;align-items:center;justify-content:center;text-decoration:none}

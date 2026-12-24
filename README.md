@@ -41,3 +41,7 @@
 ## 글꼴
 
 `fonts/`에 [Pretendard](https://github.com/orioncactus/pretendard) 가변 글꼴을 조각으로 나눠 담았습니다. 화면에 쓰이는 글자 조각만 받습니다. SIL Open Font License 1.1이며 원문은 `fonts/LICENSE.txt`에 있습니다.
+
+## 인앱 브라우저
+
+`open-out.js`가 카카오톡, 라인, 인스타그램 등 앱 안 브라우저로 들어온 방문자를 휴대폰 기본 브라우저로 보냅니다. 아이폰의 인스타그램처럼 웹에서 내보낼 수 없는 앱에서는 여는 방법을 안내합니다.
