@@ -363,10 +363,10 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 #page .thread{padding-top:var(--lead)}
 [data-sky=night] #head:not(.paged)>*,[data-sky=night] .headGhost>*{background:#ffffffdb}
 #app .head-actions .icon{color:#1d3048}
-/* Keep an island in the bottle, right above the main buttons. */
+/* Add an island to the favorites, right above the main buttons. */
 .keep{position:absolute;right:var(--pad);bottom:104px;height:46px;padding:0 16px 0 11px;gap:6px;border-radius:23px;background:#fffffff5;border:1px solid #ffffffb8;box-shadow:var(--shadow);font-size:14.5px;font-weight:700;color:#1d3048}
 .keep svg{width:27px;height:27px}
-.keep.kept{background:#dff6ee;border-color:#ffffff;color:var(--ink)}
+.keep.kept{background:#fff7dd;border-color:#ffffff}
 .keep.pop svg{animation:keepPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes keepPop{0%{transform:scale(.7) rotate(-18deg)}55%{transform:scale(1.22) rotate(9deg)}}
 @media(max-width:780px){.keep{bottom:calc(98px + var(--safe))}}
