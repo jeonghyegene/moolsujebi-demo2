@@ -474,7 +474,7 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .myTrips .waiting:last-child{border:0;padding-bottom:4px}
 #page .wrap{min-height:100%}
 .homeDock.feedDock{position:sticky;left:auto;right:auto;transform:none;bottom:28px;z-index:5;width:max-content;margin:-84px auto 0}
-@media(max-width:780px){.homeDock.feedDock{bottom:calc(24px + var(--safe));margin-top:calc(-80px - var(--safe))}.homeDock.feedDock button{padding:0 24px}}
+@media(max-width:780px){.homeDock.feedDock{bottom:calc(24px + var(--safe));width:auto;margin:calc(-80px - var(--safe)) 88px 0 16px}}
 
 /* Nothing here yet: still water */
 .calm{display:grid;justify-items:center;gap:13px;padding:44px 12px 40px;text-align:center}
@@ -487,6 +487,7 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 @keyframes sway{50%{transform:translateX(3px)}}
 .empty .calm{padding:0}
 .homeDock .hasNews::after{right:17px;top:12px}
+.homeDock .primary.hasNews::after{width:8px;height:8px;right:15px;top:10px;box-shadow:0 0 0 2px white}
 .feedHead p{max-width:none}
 #page .empty{background:none;border:0;box-shadow:none;margin-inline:auto}
 .feedHead .secondary{flex-shrink:0;min-height:43px;padding:0 14px;font-size:14.5px}

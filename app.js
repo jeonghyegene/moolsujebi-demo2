@@ -245,7 +245,7 @@ function notices(at=0){
  for(const n of state.news)n.seen=true;save();updateBell()
 }
 function header(){
- $('#head').innerHTML=(tab==='chat'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').innerHTML=(tab==='feed'&&feedView==='mine'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||tab==='feed'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
  $('#head').className=tab==='chat'?'paged room':tab==='feed'?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
@@ -734,7 +734,7 @@ let trips=[
 ['석촌호수 산책하며 사진 한 장','석촌호수','산책',0,null,'16:00','40분','무료','서호를 한 바퀴 돌면서 마음에 드는 풍경을 담아봐요.'],
 ['둘이 만드는 하나뿐인 나만의 컵','해방촌','공예',5,nextDay(0),'13:00','1시간 30분','40,000원','처음이어도 괜찮아요. 같이 물레 체험하고 컵을 만들어요.']
 ].map(([title,area,tag,host,date,time,duration,cost,desc,team=false],id)=>({title,area,tag,host,date,time,duration,cost,desc,team,id,pic:id,official:!host}));
-let filter='전체',feedView='browse',draftDays=[],scheduleMode='prefs',meeting=null,threadId='',pending=null;
+let filter='전체',feedView='browse',browseTop=0,draftDays=[],scheduleMode='prefs',meeting=null,threadId='',pending=null;
 const available=id=>dates.map((_,i)=>i).filter(i=>(i+id)%3!==0||i===0),
 overlap=(id,ds=state.days)=>available(id).filter(i=>!ds.length||ds.includes(i)),
 canSee=o=>o.mine||(!state.blocked.includes(o.host)&&(!o.team||!state.blocked.includes(2))),
@@ -749,9 +749,9 @@ function suggestion(o){
 }
 function feed(){
  const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1>'+(mine?'':'<p>쉬는 날, 무엇을 함께 해볼까요?</p>')+'</div>'+btn('나들이 제안','newTrip','secondary','Plus')+'</div>';
- // One button at the bottom, like on my island, to go between browsing and my outings.
- const dock='<div class="homeDock feedDock">'+(mine?btn('둘러보기','feedView:browse','secondary','Compass'):btn('내 나들이','feedView:mine','secondary'+(tripNews()?' hasNews':''),'CalendarCheck'))+'</div>';
- if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>'+dock;return}
+ // Two buttons at the bottom, like on my island. My outings keep only the inbox and go back from the top left.
+ const dock='<div class="homeDock feedDock">'+btn('내 나들이','feedView:mine','primary'+(tripNews()?' hasNews':''),'CalendarCheck')+btn('나의 섬 가기','go:island','secondary','Undo2')+'</div>';
+ if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>';return}
  const picks={전체:()=>true,추천:suggestion,공식:o=>o.official,'1:1':o=>!o.official&&!o.team,'2:2':o=>o.team,좋아요:o=>state.liked.includes(o.id)};
  // My own proposals live in my outings.
  let list=catalog().filter(o=>!o.mine&&picks[filter](o));
@@ -1209,7 +1209,7 @@ const guideFlows=[
   ['inbox','대화함','보낸 물수제비와 받은 물수제비를 여기서 봐요. 서로 던지면 대화가 열려요.']]]
 ];
 function guide(){
- sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
+ sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=2" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
   '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
 }
 function roomMenu(){
@@ -1233,8 +1233,8 @@ function dispatch(cmd){
  case 'zoom':return zoomPhoto(id);
  case 'zoomClose':return unzoom();
  case 'back':return backFn?.();
- case 'go':if(b==='feed')feedView='browse';return go(b);
- case 'feedView':feedView=b;feed();$('#page').scrollTop=0;return;
+ case 'go':if(b==='feed'){feedView='browse';browseTop=0}return go(b);
+ case 'feedView':if(feedView==='browse')browseTop=$('#page').scrollTop;feedView=b;header();feed();$('#page').scrollTop=b==='browse'?browseTop:0;return;
  case 'cam':return Island.controls(b);
  case 'wide':wide=!wide;return hud();
  case 'guide':return guide();
