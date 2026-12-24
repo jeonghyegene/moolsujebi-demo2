@@ -783,7 +783,6 @@ function feed(){
  if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>';return}
  const picks={전체:()=>true,추천:suggestion,'가고 싶어요':o=>o.official,'1:1':o=>!o.official&&!o.team,'2:2':o=>o.team,찜:o=>state.liked.includes(o.id)};
  // My own proposals live in my outings, and so does an outing once the two of us have started talking.
- const talking=o=>{const c=chatOf(o);return !!c&&talkStatus(c)===TALKING};
  let list=catalog().filter(o=>!o.mine&&!talking(o)&&picks[filter](o));
  if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
  $('#page').innerHTML=top+'<div class="tags picks">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+'</div>'+(filter==='추천'?pickLine():'')+'<div class="feedList">'+(list.map(o=>{
@@ -1078,6 +1077,8 @@ const chatOf=o=>state.chats.find(c=>!c.left&&c.trip?.id===o.id&&!state.blocked.i
  gifts=()=>state.received.filter(r=>!state.blocked.includes(r.pid)),
  ownTrips=()=>[...state.posts,sampleTrip],
  newApplicants=o=>!chatOf(o)&&applicants(o).length&&!state.inboxSeen?.includes(o.id);
+// Once we are talking, an outing lives in the inbox. After the day itself it comes back as a memory.
+const talking=o=>{const c=chatOf(o);return !!c&&talkStatus(c)===TALKING},been=()=>state.chats.filter(c=>c.stage>=3&&!state.blocked.includes(c.pid));
 function ago(at){const m=Math.floor((Date.now()-at)/60000);return m<2?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'}
 function mailCounts(){
  const fresh=state.chats.filter(c=>c.fresh&&!c.left&&!state.blocked.includes(c.pid));
@@ -1115,9 +1116,10 @@ const mailRow=(pic,title,note,end,cmd,dot=false)=>btn(pic+'<span class="grow"><s
  mark=(t,cl='')=>'<span class="mark '+cl+'">'+t+'</span>',
  mailPart=(title,rows,none='',side='')=>'<section class="mailPart"><div class="spread"><h3>'+title+'</h3>'+(side?'<small>'+side+'</small>':'')+'</div>'+(rows.join('')||calm(none,true))+'</section>',
  nameAge=p=>esc(p.name)+' · '+p.age+'세';
+const tripDay=c=>(c.date||(c.trip&&!c.trip.official?tripTime(c.trip):'')).replace(/ \([^)]*\).*/,'');
 function mailTalk(){
  const talks=state.chats.filter(c=>!c.left&&!state.blocked.includes(c.pid));
- return talks.length?'<div>'+talks.map(c=>mailRow(avatar(users[c.pid],50),esc(users[c.pid].name)+(c.trip?.team?' 외 2명':''),esc(c.log.at(-1)[1]),mark(statusName[c.stage]),'room:'+c.id,c.fresh)).join('')+'</div>':
+ return talks.length?'<div>'+talks.map(c=>mailRow(avatar(users[c.pid],50),esc(users[c.pid].name)+(c.trip?.team?' 외 2명':''),esc(c.log.at(-1)[1])+(c.trip?'</small><small class="mailTrip">'+icon('Compass',14)+'<span class="cut">'+esc(c.trip.title)+'</span>'+(tripDay(c)?'<span>· '+esc(tripDay(c))+'</span>':''):''),mark(statusName[c.stage]),'room:'+c.id,c.fresh)).join('')+'</div>':
   calm('아직 열린 대화가 없어요.<br>서로 마음이 닿으면 여기서 이야기해요.')
 }
 function mailAct(){
@@ -1126,7 +1128,7 @@ function mailAct(){
   mailPart('내가 보낸 물수제비'+(sent.length?' <em>'+sent.length+'</em>':''),sent.map(([t,i])=>mailRow(avatar(users[t.pid],50),nameAge(users[t.pid]),t.skips?t.skips+'번 통통 튀어 닿았어요':'물수제비가 닿았어요',replied(t)?mark('답이 왔어요','on'):mark('기다리는 중'),'thrown:'+i)),'항해를 떠나 마음에 드는 섬에 던져보세요.')
 }
 function myTrips(){
- const mine=catalog().filter(o=>!o.mine&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))).sort((a,b)=>!!chatOf(b)-!!chatOf(a));
+ const mine=catalog().filter(o=>!o.mine&&!talking(o)&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))).sort((a,b)=>!!chatOf(b)-!!chatOf(a));
  const row=o=>{
   const c=chatOf(o),pic=photo(o.pic,'mailPic'),p=c&&users[c.pid];
   if(c)return '<div class="accepted">'+mailRow(pic,esc(o.title),c.date?esc(c.date):o.official?p.name+'님과 만나요':tripTime(o),mark(talkStatus(c),'on'),'trip:'+o.id,justAccepted(c))+btn(p.name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
@@ -1135,13 +1137,14 @@ function myTrips(){
   // Nobody real answers in the demo, so the answer can be fetched from here.
   return o.official?wait:'<div class="waiting">'+wait+btn('체험 · 지금 답 받아보기','demoAnswer:'+o.id,'demoLink','Sparkles')+'</div>'
  };
- return mailPart('내 제안에 온 신청',ownTrips().map(o=>{
+ return mailPart('내 제안에 온 신청',ownTrips().filter(o=>!talking(o)).map(o=>{
    const c=chatOf(o),ids=applicants(o);
    if(c)return '<div class="accepted">'+mailRow(avatar(users[c.pid],50),esc(o.title),users[c.pid].name+'님과 함께해요',mark(talkStatus(c),'on'),'trip:'+o.id,justAccepted(c))+btn(users[c.pid].name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
    return mailRow('<span class="duo">'+ids.map(id=>avatar(users[id],42)).join('')+'</span>',esc(o.title),ids.length+(o.team?'팀':'명')+' 신청',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
-  }))+
+  }),'지금은 기다리는 신청이 없어요.')+
   mailPart('내가 신청한 나들이',mine.filter(o=>!o.official).map(row),'마음에 드는 나들이에 신청해 보세요.')+
-  (mine.some(o=>o.official)?mailPart('가고 싶어요',mine.filter(o=>o.official).map(row)):'')
+  (mine.some(o=>o.official)?mailPart('가고 싶어요',mine.filter(o=>o.official).map(row)):'')+
+  (been().length?mailPart('다녀온 나들이',been().map(c=>mailRow(c.trip?photo(c.trip.pic,'mailPic'):avatar(users[c.pid],50),esc(c.trip?.title||'우리의 첫 나들이'),esc(users[c.pid].name)+'님 · '+esc(tripDay(c)),c.left?' ':'',c.left?'':'room:'+c.id))):'')
 }
 // Stones that reached my beach. A new one first skips in, once, the next time I am home with nothing else going on.
 const waitingStones=()=>gifts().filter(r=>!r.back),landedStones=()=>waitingStones().filter(r=>r.landed);
@@ -1238,7 +1241,7 @@ function room(id){
  readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
  let p=users[c.pid];lastPerson=c.pid;
- $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread"><div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
+ $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
  $('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};$('.messages').scrollTop=$('.messages').scrollHeight
 }
 function send(){
