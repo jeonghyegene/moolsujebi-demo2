@@ -29,13 +29,13 @@ function ball(c,x,y,z,a,b=a,d=a,q=0,shape=1){
  vtx([x+a*p[0],y+b*p[1],z+d*p[2]],unit([n[0]/a,n[1]/b,n[2]/d]),co)})
 }
 // A chubby heart pebble: plump all around, with its tip toward the viewer.
-function heart(c,size,flat){
+function heart(c,size,flat,rows=40){
  const co=rgb(c),field=([x,y,z])=>{
   // Rounder sides and a blunter tip than the textbook curve.
   x*=.93;return x*x+z*z+2.1*y*y-1+Math.cbrt(1.12*(x*x+.09*y*y+.008))*z
  };
  const slope=p=>unit([0,1,2].map(i=>{const e=[0,0,0];e[i]=.004;return field(add(p,e))-field(sub(p,e))}));
- grid(40,80,(u,v)=>{
+ grid(rows,rows*2,(u,v)=>{
   const t=(v-.5)*PI,w=u*TAU,d=[cos(w)*cos(t),sin(t),sin(w)*cos(t)];let lo=0,hi=1.7;
   for(let i=0;i<20;i++){const m=(lo+hi)/2;field(mul(d,m))<0?lo=m:hi=m}
   const p=mul(d,lo),n=slope(p);
@@ -255,7 +255,7 @@ function lantern(){
 function height(x,z){let dx=x+.087,dz=z+.44;return hypot(dx/5.24,dz/3.93)<blob(Math.atan2(dz/3.93,dx/5.24))*.977?.598:.326}
 // The basket on my beach, where skipped stones end up. Three show at most; the marker counts the rest.
 const BASKET=[-1.75,.33,3.72],SLOTS=[[-.37,.98,.2,-.2],[.37,1,.22,.2],[0,1.36,-.12,.03]],
- heartStone=mode=>group([0,0,0],tilt(.95),()=>heart('#fc5561',.36,1),1,mode);
+ heartStone=mode=>group([0,0,0],tilt(.95),()=>heart('#fc5561',.36,1,16),1,mode);
 function basket(n){
  const [x,y,z]=BASKET;
  ball('#e3bd7c',x,y+.012,z+.03,.84,.02,.56,24);
@@ -1830,7 +1830,8 @@ function draw3d(data,who,ed){
   const [x,y,z]=BASKET;if(!ed)spots.gift={p:data.fresh?[x,y,z+.72]:[x+.86,y+.98,z+.1],hit:[x,y+.7,z],type:'',quiet:!data.stones}
  }
  if(data.box){chest();if(!ed)spots.chest={p:add(CHEST,[.62,1,.1]),hit:add(CHEST,[0,.4,0]),type:''}}
- if(!ed&&!who.id){delete spots.mail;spots.home={...spots.home,type:'Paintbrush'}}
+ // At home the house opens decorating. On other islands only their photo and their song are marked.
+ if(!ed){delete spots.mail;if(who.id)delete spots.home;else spots.home={...spots.home,type:'Paintbrush'}}
  upload()
 }
 function show(data,who,ed,reset){

@@ -281,7 +281,7 @@ function go(dest){
  roomVia='';endSlide?.();
  const at=$('#sea').hidden?null:who,onFeed=!$('#page').hidden&&tab==='feed';
  const change=()=>{
-  stopTravel();close();wide=false;who=0;tab=dest;header();
+  Sound.hush(.4);stopTravel();close();wide=false;who=0;tab=dest;header();
   if(dest==='island')return visit(0,'');
   if(dest==='sail')return state.sail?nextIsland(at):askSail();
   Island.hide();$('#sea').hidden=true;$('#page').hidden=false;$('#page').scrollTop=0;feed()
@@ -290,6 +290,7 @@ function go(dest){
 }
 const scenery=()=>who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
 function visit(id,src='',reset=true){
+ Sound.hush(.4);
  stopTravel();
  who=id;from=src;close();$('#page').hidden=true;$('#sea').hidden=false;header();
  Island.show(scenery(),id?users[id]:wearing(),editor,reset);hud();markBasket()
@@ -299,7 +300,7 @@ function hud(){
  let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+(mine?ib('Pencil','editProfile','프로필 수정'):'')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':'<button type="button" class="toProfile" data-do="profile"><span>'+(shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'겹치는 날이 있어요':'어떤 사람인지 궁금하다면')+'</span><b>프로필 보기'+icon('ChevronRight',17)+'</b></button>')+'</section>';
  let tools=mine?[['star','즐겨찾기','favorites']]:[['buoy','도움말','safety'],...(from==='sail'?[['wheel','항해 설정','sailOff']]:[])],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
- let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','primary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
+ let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','primary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return',from==='member'||canThrow(who)?'secondary':'primary',from==='sail'?'Sailboat':'')+(from==='member'?btn('같이 갈래요','apply','primary','Heart'):canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
  $('#pins').hidden=wide;
@@ -513,6 +514,7 @@ function rewards(){
 function openBox(){
  if(!state.boxes)return;state.boxes--;let reward=state.prizes.includes(LAMP)?Math.floor(Math.random()*LAMP):LAMP;
  if(!state.prizes.includes(reward))state.prizes.push(reward);state.coins+=30;save();header();if(!$('#sea').hidden)hud();
+ Sound.play('treasure');
  sheet('보물을 발견했어요','<div class="center stack"><div class="medal">'+propArt(reward)+'</div><h2>'+kinds[reward]+' · 30 코인</h2><p>섬에 놓아 볼까요?</p></div>'+btn('섬에 꾸미기','prize:'+reward)+btn('나중에 할게요','close','quiet'))
 }
 function seekPicker(){
@@ -542,12 +544,13 @@ function stopTravel(){
  $('#sea').classList.remove('sailing')
 }
 // Pass the island on screen, or null when another page covers it.
+// The voyage only leads to new people. Anyone I have thrown to stays out of it, whatever they answered.
+const alreadyMet=id=>(state.sent||[]).includes(id)||state.throws.some(t=>t.pid===id)||state.chats.some(c=>c.pid===id);
 function nextIsland(at=who){
  close();
- const ids=members().filter(suits).map(p=>p.id).filter(id=>!state.blocked.includes(id));
+ const ids=members().filter(suits).map(p=>p.id).filter(id=>!state.blocked.includes(id)&&!alreadyMet(id));
  const choices=ids.filter(id=>id!==at);
- if(!ids.length){go('island');return toast('지금 방문할 수 있는 섬이 없어요. 항해 설정을 바꿔 보세요.')}
- if(!choices.length)return toast('지금은 다른 섬이 없어요.');
+ if(!choices.length)return sheet('다 둘러봤어요',calm(ids.length?'지금은 여기가 마지막 섬이에요.':'새로운 섬이 생기면 여기서 만날 수 있어요.')+(seeking()==='all'?'':btn('다른 상대도 둘러보기','sailOff','primary','Sailboat'))+btn('즐겨찾기 보기','favorites','secondary','Star')+btn('닫기','close','quiet'));
  // Randomize new islands once, then move each visit to the back of the queue.
  routeQueue=routeQueue.filter(id=>ids.includes(id));
  for(const id of ids)if(!routeQueue.includes(id))routeQueue.splice(Math.floor(Math.random()*(routeQueue.length+1)),0,id);
@@ -559,7 +562,7 @@ function nextIsland(at=who){
  stopTravel();endGreet();
  const next=()=>{if(sailStep===next)land(id)};
  if(!Island.startTrip(me,'leave',at===0,k=>{if(sailStep===next)k==='fade'?$('.wipe')?.classList.add('in'):next()}))return land(id);
- sailing(id);sailStep=next
+ sailing(id);sailStep=next;Sound.play('sail',at===0)
 }
 function sailing(id,wipe=''){
  const fx=$('#voyageFX');$('#sea').classList.add('sailing');
@@ -570,7 +573,7 @@ function land(id){
  visit(id,'sail');
  const end=()=>{if(sailStep!==end)return;Island.settle();stopTravel();greet()};
  if(reduceMotion()||!Island.startTrip(me,'come',false,k=>k==='done'&&end()))return greet();
- sailing(id,'out');sailStep=end
+ sailing(id,'out');sailStep=end;Sound.play('arrive')
 }
 // The host pebble hops and invites a tap until its photo is opened.
 function greet(){
@@ -585,30 +588,11 @@ function endGreet(){
 }
 
 // Throwing: hold to charge, release in the bright band, then wait for the other side to throw back.
-let toss=null,audio=null;
-// Water sounds are synthesized, so there are no files to load. Phones allow them only after a tap.
-function wakeSound(){
- try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume?.()?.catch?.(()=>{})}catch{}
-}
-function tone(from,to,at,time,level){
- const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+at;
- o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+time);
- v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(level,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+time);
- o.connect(v).connect(audio.destination);o.start(t);o.stop(t+time+.02)
-}
-function spray(time,level,pitch){
- const n=Math.ceil(audio.sampleRate*time),b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
- const s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();
- s.buffer=b;f.type='bandpass';f.frequency.value=pitch;f.Q.value=.8;v.gain.value=level;s.connect(f).connect(v).connect(audio.destination);s.start()
-}
-function waterSound(kind,n=1){
- if(!audio||audio.state!=='running')return;
- if(kind==='skip'){tone(430+n*38,760+n*55,0,.1,.16);spray(.09,.09,2600)}
- else{tone(330,95,0,.17,.4);tone(170,560,.12,.13,.26);tone(240,690,.29,.08,.1);spray(.4,.24,1100)}
-}
+let toss=null;
 const throwTrip=()=>from==='official'?selection:null;
 function thrownTo(id,trip=throwTrip()){return state.throws.find(t=>t.pid===id&&t.trip===(trip?.id??null))}
+// Nothing to throw while a stone is on its way or answered with one, or once we are talking. A decline clears the way again.
+const canThrow=id=>!thrownTo(id)&&!state.chats.some(c=>!c.left&&c.pid===id);
 function throwStone(){
  const p=users[who],trip=throwTrip(),sent=thrownTo(who);
  if(state.blocked.includes(who)||trip&&state.withdraw.includes(trip.id))return toast('현재 연결할 수 없어요.');
@@ -627,12 +611,13 @@ function throwStone(){
 }
 function openToss(back=false,thrower=me){
  if(!back)learned('throw');
- wakeSound();
+ Sound.wake();
  if(reduceMotion()||!Island.startThrow(thrower,tossEvent,back))return false;
  toss={mode:'aim',misses:0,power:0,skips:0};$('#sea').classList.add('throwing');$('#hud').innerHTML='';return true
 }
 function endThrow(){
  if(!toss)return;
+ if(toss.no)Sound.hush(.6);
  clearTimeout(toss.timer);cancelAnimationFrame(toss.frame);toss=null;
  $('#sea').classList.remove('throwing');all('.skipPop,.heartPop').forEach(el=>el.remove());Island.endThrow();
  if(who)Island.startTrip(me,'stay')
@@ -650,6 +635,7 @@ function charge(){
  const tick=now=>{
   if(toss?.mode!=='charge')return;
   const t=Math.max(0,now-toss.start)/1150%2;toss.power=t>1?2-t:t;
+  const step=Math.floor(toss.power*8);if(step!==toss.step){toss.step=step;Sound.play('charge',step)}
   $('.gauge b').style.left=toss.power*100+'%';Island.charge(toss.power);toss.frame=requestAnimationFrame(tick)
  };
  toss.frame=requestAnimationFrame(tick)
@@ -657,11 +643,11 @@ function charge(){
 function resetButton(){$('.throwBtn').classList.remove('held');$('.throwBtn span').textContent='꾹 눌러 힘 모으기'}
 function calm(){if(toss?.mode==='charge'){resetButton();ready()}}
 function release(){
- wakeSound();
+ Sound.wake();
  if(toss?.mode!=='charge')return;
  const p=toss.power,[a,b]=band(),off=Math.abs(p-(a+b)/2)/((b-a)/2);
  resetButton();if(p<.06)return ready();
- toss.mode='fly';toss.weak=p<a;$('.throwUI').classList.add('flying');
+ Sound.play('toss');toss.mode='fly';toss.weak=p<a;$('.throwUI').classList.add('flying');
  if(off<=1){toss.skips=off<.34?7:off<.7?6:5;return Island.launch({skips:toss.skips})}
  Island.launch(p<a?{skips:1+Math.round(p/a*2),reach:.18+p/a*.5,land:false}:{skips:2,reach:.38,land:false})
 }
@@ -673,13 +659,14 @@ function pop(cl,html,p,dx=0){
 }
 function tossEvent(kind,n,p){
  if(!toss)return;
- if(kind==='plop'){waterSound('plop');$('.throwTitle').textContent='돌이 바다에 가라앉았어요';return}
- if(kind==='skip'){waterSound('skip',n);if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
+ if(kind==='plop'){Sound.play('plop');if(toss.no)Sound.play('rain');$('.throwTitle').textContent='돌이 바다에 가라앉았어요';return}
+ if(kind==='skip'){Sound.play('skip',n);if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
  if(kind==='sink'){
-  waterSound('plop');
+  Sound.play('sink');
   toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
+ if(!toss.no)Sound.play(toss.back?'reply':'land');
  const at=toss.back?[-2.55,2.6,11.1]:[0,2.1,1.3];
  if(toss.back&&!toss.no)$('.throwTitle').textContent='물수제비가 돌아왔어요!';
  if(!toss.no)for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
@@ -690,6 +677,7 @@ function landed(skips){
  const trip=throwTrip(),gift=!trip&&state.received.find(r=>r.pid===who);
  // They threw first, so a stone that lands is a match straight away.
  if(gift){gift.back=gift.seen=true;save();endThrow();hud();return match(who,'sail')}
+ state.sent=[...new Set([...(state.sent||[]),who])];
  state.throws.unshift({pid:who,trip:trip?.id??null,src:from,skips,back:false,at:Date.now()});save();
  endThrow();hud();thrown(state.throws[0]);watchReplies()
 }
@@ -752,7 +740,7 @@ function turnStone(){
  let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};Object.assign(dressView,{angle:0,tilt:.241,home:false});return dress()}
  endGreet();
  if(from!=='sail'||!state.sail)return profile();
- sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true,true)+btn(thrownTo(who)?'보낸 마음 보기':'물수제비 던지기','throw','primary','Heart')+btn('섬으로 돌아가기','close','quiet'))
+ sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true,true)+(canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+btn('섬으로 돌아가기','close','quiet'))
 }
 
 const today=new Date(),dates=Array.from({length:14},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i)),weekday=d=>'일월화수목금토'[d.getDay()],day=i=>{let d=dates[i]||today;return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+weekday(d)+')'},weekend=i=>[0,6].includes(dates[i].getDay()),nextDay=n=>dates.findIndex((d,i)=>d.getDay()===n&&i>0);
@@ -1057,6 +1045,7 @@ function openApplicant(o,id){
 function match(id,route,o=null){
  let p=users[id];if(state.blocked.includes(id)||o&&state.withdraw.includes(o.id))return toast('현재 연결할 수 없어요.');
  let existing=state.chats.find(c=>!c.left&&c.pid===id&&c.trip?.id===o?.id);if(existing)return room(existing.id);
+ Sound.play('match');
  pending={pid:id,route,trip:o};let agree=route==='official';
  if(o&&!o.mine){state.joined[o.id]??={};state.joined[o.id].match=id;save()}
  sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'제안자가 함께할 상대를 선택하면 대화방이 열려요.')+'</p><small>가상 인물과의 체험이에요. 상대의 응답은 자동으로 진행돼요.</small>'+btn(agree?'이야기할래요':route==='member'?'제안자의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
@@ -1169,8 +1158,8 @@ setInterval(()=>{
  if(next.length){
   arriving=next;
   const have=Math.min(3,landedStones().length),on=(kind,n)=>{
-   if(kind==='skip')waterSound('skip',n);
-   if(kind==='in')pop('heartPop',icon('Heart',28),[-1.75,1.9,3.72]);
+   if(kind==='skip')Sound.play('skip',n);
+   if(kind==='in')Sound.play('basket'),pop('heartPop',icon('Heart',28),[-1.75,1.9,3.72]);
    if(kind==='done'){stonesLanded();refreshBasket()}
   };
   if(reduceMotion()||!Island.arrive(have,Math.min(3,next.length),on)){stonesLanded();refreshBasket()}
@@ -1350,8 +1339,8 @@ function dispatch(cmd){
  if(name&&bad){showNick();$('#nickname').focus();return toast(bad)}
  if(!name||!val('intro')||!t.length)return toast('닉네임, 소개와 좋아하는 것을 입력해 주세요.');
  Object.assign(me,{name,bio:val('intro'),tags:t,obs:val('obs')||'새로운 취향 찾기',photo:$('#photo').selectedIndex,story:val('story')||'평범한 하루의 기록'});save();go('island');return toast('프로필을 저장했어요.')}
- case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who?btn('섬으로 돌아가기','close','secondary'):btn('일상 수정','editProfile','secondary','Pencil')));
- case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+btn('섬으로 돌아가기','close','secondary'));
+ case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who?btn('섬으로 돌아가기','close','quiet'):btn('일상 수정','editProfile','secondary','Pencil')));
+ case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+btn('섬으로 돌아가기','close','quiet'));
  case 'stone':return turnStone();
  case 'saveStone':me.look=stoneDraft.look;save();header();visit(0,'',false);return toast('돌멩이가 새로 단장했어요.');
  case 'bookmark':mutate(state.bag,who);save();close();hud();$('.keep')?.classList.add(state.bag.includes(who)?'pop':'drain');return toast(state.bag.includes(who)?'즐겨찾기에 추가했어요.':'즐겨찾기에서 뺐어요.');
@@ -1367,7 +1356,8 @@ function dispatch(cmd){
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);if(c)return room(c.id);feedView='mine';return go('feed')}
  case 'brandChoice':return chooseBrand(b);
  case 'sky':return chooseSky(b);
- case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('Volume2','효과음',state.mute?'꺼짐':'켜짐','sound')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'sound':state.mute=!state.mute;save();if(state.mute)Sound.hush();else{Sound.wake();Sound.play('basket')}{const y=$('.sheetContent').scrollTop;dispatch('settings');$('.sheetContent').scrollTop=y}return;
  case 'reset':return sheet('처음부터 시작할까요?','<p>저장한 섬, 대화와 약속, 항해 상태가 모두 초기화돼요.</p>'+btn('체험 기록 초기화','resetYes','danger')+btn('취소','close','quiet'));
  case 'resetYes':try{localStorage.removeItem('mul.v4')}catch{}return location.reload();
  case 'replayCoach':return replayCoach();

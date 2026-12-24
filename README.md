@@ -29,7 +29,7 @@
 
 ## 구성
 
-- `index.html`은 시작 화면, `app.css`는 반응형 스타일, `app.js`는 화면 전환과 체험 데이터를 담당합니다.
+- `index.html`은 시작 화면, `app.css`는 반응형 스타일, `app.js`는 화면 전환과 체험 데이터, `sound.js`는 효과음을 담당합니다. 효과음은 파일 없이 브라우저가 직접 만들며 `내 설정`에서 끌 수 있습니다.
 - `world.js`는 3D 섬과 터치 조작을 처리합니다.
 - `avatars.js`는 프로필과 카드에 쓰는 플랫 돌멩이 아이콘입니다. 입힌 소품에 맞춰 함께 바뀝니다.
 - `props.webp`는 꾸미기 소품 그림이고, `days.webp`, `people.webp`, `people2.webp`, `people3.webp`는 예시 사진입니다.
