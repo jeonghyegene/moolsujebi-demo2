@@ -750,7 +750,7 @@ function suggestion(o){
 function feed(){
  const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1>'+(mine?'':'<p>쉬는 날, 무엇을 함께 해볼까요?</p>')+'</div>'+btn('나들이 제안','newTrip','secondary','Plus')+'</div>';
  // Two buttons at the bottom, like on my island. My outings keep only the inbox and go back from the top left.
- const dock='<div class="homeDock feedDock">'+btn('내 나들이','feedView:mine','primary'+(tripNews()?' hasNews':''),'CalendarCheck')+btn('나의 섬 가기','go:island','secondary','Undo2')+'</div>';
+ const dock='<div class="homeDock feedDock">'+btn('나의 섬 가기','go:island','secondary','Undo2')+btn('내 나들이','feedView:mine','primary'+(tripNews()?' hasNews':''),'CalendarCheck')+'</div>';
  if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>';return}
  const picks={전체:()=>true,추천:suggestion,공식:o=>o.official,'1:1':o=>!o.official&&!o.team,'2:2':o=>o.team,좋아요:o=>state.liked.includes(o.id)};
  // My own proposals live in my outings.
@@ -1209,7 +1209,7 @@ const guideFlows=[
   ['inbox','대화함','보낸 물수제비와 받은 물수제비를 여기서 봐요. 서로 던지면 대화가 열려요.']]]
 ];
 function guide(){
- sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=2" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
+ sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=3" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
   '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
 }
 function roomMenu(){
