@@ -715,9 +715,9 @@ function suggestion(o){
  return hosts.some(id=>{let p=users[id];return !state.blocked.includes(id)&&(state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(state.area==='서울 전체'||state.area===p.area)&&(o.official?overlap(id).length>0:!state.days.length||state.days.includes(o.date))})
 }
 function feed(){
- const mine=feedView==='mine',top='<div class="wrap"><div class="feedHead"><h1>'+(mine?'내 나들이':'나들이')+'</h1><p>'+(mine?'신청하고 제안한 나들이를 모아봤어요.':'쉬는 날, 무엇을 함께 해볼까요?')+'</p></div>';
- // The same two buttons as on my island, so moving around always happens at the bottom.
- const dock='<div class="homeDock feedDock">'+(mine?btn('둘러보기','feedView:browse','secondary','Compass'):btn('내 나들이','feedView:mine','secondary'+(tripNews()?' hasNews':''),'CalendarCheck'))+btn('나들이 제안','newTrip','primary','Plus')+'</div>';
+ const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1><p>'+(mine?'신청하고 제안한 나들이를 모아봤어요.':'쉬는 날, 무엇을 함께 해볼까요?')+'</p></div>'+btn('나들이 제안','newTrip','secondary','Plus')+'</div>';
+ // One button at the bottom, like on my island, to go between browsing and my outings.
+ const dock='<div class="homeDock feedDock">'+(mine?btn('둘러보기','feedView:browse','secondary','Compass'):btn('내 나들이','feedView:mine','secondary'+(tripNews()?' hasNews':''),'CalendarCheck'))+'</div>';
  if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>'+dock;return}
  const picks={전체:()=>true,추천:suggestion,공식:o=>o.official,'1:1':o=>!o.official&&!o.team,'2:2':o=>o.team,좋아요:o=>state.liked.includes(o.id)};
  // My own proposals live in my outings.
@@ -1057,7 +1057,7 @@ function myTrips(){
  return mailPart('내 제안에 온 신청',ownTrips().map(o=>{
    const c=chatOf(o),ids=applicants(o);
    if(c)return '<div class="accepted">'+mailRow(avatar(users[c.pid],50),esc(o.title),users[c.pid].name+'님과 함께해요',mark('수락 완료','on'),'trip:'+o.id,justAccepted(c))+btn(users[c.pid].name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
-   return mailRow('<span class="duo">'+ids.map(id=>avatar(users[id],42)).join('')+'</span>',esc(o.title),ids.length+(o.team?'팀이':'명이')+' 신청했어요',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
+   return mailRow('<span class="duo">'+ids.map(id=>avatar(users[id],42)).join('')+'</span>',esc(o.title),ids.length+(o.team?'팀':'명')+' 신청',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
   }))+
   mailPart('내가 신청한 나들이',mine.map(row),'마음에 드는 나들이에 신청해 보세요.')
 }
