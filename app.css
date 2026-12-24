@@ -525,3 +525,12 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
  .tools{flex-direction:row;gap:7px}.tool{width:54px;height:50px;gap:1px;font-size:12px;border-radius:17px}.tool svg{width:27px;height:25px}
  .panel{padding:12px 14px;gap:6px;width:max-content;max-width:calc(100% - 230px)}.panel .line{flex-wrap:nowrap;gap:4px}.panel h2{font-size:17px;white-space:nowrap}.panel p,.panel .tags{display:none}
 }
+
+/* Pins belong to the island: in front of its props, always behind the cards and buttons */
+#pins{isolation:isolate;z-index:0}
+#hud{z-index:1}
+/* A pin grows and shrinks around the spot it points at, so it never slides away from the finger */
+.pin{transform-origin:50% 100%;transition:transform .15s,filter .15s}
+.pin:not(.me):active{transform:translate(-50%,-100%) scale(.94)}
+.pin.me,.pin.me:active{transform:translate(-50%,-50%)}
+@media(hover:hover){.pin:hover{scale:none}.pin:not(.me):hover:not(:active){transform:translate(-50%,-100%) scale(1.07)}}
