@@ -503,3 +503,25 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .tags .filter svg{width:18px;height:18px}
 #app .homeDock button,#app .keep{padding-bottom:2px}
 #page .inside h3{min-height:0}
+
+/* The greeting hangs below the pebble, where no pin stands, and the pins stay above it */
+.pin:not(.me){z-index:1}
+.pinSay{bottom:auto;top:calc(100% + 9px)}
+.pinSay:after{bottom:auto;top:-5px}
+
+/* Small controls answer a finger-sized area around them */
+.coin,.panel .icon,.panel .small.wide,.tags .filter{position:relative}
+.coin::before,.panel .icon::before,.panel .small.wide::before,.tags .filter::before,.pin:not(.me)::before,.head-actions .icon::after,.head-actions .ava::after{content:'';position:absolute}
+.coin::before{inset:-11px 0}
+.panel .icon::before{inset:-11px}
+.panel .small.wide::before{inset:-12px -6px}
+.tags .filter::before{inset:-4px -1px}
+.pin:not(.me)::before{inset:-5px}
+.head-actions .icon::after{inset:-5px -1px}
+.outing .like{width:44px;height:44px;top:11px;right:11px;border:3px solid transparent;background-clip:padding-box}
+
+/* A phone held sideways: the tools line up in a row, clear of the buttons below */
+@media(max-height:500px){
+ .tools{flex-direction:row;gap:7px}.tool{width:54px;height:50px;gap:1px;font-size:12px;border-radius:17px}.tool svg{width:27px;height:25px}
+ .panel{padding:12px 14px;gap:6px;width:max-content;max-width:calc(100% - 230px)}.panel .line{flex-wrap:nowrap;gap:4px}.panel h2{font-size:17px;white-space:nowrap}.panel p,.panel .tags{display:none}
+}

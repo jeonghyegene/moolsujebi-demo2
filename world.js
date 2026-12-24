@@ -1666,7 +1666,7 @@ function settleItems(items){
  isle=at;return out
 }
 
-const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'조약돌'};
+const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이'};
 let active=new Map(),action,moved=false,span=0;
 function local(e){let r=can.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function controls(cmd){
@@ -1737,7 +1737,18 @@ function show(data,who,ed,reset){
  visible=true;greeting=null;if(reset){controls('reset');hero=HOST.slice();target=hero.slice();path=[];near=0}
  draw3d(data,who,ed);
  markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
- markers.onclick=e=>{let el=e.target.closest('[data-pin]');if(el){jump=performance.now();changed=true;action(el.dataset.pin)}};
+ // Pins answer a little beyond their edge, so a tap goes to whichever one is really closest.
+ const nearest=e=>{
+  const hit=e.target.closest('[data-pin]');if(!hit||!e.detail||e.target.closest('.pinSay'))return hit;
+  let best=hit,least=1/0;
+  for(const el of markers.children){
+   const r=el.getBoundingClientRect(),out=Math.hypot(max(0,r.left-e.clientX,e.clientX-r.right),max(0,r.top-e.clientY,e.clientY-r.bottom));
+   const d=out*100+(el.dataset.pin==='me'?50:0)+Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)*.1;
+   if(d<least){least=d;best=el}
+  }
+  return best
+ };
+ markers.onclick=e=>{let el=nearest(e);if(el){jump=performance.now();changed=true;action(el.dataset.pin)}};
  size()
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice();path=[]}

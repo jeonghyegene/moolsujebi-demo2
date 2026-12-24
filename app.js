@@ -277,7 +277,7 @@ function visit(id,src='',reset=true){
 }
 function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
- let profile='<section class="panel"><div class="row">'+btn(avatar(p,56),'stone','','','조약돌 보기')+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
+ let profile='<section class="panel"><div class="row">'+btn(avatar(p,56),'stone','','','돌멩이 보기')+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
  let tools=mine?[['deco','섬 꾸미기','edit'],['star','즐겨찾기','favorites'],['box','보물상자','rewards']]:[['buoy','도움말','safety'],...(from==='sail'?[['wheel','항해 설정','sailOff']]:[])],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool '+(c==='rewards'&&state.boxes?'dot':''))).join('')+'</div>';
  let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
@@ -306,7 +306,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;
 let stoneDraft,photoDraft,lastPerson=0;
 const sameLook=(a,b)=>a.hat===b.hat&&['shape','rock'].every(k=>(a[k]||0)===(b[k]||0))&&!!a.glasses===!!b.glasses;
 // Pebble shapes and kinds of stone a member can choose, as [name, index].
-const shapes=[['납작한 돌',0],['동그란 돌',7],['통통한 돌',3],['길쭉한 돌',1],['네모난 돌',8],['기울어진 돌',2]],stones=['조약돌','현무암','화강암','대리석','사암','장미석영','옥','자수정','청금석'],lookTabs=[['shape','모양'],['rock','돌 종류'],['wear','소품']];
+const shapes=[['납작한 돌',0],['동그란 돌',7],['통통한 돌',3],['길쭉한 돌',1],['네모난 돌',8],['기울어진 돌',2]],stones=['돌멩이','현무암','화강암','대리석','사암','장미석영','옥','자수정','청금석'],lookTabs=[['shape','모양'],['rock','돌 종류'],['wear','소품']];
 let lookTab='shape';
 // Decorating works on a copy until it is saved. Every step can be undone and redone.
 const snap=()=>structuredClone({items:editor.items,roof:editor.roof,look:editor.look});
@@ -430,7 +430,7 @@ function showNick(){
 }
 function suggestNick(){
  const one=a=>a[Math.random()*a.length|0],now=readNick();let name;
- do name=one(['새벽','느긋한','말랑한','바삭한','이끼낀','졸린','폭신한','노을빛','파도타는','비오는날','반짝이는','통통튀는'])+one(['조약돌','고등어','모카빵','수달','귤껍질','구름','갈매기','산책왕','호떡','선인장','소라게','감자']);
+ do name=one(['새벽','느긋한','말랑한','바삭한','이끼낀','졸린','폭신한','노을빛','파도타는','비오는날','반짝이는','통통튀는'])+one(['돌멩이','고등어','모카빵','수달','귤껍질','구름','갈매기','산책왕','호떡','선인장','소라게','감자']);
  while(name===now||nickProblem(name));
  $('#nickname').value=name;showNick()
 }
