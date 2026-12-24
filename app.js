@@ -245,8 +245,10 @@ function notices(at=0){
  for(const n of state.news)n.seen=true;save();updateBell()
 }
 function header(){
- $('#head').innerHTML=(tab==='feed'&&feedView==='mine'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||tab==='feed'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
- $('#head').className=tab==='chat'?'paged room':tab==='feed'?'paged':'';tintBrowser();
+ // Looking around someone's island from the outings is still an island, not the list.
+ const listing=tab==='feed'&&!who;
+ $('#head').innerHTML=(listing&&feedView==='mine'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').className=tab==='chat'?'paged room':listing?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
  $('#fab').hidden=tab==='chat'||!!editor;updateFab()
