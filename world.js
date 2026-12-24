@@ -266,6 +266,21 @@ function basket(n){
  for(let i=0;i<18;i++)line(i%2?'#d79a58':'#eab877',arc(i),arc(i+1),.058);
  for(const [sx,sy,sz,a] of SLOTS.slice(0,n))group([x+sx,y+sy,z+sz],a,()=>heartStone(0))
 }
+// A treasure chest washes up while there is one to open, and hops until it is.
+const CHEST=[2.3,.33,3.52];
+function chest(){
+ group(CHEST,-.28,()=>{
+  box('#b8672f',0,.2,0,.86,.4,.56,.05);box('#d18443',0,.49,0,.9,.22,.6,.1);
+  for(const x of [-.3,.3]){box('#f7c548',x,.2,0,.1,.43,.6,.03);box('#f7c548',x,.49,0,.1,.25,.64,.05)}
+  box('#f7c548',0,.38,.3,.2,.2,.06,.03);ball('#7a451f',0,.37,.335,.035)
+ },1.2,5)
+}
+// Three shrinking hops, a rest, then again: [height, squash].
+function chestHop(ts){
+ if(calm.matches)return [0,0];
+ const beat=ts%2700/390,i=Math.floor(beat),u=beat-i;
+ return i>2?[0,0]:[[.6,.4,.22][i]*4*u*(1-u),.17*max(0,1-min(u,1-u)/.17)]
+}
 function rock(x,y,z,r){
  group([x,y,z],rnd()*TAU,()=>ball(['#9398a4','#a1a2a1','#b5b5ac','#85939d'][round(rnd()*3)],0,.131*r,0,r,.734*r,r*.85,10,.69))
 }
@@ -921,6 +936,8 @@ uniform mat4 view, light;
 uniform vec4 actor;
 uniform float time,squash,grow;
 uniform vec4 vessel;
+uniform vec4 crate;
+uniform float crush;
 uniform vec2 lids;
 uniform vec3 vent;
 out vec3 pos,N,col,uv,localPoint;
@@ -942,6 +959,10 @@ void main(){
   pos.xz=r*p.xz;N.xz=r*n.xz;
   pos+=vessel.xyz;
   pos.y+=.056*sin(time*1.61)+.043*cos(time*1.63)*p.x;
+ }
+ if(tag==5.){
+  pos.xz=crate.xz+(p.xz-crate.xz)*(1.+crush*.55);
+  pos.y=crate.y+(p.y-crate.y)*(1.-crush)+crate.w;
  }
  if(tag>=6. && tag<7.){
   float a=fract(tag)*6.283;
@@ -1240,7 +1261,7 @@ function sendMesh(){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRA
 function clearProps(){V.length=solid;I.length=base;game=trip=shore=null}
 
 // New stones come skipping in from the open sea and hop into the basket.
-let shore=null;
+let shore=null,leap=[0,0];
 function arrive(have,count,fn){
  if(!g||game||trip)return false;
  clearProps();mat=0;const range=part(()=>heartStone(1));mat=0;sendMesh();
@@ -1540,6 +1561,7 @@ function draw(ts){
  if(game){offshore(mob);stepThrow(ts,dt,mob)}
  if(trip)stepTrip(ts,mob);
  if(shore)stepShore(ts);
+ const before=leap[0];leap=spots.chest?chestHop(ts):[0,0];if(leap[0]||before||leap[1])changed=dirty=true;
  if(dist>.004){let m=min(1,dt*4.7/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
  hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1))+hop;
  // Redraw the shadow through every hop, or the pebble lands inside its own old shadow.
@@ -1550,7 +1572,7 @@ function draw(ts){
  function render(p,m,n){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
- g.uniform4f(u('actor'),...hero,trip?.phase==='leave'&&trip.home?trip.face:yaw+.13+spin+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform1f(u('grow'),1);g.uniform2f(u('lids'),heroEye,blink);g.uniform4f(u('vessel'),moorings[isle][0],0,moorings[isle][1],moorings[isle][2]);g.uniform3fv(u('vent'),vent);g.uniform3fv(u('sky'),sky.slice(0,7).flat());g.uniform3fv(u('air'),sky[7]);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),90,90,game||trip?.rips.length?1:0);
+ g.uniform4f(u('actor'),...hero,trip?.phase==='leave'&&trip.home?trip.face:yaw+.13+spin+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform4f(u('crate'),...CHEST,leap[0]);g.uniform1f(u('crush'),leap[1]);g.uniform1f(u('grow'),1);g.uniform2f(u('lids'),heroEye,blink);g.uniform4f(u('vessel'),moorings[isle][0],0,moorings[isle][1],moorings[isle][2]);g.uniform3fv(u('vent'),vent);g.uniform3fv(u('sky'),sky.slice(0,7).flat());g.uniform3fv(u('air'),sky[7]);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),90,90,game||trip?.rips.length?1:0);
  const low=shore?.stones.find(o=>o.shown&&o.i<o.legs.length&&!o.legs[o.i].last);
  if(!game)g.uniform3f(u('drop'),low?low.p[0]:0,low?low.p[2]:0,low?clamp(1.15-low.p[1]*.4,.25,1):0);
  if(game){
@@ -1572,9 +1594,10 @@ function draw(ts){
  const tips=[];
  for(let e of markers.children){
  let p=e.dataset.pin==='me'?add(hero,[0,.74,0]):spots[e.dataset.pin]?.p;if(!p)continue;
+ if(e.dataset.pin==='chest')p=add(p,[0,leap[0],0]);
  let [x,y]=project(p);
  // Lift a marker that would sit on top of another one.
- if(e.dataset.pin!=='me'&&e.dataset.pin!=='gift'){for(const [a,b] of tips)y-=max(0,40-abs(y-b))*clamp((40-abs(x-a))/10,0,1)*(y<=b+6?1:0);tips.push([x,y])}
+ if(!['me','gift','chest'].includes(e.dataset.pin)){for(const [a,b] of tips)y-=max(0,40-abs(y-b))*clamp((40-abs(x-a))/10,0,1)*(y<=b+6?1:0);tips.push([x,y])}
  e.style.left=x+'px';e.style.top=y+'px';
  if(e.dataset.pin==='me'){e.style.width=max(44,k*1.51)+'px';e.style.height=max(45,k*1.61)+'px'}
  }
@@ -1735,7 +1758,7 @@ function settleItems(items){
  isle=at;return out
 }
 
-const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이',gift:'도착한 물수제비'};
+const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이',gift:'도착한 물수제비',chest:'보물상자'};
 let active=new Map(),action,moved=false,span=0;
 function local(e){let r=can.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function controls(cmd){
@@ -1785,7 +1808,7 @@ function init(canvas,holder,fn){
   const [a,b]=project(add(hero,[0,.65,0]));
   return action(hypot(a-p[0],b-p[1])<max(24,k*.8)?'stone':'select',-1)
  }
- if(spots.gift&&hypot(...sub(project(spots.gift.hit),p))<max(26,k*.8))return action('gift');
+ for(const key of ['gift','chest'])if(spots[key]&&hypot(...sub(project(spots[key].hit),p))<max(26,k*.8))return action(key);
  for(let [key,s] of Object.entries(spots)){if(s.hit)continue;let screen=project(s.p);if(hypot(screen[0]-p[0],screen[1]+k*(key==='home'?1.85:.85)-p[1])<k*(key==='home'?1.41:.638))return action(key)}
  if(hypot(...sub(project([moorings[isle][0],.9,moorings[isle][1]]),p))<k*1.16)return action('sail');
  if(inside){
@@ -1806,6 +1829,8 @@ function draw3d(data,who,ed){
   basket(min(3,data.stones));
   const [x,y,z]=BASKET;if(!ed)spots.gift={p:data.fresh?[x,y,z+.72]:[x+.86,y+.98,z+.1],hit:[x,y+.7,z],type:'',quiet:!data.stones}
  }
+ if(data.box){chest();if(!ed)spots.chest={p:add(CHEST,[.62,1,.1]),hit:add(CHEST,[0,.4,0]),type:''}}
+ if(!ed&&!who.id){delete spots.mail;spots.home={...spots.home,type:'Paintbrush'}}
  upload()
 }
 function show(data,who,ed,reset){

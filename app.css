@@ -603,10 +603,6 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 #tour.practice .tourCard{pointer-events:auto;box-shadow:0 14px 40px #0b203640}
 #app.practice #hud,#app.practice #head,#app.practice #fab{opacity:.25;pointer-events:none;transition:opacity .25s}
 #app.practice #hud *,#app.practice #head *,#app.practice #pins *{pointer-events:none}
-.tourHit{position:absolute;border-radius:50%;display:none}
-#tour.press .tourHit{display:block}
-#tour.press .ring{animation:ringPulse 1.3s ease-in-out infinite}
-@keyframes ringPulse{50%{stroke-width:7;stroke-opacity:.65}}
 .fingers{position:absolute;left:50%;top:40%;width:0;height:0;display:none;transition:opacity .2s}
 #tour.practice .fingers{display:block}
 #tour.touching .fingers,#tour.done .fingers{opacity:0}
@@ -638,8 +634,21 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .outing .kind.wish{background:white;color:#33475c}
 .outing .kind.wish.done{background:#33475c;color:white}
 /* The basket: only a count beside it once looked at, a bubble below it while something is new. */
-.pin.gift:not(.say){width:auto;min-width:25px;height:25px;padding:0 6px;border:2px solid white;border-radius:13px;background:#e5484d;box-shadow:none;backdrop-filter:none;color:white;font-size:13px;font-weight:700;line-height:21px;text-align:center}
-.pin.gift:not(.say):after{content:none}
-.pin.gift:not(.say)::before{inset:-11px}
+.pin:is(.gift,.chest):not(.say){width:auto;min-width:25px;height:25px;padding:0 6px;border:2px solid white;border-radius:13px;background:#e5484d;box-shadow:none;backdrop-filter:none;color:white;font-size:13px;font-weight:700;line-height:21px;text-align:center}
+.pin:is(.gift,.chest):not(.say):after{content:none}
+.pin:is(.gift,.chest):not(.say)::before{inset:-11px}
 .pin.gift.say{width:1px;height:1px;border:0;background:none;box-shadow:none;backdrop-filter:none}
 .pin.gift.say:after,.pin.gift.say:before{content:none}
+/* The two first steps: gestures to tick off, then the two ways to meet. */
+.tourMoves,.tourWays{list-style:none;margin:13px 0 0;padding:0;display:grid;gap:10px}
+.tourMoves li{display:flex;align-items:center;gap:10px;color:#5b6b7c;font-size:15px;font-weight:500}
+.tourMoves i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8edf2;color:white;transition:background .2s}
+.tourMoves .ok{color:var(--ink)}
+.tourMoves .ok i{background:var(--brand)}
+.tourWays li{display:flex;gap:11px;color:#5b6b7c;font-size:15px;line-height:1.45}
+.tourWays svg{flex:none;margin-top:1px;color:var(--brand)}
+.tourWays b{display:block;color:var(--ink);font-weight:700}
+#tour .tourCard svg{position:static;width:auto;height:auto}
+.tourWays svg{width:24px!important;height:24px!important}
+.tourWays{margin-bottom:6px}
+.panel[data-do]{cursor:pointer}

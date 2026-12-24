@@ -288,7 +288,7 @@ function go(dest){
  };
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
-const scenery=()=>who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen)},wearing=()=>editor?{...me,look:editor.look}:me;
+const scenery=()=>who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
 function visit(id,src='',reset=true){
  stopTravel();
  who=id;from=src;close();$('#page').hidden=true;$('#sea').hidden=false;header();
@@ -296,9 +296,9 @@ function visit(id,src='',reset=true){
 }
 function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
- let profile='<section class="panel"><div class="row">'+btn(avatar(p,56),'stone','','','돌멩이 보기')+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
- let tools=mine?[['deco','섬 꾸미기','edit'],['star','즐겨찾기','favorites'],['box','보물상자','rewards']]:[['buoy','도움말','safety'],...(from==='sail'?[['wheel','항해 설정','sailOff']]:[])],kept=state.bag.includes(who);
- let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool '+(c==='rewards'&&state.boxes?'dot':''))).join('')+'</div>';
+ let profile='<section class="panel"'+(mine?' data-do="profile"':'')+'><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
+ let tools=mine?[['star','즐겨찾기','favorites']]:[['buoy','도움말','safety'],...(from==='sail'?[['wheel','항해 설정','sailOff']]:[])],kept=state.bag.includes(who);
+ let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
  let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','primary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
@@ -308,7 +308,7 @@ function point(key,value){
  if(tour)return;
  if(key==='water'){let el=document.createElement('b');el.className='rip';el.style.cssText='left:'+value[0]+'px;top:'+value[1]+'px';$('#shine').append(el);setTimeout(()=>el.remove(),900);return}
  if(editor)return editPoint(key,value);
- let act={me:'stone',home:'profile',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'voyage',gift:'basket'}[key];dispatch(act)
+ let act={me:'stone',home:who?'profile':'edit',chest:'rewards',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'voyage',gift:'basket'}[key];dispatch(act)
 }
 function init(){
  // Earlier, one quiet exit closed a one-to-one outing for good. Count it as the first of three instead.
@@ -1133,10 +1133,11 @@ function myTrips(){
 }
 // Stones that reached my beach. A new one first skips in, once, the next time I am home with nothing else going on.
 const waitingStones=()=>gifts().filter(r=>!r.back),landedStones=()=>waitingStones().filter(r=>r.landed);
-const basketKey=()=>landedStones().map(r=>r.pid+(r.seen?'':'*')).join();
+const basketKey=()=>landedStones().map(r=>r.pid+(r.seen?'':'*')).join()+'/'+state.boxes;
 let basketShown='',arriving=null,giftFrom='';
 function markBasket(){
  basketShown=basketKey();
+ if(!who&&!editor){const home=$('#pins .pin.home'),box=$('#pins .pin.chest');if(home){home.title='섬 꾸미기';home.setAttribute('aria-label','섬 꾸미기')}if(box){box.textContent=state.boxes;box.setAttribute('aria-label','보물상자 '+state.boxes+'개')}}
  const pin=$('#pins .pin.gift');if(!pin)return;
  const all=landedStones(),fresh=all.filter(r=>!r.seen).length,text=fresh>1?'물수제비가 '+(fresh>99?'99+':fresh)+'개 왔어요':'물수제비가 왔어요';
  pin.classList.toggle('say',!!fresh);
@@ -1278,7 +1279,7 @@ const guideFlows=[
   ['inbox','대화함','보낸 물수제비와 받은 물수제비를 여기서 봐요. 서로 던지면 대화가 열려요.']]]
 ];
 function guide(){
- sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=3" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
+ sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=4" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
   '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
 }
 function roomMenu(){
