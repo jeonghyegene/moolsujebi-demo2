@@ -746,3 +746,4 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 .aside{margin:0;color:#687580;font-size:14px;line-height:1.55}.said{text-align:center}.sameTags{margin:0}.sameTags .chip{padding:7px 11px;font-size:13.5px}
 .askTitle{margin:13px 0 -5px;font-size:16.5px;font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
 .center+.aside{text-align:center}
+.tastePick{display:grid;gap:11px}.tastePick b{font-size:14px;font-weight:600}.tastePick .tags{gap:7px;margin:0}.tastePick .filter{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 13px;color:#48545e}.tastePick .filter svg{color:#63747c}.tastePick [aria-pressed=true]{background:var(--tint);border-color:color-mix(in srgb,var(--fill) 70%,white);color:var(--ink);font-weight:680}.tastePick [aria-pressed=true] svg{color:inherit}

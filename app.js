@@ -349,7 +349,7 @@ function init(){
 }
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');
  const chip=e.target.closest('.chipSet button');if(chip){for(const x of chip.parentElement.children)x.setAttribute('aria-checked',String(x===chip));return}
- if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
+ if(el?.dataset.taste)toggleTaste(el);else if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
 // iOS Safari applies :active only when a touch listener exists.
 // Pressed looks are set by hand. Safari can leave :active on when a sheet opens during the tap, which kept pins grey.
 let pressing=null;
@@ -577,19 +577,31 @@ const trimNick=e=>{
  showNick()
 };
 document.addEventListener('input',trimNick);document.addEventListener('compositionend',trimNick);
+// Tastes are picked, not typed, so they always match the outings and other stones. Ones typed in earlier stay on the list.
+const TASTES=5;
+function tastePicker(){
+ return '<div class="tastePick"><div class="spread"><b id="tasteTitle">좋아하는 것</b><small id="tasteCount">'+me.tags.length+'/'+TASTES+'</small></div><div class="tags" role="group" aria-labelledby="tasteTitle">'+[...new Set([...Object.keys(tasteIcons),...me.tags])].map(t=>'<button type="button" class="filter" data-do="taste" data-taste="'+esc(t)+'" aria-pressed="'+me.tags.includes(t)+'">'+icon(tasteIcons[t]||'Heart',16)+esc(t)+'</button>').join('')+'</div></div>'
+}
+const pickedTastes=()=>[...all('.tastePick [aria-pressed=true]')].map(e=>e.dataset.taste);
+function toggleTaste(el){
+ const on=el.getAttribute('aria-pressed')!=='true';
+ if(on&&pickedTastes().length>=TASTES)return toast(TASTES+'개까지 고를 수 있어요.');
+ el.setAttribute('aria-pressed',String(on));$('#tasteCount').textContent=pickedTastes().length+'/'+TASTES
+}
 function editProfile(){
- sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+sel('여유 시간','free',Object.keys(frees),freeOf())+btn('저장하기','saveProfile'))
+ sheet('내 프로필 수정','<div class="nick"><div class="nickRow">'+label('닉네임','<input id="nickname" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nickNote" value="'+esc(me.name)+'">')+btn('추천','nickIdea','secondary','Dices')+'</div><p id="nickNote" class="nickNote" role="status">'+nickRule+'</p></div>'+field('한 줄 소개','intro',me.bio,46)+tastePicker()+sel('여유 시간','free',Object.keys(frees),freeOf())+btn('저장하기','saveProfile'))
 }
 // Everything about someone on one page: their face where it may be shown, then who they are, their day and their song.
 // Two ways to say something in passing. A note is a rule worth knowing before going on, so it gets the box.
 // An aside is only good to know, and stays plain text.
 const note=(i,t,more='')=>'<div class="note">'+icon(i,18)+'<p><b>'+t+'</b>'+more+'</p></div>',aside=t=>'<p class="aside">'+t+'</p>';
+const tasteIcons={산책:'Trees',카페:'Coffee',전시:'Image',독서:'BookOpen',러닝:'Footprints',맛집:'Utensils',캠핑:'TentTree',음악:'Music2',운동:'Dumbbell',공예:'Palette',피크닉:'Umbrella',패션:'ShoppingBag',영화:'Ticket',드라이브:'Navigation',강아지:'PawPrint',바다:'Waves',여행:'Plane'};
 function aboutPerson(p,face,outings=false){
  const common=p.tags.filter(t=>me.tags.includes(t)),wants=outings?trips.filter(o=>p.tags.includes(o.tag)&&!state.blocked.includes(o.host)).slice(0,2):[];
  return '<div class="about">'+(face?portrait(p,true):'<div class="aboutStone">'+avatar(p,96)+'</div>')+
   '<div class="center"><h2>'+nameAge(p)+'</h2><small>서울 '+esc(p.area)+'</small><p>'+esc(p.bio)+'</p>'+tags(p.tags)+'</div>'+
   '<section><h3>요즘 일상</h3>'+photo(p.photo)+'<p>'+esc(p.story)+'</p></section>'+
-  (p===me?'':'<section><h3>우리의 공통점</h3>'+(common.length||overlap(p.id).length?'<div class="tags sameTags">'+common.map(t=>'<span class="chip">'+icon('Sparkles',14)+esc(t)+'</span>').join('')+(overlap(p.id).length?'<span class="chip">'+icon('CalendarCheck',14)+'겹치는 날도 있어요</span>':'')+'</div>':aside('서로 다른 취향을 발견해 보세요.'))+'</section>')+
+  (p===me?'':'<section><h3>우리의 공통점</h3>'+(common.length||overlap(p.id).length?'<div class="tags sameTags">'+common.map(t=>'<span class="chip">'+icon(tasteIcons[t]||'Heart',15)+esc(t)+'</span>').join('')+(overlap(p.id).length?'<span class="chip">'+icon('CalendarCheck',15)+'겹치는 날도 있어요</span>':'')+'</div>':aside('서로 다른 취향을 발견해 보세요.'))+'</section>')+
   '<section><h3>요즘 빠진 것</h3><div class="aboutSong">'+icon('Music2',20)+'<span>'+esc(p.obs)+'</span></div></section>'+
   (wants.length?'<section><h3>함께하고 싶은 나들이</h3>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+'</section>':'')+'</div>'
 }
@@ -963,7 +975,7 @@ function detail(o,posted=false){
  }
  if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">날짜가 맞는 사람끼리는 얼굴을 볼 수 있고, 고른 날짜는 공개되지 않아요.</p>';
  if(posted)body+='<small>내 나들이에서 언제든 다시 볼 수 있어요.</small>'+btn('닫기','close');
- else if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
+ else if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+=note('Ban','조용히 빠진 나들이예요.','다시 신청할 수 없어요.');
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?manageApplication('detail'):likeBtn(o,'dockHeart ')+btn('나도 가고 싶어요','dates');
@@ -1175,7 +1187,7 @@ const waitingActions=()=>'<div class="cancelRow">'+btn('조용히 빠지기','wi
 function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
- if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p>'+aside('체험에서는 가상 친구 '+users[6].name+'님이 초대를 수락해요. 실제 초대는 발송되지 않아요.')+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
+ if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p>'+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
  const p=users[o.host],choose=btn('신청할게요','submitApply','primary','Heart')+btn('조금 더 고민할게요','close','quiet');
  // One-to-one: see who it is first, then decide. Team faces wait until both teams agree.
  if(!o.team)return sheet('함께 나들이하고 싶나요?',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div>'+note('Eye','신청하면 '+p.name+'님도 내 얼굴을 볼 수 있어요.','수락하기 전엔 언제든 조용히 빠질 수 있어요.')+choose);
@@ -1233,7 +1245,7 @@ function match(id,route,o=null){
  Sound.play('match');
  pending={pid:id,route,trip:o};let agree=route==='official';
  if(o&&!o.mine){state.joined[o.id]??={};state.joined[o.id].match=id;save()}
- sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'올린 사람이 함께할 상대를 선택하면 대화방이 열려요.')+'</p><small>가상 인물과의 체험이에요. 상대의 응답은 자동으로 진행돼요.</small>'+btn(agree?'이야기할래요':route==='member'?'올린 사람의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
+ sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'올린 사람이 함께할 상대를 선택하면 대화방이 열려요.')+'</p>'+btn(agree?'이야기할래요':route==='member'?'올린 사람의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
 }
 
 const getChat=()=>state.chats.find(c=>c.id===threadId),statusName=['약속 정하기','도착 체크','만남 인증','보물상자','애프터','나들이 완료'];
@@ -1457,7 +1469,7 @@ function room(id){
  readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
  let p=users[c.pid];lastPerson=c.pid;const first=mates(c).at(-1);
- $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':roomVia==='trips'?(feedView==='mine'?'내 나들이로':'나들이로'):'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div>'+mates(c).filter(m=>m!==c&&m.stage<3).map(m=>btn(icon('Compass',16)+'<span class="cut">'+esc(m.trip?.title||'우리의 첫 나들이')+'</span><small>'+esc(tripDay(m)||'날짜 정하는 중')+'</small>'+icon('ChevronRight',16),'room:'+m.id,'otherPlan')).join('')+'</div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(first.trip?.mine?p.name+'님의 신청을 수락했어요':first.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>self===2?'<div class="planLine">'+icon('Compass',15)+'<span>‘'+esc(s)+'’ 나들이도 함께해요</span></div>':'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><textarea id="message" class="grows" rows="1" maxlength="300" placeholder="메시지 보내기" aria-label="메시지"></textarea>'+ib('Send','send','메시지 전송','primary')+'</div></div>';
+ $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':roomVia==='trips'?(feedView==='mine'?'내 나들이로':'나들이로'):'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div>'+mates(c).filter(m=>m!==c&&m.stage<3).map(m=>btn(icon('Compass',16)+'<span class="cut">'+esc(m.trip?.title||'우리의 첫 나들이')+'</span><small>'+esc(tripDay(m)||'날짜 정하는 중')+'</small>'+icon('ChevronRight',16),'room:'+m.id,'otherPlan')).join('')+'</div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(first.trip?.mine?p.name+'님의 신청을 수락했어요':first.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div>'+c.log.map(([self,s])=>self===2?'<div class="planLine">'+icon('Compass',15)+'<span>‘'+esc(s)+'’ 나들이도 함께해요</span></div>':'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><textarea id="message" class="grows" rows="1" maxlength="300" placeholder="메시지 보내기" aria-label="메시지"></textarea>'+ib('Send','send','메시지 전송','primary')+'</div></div>';
  $('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};$('.messages').scrollTop=$('.messages').scrollHeight
 }
 function send(){
@@ -1469,10 +1481,10 @@ function stage(){
  let c=getChat(),o=c.trip,p=users[c.pid],options=o?.official?overlap(p.id,state.joined[o.id]?.days):dates.map((_,i)=>i);
  if(c.stage===0){
  let fixed=o&&!o.official;
- return sheet('약속 정하기',(fixed?'<div class="surface"><b>'+tripTime(o)+'</b></div>':whenRow(sel('겹치는 날짜','dateChoice',options.map(day)),'at',o?.time||'14:00'))+field('공개된 만남 장소','place',o?.area||'석촌호수 서호 입구')+'<small>'+(o?.team?'우리 팀과 상대 팀 전원이 동의하면 확정돼요.':'서로 장소와 시간에 동의하면 약속이 확정돼요.')+' 체험에서는 상대가 자동으로 동의해요.</small>'+btn('약속 확정하기','confirm')+btn('조용히 빠지기','leave','quiet'))
+ return sheet('약속 정하기',(fixed?'<div class="surface"><b>'+tripTime(o)+'</b></div>':whenRow(sel('겹치는 날짜','dateChoice',options.map(day)),'at',o?.time||'14:00'))+field('공개된 만남 장소','place',o?.area||'석촌호수 서호 입구')+'<small>'+(o?.team?'우리 팀과 상대 팀 전원이 동의하면 확정돼요.':'서로 장소와 시간에 동의하면 약속이 확정돼요.')+'</small>'+btn('약속 확정하기','confirm')+btn('조용히 빠지기','leave','quiet'))
  }
- if(c.stage===1)return sheet('약속 장소에 도착했나요?','<h3>'+esc(c.spot)+'</h3><p>'+esc(c.date)+'</p>'+aside('체험에서는 실제 시간이나 위치와 관계없이 도착을 확인할 수 있어요.')+btn('도착했어요','arrive')+btn('약속 정보 복사','copyDate','secondary','Copy')+btn('도움이 필요해요','safety:'+c.pid,'quiet'));
- if(c.stage===2)return sheet('함께 만났나요?','<p>두 사람 모두 만남을 확인하면 각자 보물상자를 받아요.</p><small>체험용 상대는 자동으로 인증해요.</small>'+btn('만남 인증하기','verify','primary','CheckCheck')+btn('만나지 못했어요','safety:'+c.pid,'quiet'));
+ if(c.stage===1)return sheet('약속 장소에 도착했나요?','<h3>'+esc(c.spot)+'</h3><p>'+esc(c.date)+'</p>'+btn('도착했어요','arrive')+btn('약속 정보 복사','copyDate','secondary','Copy')+btn('도움이 필요해요','safety:'+c.pid,'quiet'));
+ if(c.stage===2)return sheet('함께 만났나요?','<p>두 사람 모두 만남을 확인하면 각자 보물상자를 받아요.</p>'+btn('만남 인증하기','verify','primary','CheckCheck')+btn('만나지 못했어요','safety:'+c.pid,'quiet'));
  if(c.stage===3)return sheet('나오길 잘했어요!','<div class="medal">'+art.box+'</div><h2 class="center">보물상자를 받았어요</h2><p class="center small">애프터를 선택하지 않아도 보상은 그대로예요.</p>'+btn('보물상자 열기','claim')+btn('먼저 애프터 고르기','after','secondary'));
  if(c.stage===4)return after();
  sheet('나들이를 마쳤어요','<p>'+esc(c.ending)+'</p>'+btn('보물상자 보기','rewards')+btn('대화로 돌아가기','close','quiet'))
@@ -1562,10 +1574,11 @@ function dispatch(cmd){
  case 'editProfile':return editProfile();
  case 'nickIdea':return suggestNick();
  case 'saveProfile':{
- let t=[...new Set(val('interest').split(/[,，#]+/).map(s=>s.trim().slice(0,8)).filter(Boolean))].slice(0,5);
+ const t=pickedTastes();
  const name=readNick(),bad=nickProblem(name);
  if(name&&bad){showNick();$('#nickname').focus();return toast(bad)}
- if(!name||!val('intro')||!t.length)return toast('닉네임, 소개와 좋아하는 것을 입력해 주세요.');
+ if(!name||!val('intro'))return toast('닉네임과 소개를 입력해 주세요.');
+ if(!t.length)return toast('좋아하는 것을 하나 이상 골라 주세요.');
  Object.assign(me,{name,bio:val('intro'),tags:t});state.free=val('free');save();if(editor){close();hud()}else go('island');return toast('프로필을 저장했어요.')}
  case 'preview':return preview(true);
  case 'previewEnd':return preview(false);
@@ -1594,7 +1607,7 @@ function dispatch(cmd){
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);if(c)return room(c.id);feedView='mine';return go('feed')}
  case 'brandChoice':return chooseBrand(b);
  case 'sky':return chooseSky(b);
- case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('Volume2','효과음',state.mute?'꺼짐':'켜짐','sound')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('Volume2','효과음',state.mute?'꺼짐':'켜짐','sound')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
  case 'sound':state.mute=!state.mute;save();if(state.mute)Sound.hush();else{Sound.wake();Sound.play('basket')}{const y=$('.sheetContent').scrollTop;dispatch('settings');$('.sheetContent').scrollTop=y}return;
  case 'reset':return sheet('처음부터 시작할까요?','<p>저장한 섬, 대화와 약속, 항해 상태가 모두 초기화돼요.</p>'+btn('체험 기록 초기화','resetYes','danger')+btn('취소','close','quiet'));
  case 'resetYes':try{localStorage.removeItem('mul.v4')}catch{}Route.clear();return location.reload();
