@@ -974,7 +974,7 @@ function detail(o,posted=false,back=null){
  else if(state.withdraw.includes(o.id))body+=note('Ban','조용히 빠진 나들이예요.','다시 신청할 수 없어요.');
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?manageApplication('detail'):likeBtn(o,'dockHeart ')+btn('나도 가고 싶어요','dates');
- else if(applied)body+=aside(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님의 답을 기다리고 있어요.')+waitingActions();
+ else if(applied)body+=sentWord(o)+aside(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님의 답을 기다리고 있어요.')+waitingActions();
  else body+=likeBtn(o,'dockHeart ')+btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply');
  if(pulls(o)&&!applied&&!old&&!state.withdraw.includes(o.id))body+='<small>이 나들이에서 '+pulls(o)+'번 빠졌어요. '+PULLS+'번을 넘기면 다시 신청할 수 없어요.</small>';
  sheet(posted?'나들이를 올렸어요':kind(o),body,back)
@@ -1179,18 +1179,21 @@ function pullOut(o){
  state.withdraw.push(o.id);return false
 }
 const waitingActions=()=>'<div class="cancelRow">'+btn('조용히 빠지기','withdraw','cancelLink')+'</div>'+btn('닫기','close','quiet');
+// A line to go with an application. The other side reads it under my photo, and it opens the chat once they say yes.
+const wordField=()=>field('<span>한마디 <span class="opt">(선택)</span></span>','word','',46),myWord=o=>state.joined[o.id]?.word||'',sentWord=o=>myWord(o)?'<div class="myWord"><small>내가 보낸 한마디</small><p class="quote">“'+esc(myWord(o))+'”</p></div>':'';
 function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
  if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p>'+btn(users[6].name+'님과 팀 만들기','buddy','primary','Users'));
  const p=users[o.host],choose=btn('신청할게요','submitApply','primary','Heart')+btn('조금 더 고민할게요','close','quiet');
  // One-to-one: see who it is first, then decide. Team faces wait until both teams agree.
- if(!o.team)return sheet('함께 나들이하고 싶나요?',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p class="quote said">“'+p.bio+'”</p></div>'+note('Eye','신청하면 '+p.name+'님도 내 얼굴을 볼 수 있어요.','수락하기 전엔 언제든 조용히 빠질 수 있어요.')+choose);
- sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3>'+note('Eye','두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.','수락하기 전엔 언제든 조용히 빠질 수 있어요. 한 번 빠지면 다시 신청할 수 없어요.')+choose)
+ if(!o.team)return askWith('함께 나들이하고 싶나요?',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p class="quote said">“'+p.bio+'”</p></div>'+wordField()+note('Eye','신청하면 '+p.name+'님도 내 얼굴을 볼 수 있어요.','수락하기 전엔 언제든 조용히 빠질 수 있어요.')+choose);
+ askWith('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3>'+wordField()+note('Eye','두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.','수락하기 전엔 언제든 조용히 빠질 수 있어요. 한 번 빠지면 다시 신청할 수 없어요.')+choose)
 }
+function askWith(title,html){sheet(title,html);$('#word').placeholder='예) 저도 가보고 싶었어요! 같이 가요.'}
 function applied(){
  const o=selection,p=users[o.host];
- sheet('신청을 보냈어요',row(o.team?avatar(p,62):btn(photo(p.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+p.id,'faceButton','',p.name+'님 사진 크게 보기'),'<div><h3>'+esc(o.title)+'</h3><small>'+(o.team?'':p.name+'님 · ')+tripTime(o)+'</small></div>')+aside((o.team?'상대 팀':p.name+'님')+'의 답을 기다리고 있어요. 답이 오면 알려드려요.')+waitingActions())
+ sheet('신청을 보냈어요',row(o.team?avatar(p,62):btn(photo(p.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+p.id,'faceButton','',p.name+'님 사진 크게 보기'),'<div><h3>'+esc(o.title)+'</h3><small>'+(o.team?'':p.name+'님 · ')+tripTime(o)+'</small></div>')+sentWord(o)+aside((o.team?'상대 팀':p.name+'님')+'의 답을 기다리고 있어요. 답이 오면 알려드려요.')+waitingActions())
 }
 // The sample stays private to My proposals and never appears in discovery.
 const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,mood:'취향을 함께',pic:'t3',say:'호수 한 바퀴만 같이 걸어요. 걷다 보면 할 말이 생기더라고요.',desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
@@ -1218,7 +1221,7 @@ function candidate(o,id){
   // Opening a one-to-one application turns the applicant around right away.
   const p=users[id];state.opened??={};const seenBy=state.opened[o.id]??=[];if(!seenBy.includes(id))seenBy.push(id);save();
   pending={pid:id,route:'host',trip:o};
-  return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><p class="quote said">“'+notes[id]+'”</p>'+btn('저도 함께하고 싶어요','startChat','primary','MessageCircle')+btn('다른 돌멩이도 보기','inbox','quiet'),()=>inbox(o))
+  return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><p class="quote said">“'+notes[id]+'”</p>'+btn('함께할래요','startChat','primary','MessageCircle')+btn('다른 돌멩이도 보기','inbox','quiet'),()=>inbox(o))
  }
  const people=o.team?[users[id],users[partnerOf(o,id)]]:[users[id]];
  const seen=state.opened?.[o.id]?.includes(id);
@@ -1240,7 +1243,7 @@ function match(id,route,o=null,theyFirst=false){
  Sound.play('match');
  pending={pid:id,route,trip:o};let agree=route==='official';
  if(o&&!o.mine){state.joined[o.id]??={};state.joined[o.id].match=id;save()}
- sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':theyFirst?esc(p.name)+'님이 먼저 물수제비를 던져뒀어요. 그래서 바로 마음이 닿았어요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'올린 사람이 함께할 상대를 선택하면 대화방이 열려요.')+'</p>'+btn(agree?'이야기할래요':route==='member'?'올린 사람의 선택 체험하기':route==='host'?'저도 함께하고 싶어요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 돌멩이도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
+ sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':theyFirst?esc(p.name)+'님이 먼저 물수제비를 던져뒀어요. 그래서 바로 마음이 닿았어요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'올린 사람이 함께할 상대를 선택하면 대화방이 열려요.')+'</p>'+btn(agree?'이야기할래요':route==='member'?'올린 사람의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 돌멩이도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
 }
 
 const getChat=()=>state.chats.find(c=>c.id===threadId),statusName=['약속 정하기','도착 체크','만남 인증','보물상자','애프터','나들이 완료'];
@@ -1261,15 +1264,15 @@ joinThreads();
 function createChat(pid,trip,route){
  state.throws=state.throws.filter(t=>!(t.pid===pid&&t.trip===(trip?.id??null)));
  if(!trip)state.received=state.received.filter(r=>r.pid!==pid);
- const known=trip?.team?[]:threadOf(pid);
+ const known=trip?.team?[]:threadOf(pid),word=!trip?[]:route==='member'&&myWord(trip)?[[1,myWord(trip)]]:route==='host'&&!trip.team&&notes[pid]?[[0,notes[pid]]]:[];
  if(known.length){
   if(!trip)return known[0];
   const log=known[0].log,open=known.find(c=>!c.trip&&!c.stage);
-  log.push([2,trip.title],[0,'이 나들이도 같이 가요! '+trip.area+'에서 만날 날이 기대돼요.']);
+  log.push([2,trip.title],...word,[0,'이 나들이도 같이 가요! '+trip.area+'에서 만날 날이 기대돼요.']);
   if(open)return Object.assign(open,{trip,shown:false});
   const c={pid,trip,route,id:String(Date.now()+state.chats.length),stage:0,log};state.chats.unshift(c);return c
  }
- const c={pid,trip,route,id:String(Date.now()+state.chats.length),stage:0,log:[[0,trip?'반가워요! '+trip.area+'에서 같이 만날 날이 기대돼요.':'안녕하세요! 섬 구경은 즐거우셨어요? 같이 가보고 싶은 곳 있으세요?']]};
+ const c={pid,trip,route,id:String(Date.now()+state.chats.length),stage:0,log:[...word,[0,trip?'반가워요! '+trip.area+'에서 같이 만날 날이 기대돼요.':'안녕하세요! 섬 구경은 즐거우셨어요? 같이 가보고 싶은 곳 있으세요?']]};
  state.chats.unshift(c);return c
 }
 function startChat(){
@@ -1672,7 +1675,7 @@ function dispatch(cmd){
  case 'submitApply':{
  let dateKey=new Date().toDateString();if(state.todayKey!==dateKey){state.todayKey=dateKey;state.count=0}
  if(state.count>=3)return toast('오늘 신청할 수 있는 3회를 모두 썼어요.');
- state.count++;state.joined[o.id]={at:Date.now()};save();refreshApplications();return applied()}
+ state.count++;state.joined[o.id]={at:Date.now(),word:$('#word')?val('word'):''};save();refreshApplications();return applied()}
  case 'applied':return applied();
  case 'demoAnswer':{const t=catalog().find(x=>x.id===id);if(!t||!state.joined[t.id]||chatOf(t))return;return acceptedBy(t)}
  case 'inbox':return inbox(o);

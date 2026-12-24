@@ -1,7 +1,7 @@
 // First steps: how to move the island, then the two ways to meet. Everything else explains itself where it is used.
 const tourSteps=[
  {practice:true,title:'섬을 움직여 보세요',moves:[['turn','한 손가락으로 돌리기','끌어서 돌리기'],['zoom','두 손가락으로 확대','휠로 확대'],['pan','두 손가락으로 이동','오른쪽 버튼으로 이동']]},
- {at:'.homeDock',pad:7,title:'이렇게 만나요',ways:[['Compass','데이트부터 찾고 싶다면?','나들이!','하고 싶은 걸 골라 함께 가요.'],['Sailboat','상대부터 찾고 싶다면?','항해!','섬을 구경하고 물수제비를 던져요.']]}
+ {at:'.homeDock',pad:7,title:'이렇게 만나요',ways:[['Compass','데이트부터 찾고 싶다면?','나들이','하고 싶은 걸 골라 함께 가요.'],['Sailboat','상대부터 찾고 싶다면?','항해','섬을 구경하고 물수제비를 던져요.']]}
 ];
 const tips=[
  // Once their photo has been seen, the next thing to do is throw. Anyone who has thrown before knows this.
