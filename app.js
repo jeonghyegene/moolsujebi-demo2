@@ -766,7 +766,7 @@ function feed(){
  if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
  $('#page').innerHTML=top+'<div class="tags picks">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+'</div>'+(filter==='추천'?pickLine():'')+'<div class="feedList">'+(list.map(o=>{
  let p=o.mine?me:users[o.host],status=o.official&&officialStatus(o);
- return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(status?' done':'')+'">'+(status?icon('Check',15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(status&&state.joined[o.id]?.days.length?pickedDays(o):tripTime(o))+(o.official?' · 1:1':'')+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>','<span class="hostName">물수제비<small>'+(!status?'되는 날을 골라요':matchedPeople(o).length?'겹치는 돌멩이 '+matchedPeople(o).length+'명':'겹치는 돌멩이를 기다려요')+'</small></span>'):row(avatar(p,39),'<span class="hostName">'+esc(p.name)+hostTag+'<small>'+p.age+'세</small></span>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'좋아요 취소':'좋아요','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
+ return '<article class="outing">'+btn(photo(o.pic,'cover')+'<span class="kind'+(status?' done':'')+'">'+(status?icon('Check',15)+status:kind(o))+'</span><div class="inside"><span class="label">'+esc(o.area)+' · '+o.tag+'</span><h3 class="cut">'+esc(o.title)+'</h3><div class="line small">'+icon('CalendarDays',16)+(status&&state.joined[o.id]?.days.length?pickedDays(o):tripTime(o))+(o.official?' · 1:1':'')+'</div>'+(o.official?row('<span class="square" style="height:39px;width:39px">'+icon('Waves')+'</span>','<span class="hostName">물수제비<small>'+(!status?(interested(o).length?'관심 있는 사람 '+interested(o).length+'명':'되는 날을 골라요'):matchedPeople(o).length?'겹치는 돌멩이 '+matchedPeople(o).length+'명':'겹치는 돌멩이를 기다려요')+'</small></span>'):row(avatar(p,39),'<span class="hostName">'+esc(p.name)+hostTag+'<small>'+p.age+'세</small></span>'))+'</div>','trip:'+o.id,'')+(o.sample?'':ib('Heart','like:'+o.id,state.liked.includes(o.id)?'좋아요 취소':'좋아요','icon like '+(state.liked.includes(o.id)?'liked':'')))+'</article>'
  }).join('')||empty('해당하는 나들이가 없어요.','모든 나들이 보기','filter:전체'))+'</div></div>'+dock;
  // Keep the row where it was, and the chosen filter in sight.
  const strip=$('#page .picks'),on=strip.querySelector('.on');
@@ -848,10 +848,13 @@ function officialTime(o){
  const label=count?'선택한 날 '+count+'일':'날짜 선택';
  return label+' · '+o.time
 }
+// Members who picked this activity, or one that covers it, as their taste.
+const covers={러닝:['러닝','운동']},interested=o=>members().filter(p=>!state.blocked.includes(p.id)&&(covers[o.tag]||[o.tag]).some(t=>p.tags.includes(t))).map(p=>p.id);
 function matchedPeople(o){
  const ds=state.joined[o.id]?.days;
  if(!ds?.length)return [];
- return [2,8,1,7,11,4,9,12,3,10,5].filter(id=>!state.blocked.includes(id)&&overlap(id,ds).length)
+ const fans=interested(o);
+ return [2,8,1,7,11,4,9,12,3,10,5].filter(id=>fans.includes(id)&&overlap(id,ds).length)
 }
 function officialStatus(o){
  const entry=state.joined[o.id];
