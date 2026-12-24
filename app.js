@@ -726,21 +726,19 @@ function feed(){
 function empty(txt,t,c){return '<div class="empty stack">'+icon('Waves',38)+'<p>'+txt+'</p>'+btn(t,c,'secondary')+'</div>'}
 function detail(o){
  if(!o)return;selection=o;let host=users[o.host],applied=state.joined[o.id],old=state.chats.find(c=>c.trip?.id===o.id&&!c.left);
+ const going=chatOf(o);if(going&&!state.withdraw.includes(o.id))return togetherDetail(o,going);
  if(o.official&&applied&&!old&&!state.withdraw.includes(o.id))return appliedDetail(o);
  let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
  // After a one-to-one application the host has already turned around, so show the face.
  const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
  if(met)body=body.replace('<div class="surface stack">','<div class="row hostRow">'+btn(photo(host.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+host.id,'faceButton','',host.name+'님 사진 크게 보기')+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div>'+btn('섬 둘러보기','member:'+host.id,'hostVisit')+'</div>'+'<div class="surface stack">');
  else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div><em>섬 둘러보기</em>','member:'+host.id,'wide option');
- if(o.official&&applied&&!old&&!state.withdraw.includes(o.id)){
-  body+='<div class="spread"><span class="appliedStatus">'+icon('CircleCheck',16)+officialStatus(o)+'</span><small>나만 볼 수 있어요</small></div>'+selectedDates(o);
-  if(!matchedPeople(o).length&&applied.days.length)body+='<small>아직 날짜가 겹치는 돌멩이가 없어요. 다른 날을 추가해 보세요.</small>'
- }else if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">같은 활동을 좋아하고 시간이 겹치는 돌멩이를 만나요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
+ if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">같은 활동을 좋아하고 시간이 겹치는 돌멩이를 만나요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
  if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?manageApplication('detail'):btn('나도 가고 싶어요','dates','primary','Heart');
- else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님이 신청을 열어보면 내 얼굴도 보여요.')+'</div>'+btn(o.team?'두 팀 동의 체험하기':'상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet');
+ else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님이 신청을 열어보면 내 얼굴도 보여요.')+'</div>'+waitingActions();
  else body+=btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply','primary','Heart');
  sheet(kind(o),body)
 }
@@ -753,6 +751,19 @@ function appliedDetail(o){
   '<p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['Clock',o.time+' · '+o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline'+(i==='MapPin'?' place':'')+'">'+icon(i,19)+t+'</div>').join('')+'</div>'+
   '<div class="cancelRow">'+btn('신청 취소','cancelOfficial:detail','cancelLink')+'</div>'+
   (n?btn('겹치는 돌멩이 '+n+'명 보기','officials','primary','Users'):btn('되는 날 변경','dates','primary','CalendarDays'))+btn('닫기','close','quiet'))
+}
+// Once accepted, an outing opens on the people going, with the plan underneath.
+function togetherDetail(o,c){
+ const p=users[c.pid],team=!!o.team,people=[p,me,...(team?[users[partnerOf(o,c.pid)],users[6]]:[])];
+ // The first time, everyone turns around. After that the photos are simply there.
+ const first=!c.shown;if(first){c.shown=true;save()}
+ const pic=u=>'<div class="faces center">'+(first?portrait(u):btn(photo(u.pic,'togetherPic'),'zoom:'+(u.id||0),'facePhoto','',u.name+'님 사진 크게 보기'))+'<h3 class="cut">'+esc(u.name)+'</h3><small>'+u.age+'세</small></div>';
+ const when=c.date?esc(c.date):o.official?'날짜는 대화에서 함께 정해요':tripTime(o);
+ sheet(team?'넷이 함께 나들이해요!':'둘이 함께 나들이해요!','<div class="photos together">'+people.map(pic).join('')+'</div>'+
+  '<section class="applicationTicket">'+row(photo(o.pic,'thumb'),'<div class="grow"><span class="appliedStatus">'+icon('CircleCheck',16)+'수락 완료</span><h3>'+esc(o.title)+'</h3></div>')+
+  '<div class="stack ticketLines">'+[['CalendarDays',when],['MapPin',esc(c.date&&c.spot?c.spot:o.area)],['Clock',(o.official?o.time+' · ':'')+o.duration+' · '+(team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline'+(i==='MapPin'?' place':'')+'">'+icon(i,19)+t+'</div>').join('')+'</div></section>'+
+  btn(avatar(p,50)+'<div class="grow"><b>'+p.name+'의 섬</b><small>'+p.bio+'</small></div>'+icon('ChevronRight',18),'member:'+p.id,'wide option')+
+  btn(p.name+'님과 대화하기','room:'+c.id,'primary','MessageCircle')+btn('닫기','close','quiet'))
 }
 function newTrip(){
  sheet('나들이 제안하기',field('같이 하고 싶은 일','title','',42)+field('만날 장소','area','',26)+sel('활동','tag',trips.map(o=>o.tag))+
@@ -897,6 +908,8 @@ function officials(){
  sheet('함께 가고 싶은 돌멩이들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬을 둘러보고 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':'<p>아직 날짜가 겹치는 돌멩이가 없어요.</p>')+manageApplication('people',false),()=>detail(o))
 }
 
+// While waiting for an answer: closing is easy to reach, leaving sits quietly at the end.
+const waitingActions=()=>'<div class="cancelRow">'+btn('조용히 빠지기','withdraw','cancelLink')+'</div>'+btn('닫기','close','quiet');
 function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
@@ -906,8 +919,8 @@ function apply(){
 function applied(){
  let o=selection,p=users[o.host];
  // One-to-one hosts turn around right away. Team faces wait until both teams agree.
- if(!o.team)return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>'+esc(o.title)+'</b><br>'+tripTime(o)+' · 신청을 보냈어요<br>'+p.name+'님이 신청을 열어보면 내 얼굴도 보여요.</div>'+btn('상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet'));
- sheet('신청을 보냈어요',row(avatar(users[o.host],62),'<div><h3>'+esc(o.title)+'</h3><small>'+tripTime(o)+'</small></div>')+'<div class="hintbox">상대의 답을 기다리고 있어요. 체험에서는 다음 단계로 바로 넘어갈 수 있어요.</div>'+btn('두 팀 동의 체험하기','accept')+btn('조용히 빠지기','withdraw','quiet'))
+ if(!o.team)return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>'+esc(o.title)+'</b><br>'+tripTime(o)+' · 신청을 보냈어요<br>'+p.name+'님이 신청을 열어보면 내 얼굴도 보여요.<br>답이 오면 대화함에서 알려드려요.</div>'+waitingActions());
+ sheet('신청을 보냈어요',row(avatar(users[o.host],62),'<div><h3>'+esc(o.title)+'</h3><small>'+tripTime(o)+'</small></div>')+'<div class="hintbox">상대 팀의 답을 기다리고 있어요. 답이 오면 대화함에서 알려드려요.</div>'+waitingActions())
 }
 // The sample stays private to My proposals and never appears in discovery.
 const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
@@ -1018,7 +1031,9 @@ function mailTrips(){
   const c=chatOf(o),pic=photo(o.pic,'mailPic'),p=c&&users[c.pid];
   if(c)return '<div class="accepted">'+mailRow(pic,esc(o.title),c.date?esc(c.date):o.official?p.name+'님과 만나요':tripTime(o),mark('수락 완료','on'),'trip:'+o.id,c.fresh)+btn(p.name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
   const n=o.official?matchedPeople(o).length:0;
-  return mailRow(pic,esc(o.title),o.official?(n?'겹치는 돌멩이 '+n+'명':'아직 겹치는 돌멩이가 없어요'):tripTime(o),o.official?mark(n?'둘러보기':'신청 완료',n?'soft':''):mark('답 기다리는 중'),'trip:'+o.id)
+  const wait=mailRow(pic,esc(o.title),o.official?(n?'겹치는 돌멩이 '+n+'명':'아직 겹치는 돌멩이가 없어요'):tripTime(o),o.official?mark(n?'둘러보기':'신청 완료',n?'soft':''):mark('답 기다리는 중'),'trip:'+o.id);
+  // Nobody real answers in the demo, so the answer can be fetched from here.
+  return o.official?wait:'<div class="waiting">'+wait+btn('체험 · 지금 답 받아보기','demoAnswer:'+o.id,'demoLink','Sparkles')+'</div>'
  };
  return mailPart('내가 신청한 나들이',mine.map(row),'마음에 드는 나들이에 신청해 보세요.')+
   mailPart('내 제안에 온 신청',ownTrips().map(o=>{
@@ -1057,16 +1072,19 @@ function letPass(pid){
  $('.throwUI').onclick=done;
  toss.timer=setTimeout(()=>Island.decline(),700)
 }
+function acceptedBy(o){
+ createChat(o.host,o,'member').fresh=true;save();toast(users[o.host].name+'님이 신청을 수락했어요.');addNews('accept',{pid:o.host,title:o.title});refreshApplications()
+}
 function undoPass(){
  if(!lastPass)return;
  state.received.splice(lastPass[1],0,lastPass[0]);lastPass=null;$('#toast').className='';save();refreshMail()
 }
-// Sample hosts accept a one-to-one application after a while, but never in the middle of something.
+// Sample hosts accept an application after a while, but never in the middle of something.
 setInterval(()=>{
  if(toss||sailStep||editor||!$('#shade').hidden&&!$('#shade').classList.contains('mail'))return;
- const o=catalog().find(o=>!o.official&&!o.team&&!o.mine&&Date.now()-(state.joined[o.id]?.at||Infinity)>20000&&!chatOf(o)&&!state.withdraw.includes(o.id));
+ const o=catalog().find(o=>!o.official&&!o.mine&&Date.now()-(state.joined[o.id]?.at||Infinity)>20000&&!chatOf(o)&&!state.withdraw.includes(o.id));
  if(!o)return;
- createChat(o.host,o,'member').fresh=true;save();toast(users[o.host].name+'님이 신청을 수락했어요.');addNews('accept',{pid:o.host,title:o.title});refreshApplications()
+ acceptedBy(o)
 },2500);
 function room(id){
  close();stopTravel();threadId=String(id);let c=getChat();if(!c||c.left||state.blocked.includes(c.pid))return go('chat');
@@ -1225,11 +1243,11 @@ function dispatch(cmd){
  if(state.count>=3)return toast('오늘 신청할 수 있는 3회를 모두 썼어요.');
  state.count++;state.joined[o.id]={at:Date.now()};save();return applied()}
  case 'applied':return applied();
- case 'accept':return match(o.host,'member',o);
+ case 'demoAnswer':{const t=catalog().find(x=>x.id===id);if(!t||!state.joined[t.id]||chatOf(t))return;acceptedBy(t);return mailbox('trip')}
  case 'inbox':return inbox(o);
  case 'candidate':return candidate(o,id);
  case 'host':return openApplicant(o,id);
- case 'withdraw':return sheet('조용히 빠질까요?','<p>같은 나들이에는 다시 신청할 수 없어요.</p>'+btn('빠지기','withdrawYes','danger')+btn('취소','close','quiet'));
+ case 'withdraw':return sheet('조용히 빠질까요?','<p>같은 나들이에는 다시 신청할 수 없어요.</p>'+btn('조용히 빠지기','withdrawYes','danger')+btn('신청 유지하기','back','quiet'),()=>detail(o));
  case 'withdrawYes':state.withdraw.push(o.id);state.throws=state.throws.filter(t=>t.trip!==o.id);delete state.joined[o.id];pending=null;save();go('feed');return toast('나들이에서 빠졌어요.');
  case 'startChat':return startChat();
  case 'room':return room(b);

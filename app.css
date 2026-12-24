@@ -446,3 +446,16 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 @media(prefers-reduced-motion:reduce){#shade::before{transition:none}}
 /* Six-letter nicknames fit on one line in the wide layout */
 @media(min-width:951px){.panel{padding-inline:19px}.panel .row{gap:11px}.panel .line{flex-wrap:nowrap;gap:2px}.panel h2{font-size:19.5px;white-space:nowrap}}
+
+/* Waiting for an answer, with a way to try the next step in the demo */
+.waiting .mailRow{border:0}
+.waiting{border-bottom:1px solid var(--border);padding-bottom:10px}
+.demoLink{min-height:36px;padding:0 13px;gap:5px;font-size:13px;font-weight:650;color:var(--ink);background:var(--tint);border-radius:18px}
+.demoLink svg{width:15px;height:15px}
+
+/* The people going on an accepted outing */
+.together h3{margin-top:9px;font-size:17px}
+.together small{font-size:14px;color:#5b6d82}
+.facePhoto{display:block;width:100%;height:auto;padding:0}
+.togetherPic{display:block;width:100%;aspect-ratio:1;border-radius:26px}
+.ticketLines{gap:10px;font-size:15px}
