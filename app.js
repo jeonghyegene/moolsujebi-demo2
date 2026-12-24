@@ -715,7 +715,7 @@ function suggestion(o){
  return hosts.some(id=>{let p=users[id];return !state.blocked.includes(id)&&(state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(state.area==='서울 전체'||state.area===p.area)&&(o.official?overlap(id).length>0:!state.days.length||state.days.includes(o.date))})
 }
 function feed(){
- const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1><p>'+(mine?'신청하고 제안한 나들이예요.':'쉬는 날, 무엇을 함께 해볼까요?')+'</p></div>'+btn('나들이 제안','newTrip','secondary','Plus')+'</div>';
+ const mine=feedView==='mine',top='<div class="wrap"><div class="spread feedHead"><div><h1>'+(mine?'내 나들이':'나들이')+'</h1>'+(mine?'':'<p>쉬는 날, 무엇을 함께 해볼까요?</p>')+'</div>'+btn('나들이 제안','newTrip','secondary','Plus')+'</div>';
  // One button at the bottom, like on my island, to go between browsing and my outings.
  const dock='<div class="homeDock feedDock">'+(mine?btn('둘러보기','feedView:browse','secondary','Compass'):btn('내 나들이','feedView:mine','secondary'+(tripNews()?' hasNews':''),'CalendarCheck'))+'</div>';
  if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>'+dock;return}
