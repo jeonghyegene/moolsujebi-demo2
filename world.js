@@ -1610,11 +1610,13 @@ function turntable(canvas,p,state){
 }
 const stills=new Map();
 // The prize lantern has no picture in the sheet, so take one of the model itself.
-function propPicture(n,w=150){
+function propPicture(n,out=300,w=out*2){
  if(!stills.has('prop'+n)){
   const old=[V,I,mat],canvas=document.createElement('canvas');canvas.width=canvas.height=w;let v,ind;
   try{V=[];I=[];mat=0;const at=isle;isle=max(0,isle);style=style||{stripe:'#ffba28'};furniture([n,0,0,0]);isle=at;v=V;ind=I}finally{[V,I,mat]=old}
-  const s=w*.8/objectTall[n];raster(canvas,v,ind,ind.length,basis(.5,.3),s,w*.5,w*.93+ground*s*.95,1,0,[0,0,0]);stills.set('prop'+n,canvas.toDataURL())
+  const s=w*.8/objectTall[n];raster(canvas,v,ind,ind.length,basis(.5,.3),s,w*.5,w*.93+ground*s*.95,1,0,[0,0,0]);
+  // Drawn at twice the size and brought down, so the edges come out smooth.
+  const small=document.createElement('canvas'),c=small.getContext('2d');small.width=small.height=out;c.imageSmoothingQuality='high';c.drawImage(canvas,0,0,out,out);stills.set('prop'+n,small.toDataURL())
  }
  return stills.get('prop'+n)
 }

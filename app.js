@@ -154,19 +154,24 @@ function runReveals(){
 }
 
 // Use the usable height when a phone keyboard covers part of the layout viewport.
+// Sheets hang from the real bottom of the screen. Safari's own height report can be stale after its bars move,
+// so it is only trusted while a field is being typed in and the keyboard has taken part of the screen.
 function fitSheet(){
  const viewport=window.visualViewport,shade=$('#shade');
- if(!viewport||shade.hidden||viewport.scale!==1)return;
- shade.style.setProperty('--available',viewport.height+'px');
- shade.style.setProperty('--offset',viewport.offsetTop+'px');
- shade.classList.toggle('compact',viewport.height<515);
- const field=document.activeElement;
- if(field?.matches('#sheet input,#sheet textarea,#sheet select')){
-  field.scrollIntoView({block:'nearest',inline:'nearest'})
- }
+ if(shade.hidden)return;
+ const field=document.activeElement,typing=!!field?.matches('#sheet input,#sheet textarea,#sheet select'),full=document.documentElement.clientHeight,
+  keyed=!!viewport&&viewport.scale===1&&typing&&viewport.height<full-80;
+ shade.classList.toggle('keyed',keyed);
+ if(keyed){shade.style.setProperty('--available',viewport.height+'px');shade.style.setProperty('--offset',viewport.offsetTop+'px')}
+ else{shade.style.removeProperty('--available');shade.style.removeProperty('--offset')}
+ shade.classList.toggle('compact',shade.clientHeight<515);
+ if(typing)field.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 window.visualViewport?.addEventListener('resize',fitSheet);
 window.visualViewport?.addEventListener('scroll',fitSheet);
+window.addEventListener('resize',fitSheet);
+// The keyboard leaves a moment after the field does.
+document.addEventListener('focusout',e=>{if(e.target.closest?.('#sheet'))for(const wait of [60,400])setTimeout(fitSheet,wait)});
 // The sheet rises when it opens and sinks when it closes. Moving from one sheet to the next stays put.
 let sinking=0;
 function sheet(title,html,back=null){
