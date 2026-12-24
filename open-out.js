@@ -7,7 +7,7 @@
  let out='';
  if(kakao)out='kakaotalk://web/openExternal?url='+encodeURIComponent(here);
  else if(line){const u=new URL(here);if(u.searchParams.has('openExternalBrowser'))return;u.searchParams.set('openExternalBrowser','1');out=u.href}
- else if(android)out='intent://'+here.replace(/^https?:\/\//,'').split('#')[0]+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
+ else if(android)out='intent://'+(()=>{const u=new URL(here),at=u.hash.replace(/^#\/?/,'');u.hash='';if(at)u.searchParams.set('to',at);return u.href.replace(/^https?:\/\//,'')})()+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end';
  let stay=false;try{stay=sessionStorage.getItem('mul.stay')==='1'}catch{}
  if(stay)return;
  const show=()=>{
