@@ -782,8 +782,9 @@ function feed(){
  const dock='<div class="homeDock feedDock">'+btn('나의 섬 가기','go:island','secondary','Undo2')+btn('내 나들이','feedView:mine','primary'+(tripNews()?' hasNews':''),'CalendarCheck')+'</div>';
  if(mine){$('#page').innerHTML=top+'<div class="myTrips">'+myTrips()+'</div></div>';return}
  const picks={전체:()=>true,추천:suggestion,'가고 싶어요':o=>o.official,'1:1':o=>!o.official&&!o.team,'2:2':o=>o.team,찜:o=>state.liked.includes(o.id)};
- // My own proposals live in my outings.
- let list=catalog().filter(o=>!o.mine&&picks[filter](o));
+ // My own proposals live in my outings, and so does an outing once the two of us have started talking.
+ const talking=o=>{const c=chatOf(o);return !!c&&talkStatus(c)===TALKING};
+ let list=catalog().filter(o=>!o.mine&&!talking(o)&&picks[filter](o));
  if(filter==='추천')list.sort((a,b)=>+me.tags.includes(b.tag)-(+me.tags.includes(a.tag)));
  $('#page').innerHTML=top+'<div class="tags picks">'+Object.keys(picks).map(f=>btn(f,'filter:'+f.replace(':','대'),'filter '+(filter===f?'on solid':''))).join('')+'</div>'+(filter==='추천'?pickLine():'')+'<div class="feedList">'+(list.map(o=>{
  let p=o.mine?me:users[o.host],status=o.official?officialStatus(o):memberStatus(o);
@@ -1127,7 +1128,7 @@ function myTrips(){
  const mine=catalog().filter(o=>!o.mine&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))).sort((a,b)=>!!chatOf(b)-!!chatOf(a));
  const row=o=>{
   const c=chatOf(o),pic=photo(o.pic,'mailPic'),p=c&&users[c.pid];
-  if(c)return '<div class="accepted">'+mailRow(pic,esc(o.title),c.date?esc(c.date):o.official?p.name+'님과 만나요':tripTime(o),mark('수락 완료','on'),'trip:'+o.id,justAccepted(c))+btn(p.name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
+  if(c)return '<div class="accepted">'+mailRow(pic,esc(o.title),c.date?esc(c.date):o.official?p.name+'님과 만나요':tripTime(o),mark(talkStatus(c),'on'),'trip:'+o.id,justAccepted(c))+btn(p.name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
   const n=o.official?matchedPeople(o).length:0;
   const wait=mailRow(pic,esc(o.title),o.official?(n?'날짜 맞는 사람 '+n+'명':'아직 날짜 맞는 사람이 없어요'):tripTime(o),o.official?mark(n?'둘러보기':'기다리는 중',n?'soft':''):mark(WAITING),'trip:'+o.id);
   // Nobody real answers in the demo, so the answer can be fetched from here.
@@ -1135,7 +1136,7 @@ function myTrips(){
  };
  return mailPart('내 제안에 온 신청',ownTrips().map(o=>{
    const c=chatOf(o),ids=applicants(o);
-   if(c)return '<div class="accepted">'+mailRow(avatar(users[c.pid],50),esc(o.title),users[c.pid].name+'님과 함께해요',mark('수락 완료','on'),'trip:'+o.id,justAccepted(c))+btn(users[c.pid].name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
+   if(c)return '<div class="accepted">'+mailRow(avatar(users[c.pid],50),esc(o.title),users[c.pid].name+'님과 함께해요',mark(talkStatus(c),'on'),'trip:'+o.id,justAccepted(c))+btn(users[c.pid].name+'님과 대화하기','room:'+c.id,'primary openRoom','MessageCircle')+'</div>';
    return mailRow('<span class="duo">'+ids.map(id=>avatar(users[id],42)).join('')+'</span>',esc(o.title),ids.length+(o.team?'팀':'명')+' 신청',mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
   }))+
   mailPart('내가 신청한 나들이',mine.filter(o=>!o.official).map(row),'마음에 드는 나들이에 신청해 보세요.')+
