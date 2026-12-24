@@ -763,7 +763,7 @@ overlap=(id,ds=state.days)=>available(id).filter(i=>!ds.length||ds.includes(i)),
 canSee=o=>o.mine||(!state.blocked.includes(o.host)&&(!o.team||!state.blocked.includes(2))),
 catalog=()=>[...state.posts,...trips].filter(canSee),findTrip=id=>Number(id)===sampleTrip.id?sampleTrip:catalog().find(o=>o.id==id),
 tripTime=o=>o.official?officialTime(o):(o.dateText||day(o.date))+' '+o.time,
-kind=o=>o.sample?'내 제안 · 체험용':o.mine?'내가 제안한 나들이':o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이',
+kind=o=>o.sample?'내가 올린 나들이 · 체험용':o.mine?'내가 올린 나들이':o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이',
 mutate=(a,x)=>{let i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1)};
 function suggestion(o){
  if(o.mine||state.prefs==='평일 낮'&&o.time>='18:00'||state.prefs==='평일 저녁'&&o.time<'18:00')return false;
@@ -841,7 +841,7 @@ function togetherDetail(o,c){
 }
 function newTrip(){
  sheet('나들이 올리기',field('같이 하고 싶은 일','title','',42)+field('만날 장소','area','',26)+sel('활동','tag',trips.map(o=>o.tag))+
- whenRow(sel('날짜','day',dates.map((_,i)=>day(i)),day(new Date().getHours()>=14?1:0)))+sel('데이트 스타일','duration',['잠깐 가볍게 · 1시간','취향을 함께 · 1시간 30분','천천히 알아가기 · 2시간 이상'])+row(sel('인원','team',['1:1','친구와 2:2']),field('예상 비용','cost','무료',14))+'<p class="small">이 브라우저에서만 보이는 제안이에요. 2:2는 가상 친구 다희와 함께해요.</p>'+btn('나들이 올리기','post'))
+ whenRow(sel('날짜','day',dates.map((_,i)=>day(i)),day(new Date().getHours()>=14?1:0)))+sel('데이트 스타일','duration',['잠깐 가볍게 · 1시간','취향을 함께 · 1시간 30분','천천히 알아가기 · 2시간 이상'])+row(sel('인원','team',['1:1','친구와 2:2']),field('예상 비용','cost','무료',14))+'<p class="small">이 브라우저에서만 보이는 나들이예요. 2:2는 가상 친구 다희와 함께해요.</p>'+btn('나들이 올리기','post'))
 }
 function post(){
  let title=val('title'),area=val('area'),date=$('#day').selectedIndex,time=val('time'),cost=val('cost'),team=$('#team').selectedIndex===1;
@@ -1131,7 +1131,7 @@ function mailAct(){
 // Three plain groups: what I applied to, what I posted, where I have been. An agreed one stays in its group.
 function myTrips(){
  const who=c=>esc(users[c.pid].name)+'님과 함께',when=(o,c)=>c?.date?esc(c.date):o.official?'날짜를 정하고 있어요':tripTime(o),
-  over=o=>chatOf(o)?.stage>=3,
+  over=o=>state.chats.some(c=>c.trip?.id===o.id&&c.stage>=3),
   agreed=(o,c)=>mailRow(photo(o.pic,'mailPic'),esc(o.title),when(o,c)+'<br>'+who(c),mark('수락됐어요','on'),'trip:'+o.id,justAccepted(c)),
   order=o=>{const c=chatOf(o);return c?daysLeft(c)??90:100};
  const applied=catalog().filter(o=>!o.mine&&!over(o)&&!state.withdraw.includes(o.id)&&(state.joined[o.id]||chatOf(o))).sort((a,b)=>order(a)-order(b)).map(o=>{
@@ -1287,7 +1287,7 @@ const guideFlows=[
  ['내 섬에서',[['stone','돌멩이 누르기','내 돌멩이를 누르면 모양과 색을 꾸며요. 다른 섬에서는 돌멩이를 누르면 사진이 보여요.']]],
  ['나들이로 만나기',[
   ['outing','나들이 가기','전시, 산책, 공방처럼 하고 싶은 걸 고르고 함께 갈 사람을 찾아요.'],
-  ['mine','내 나들이','신청한 나들이의 답과 내 제안에 온 신청을 여기서 확인해요.']]],
+  ['mine','내 나들이','신청한 나들이와 내가 올린 나들이, 다녀온 나들이를 여기서 봐요.']]],
  ['항해로 만나기',[
   ['voyage','항해 떠나기','배를 타고 다른 사람의 섬을 구경해요.'],
   ['throw','물수제비 던지기','마음에 들면 꾹 눌러 힘을 모으고, 밝은 곳에서 손을 떼요.'],
