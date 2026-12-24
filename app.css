@@ -367,7 +367,10 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .keep{position:absolute;right:var(--pad);bottom:104px;height:44px;padding:0 16px 0 12px;gap:7px;border-radius:22px;background:#ffffffe6;font-size:14.5px;font-weight:700;color:#1d3048}
 .starMark{position:relative;isolation:isolate;width:22px;height:22px;color:#eda31a}
 .starMark svg{position:absolute;inset:0;width:22px;height:22px;stroke-width:2.1}
-.starMark svg+svg{fill:#ffc233;clip-path:circle(0% at 50% 54%)}
+.starMark svg+svg{color:#ffc233;fill:currentColor;clip-path:circle(0% at 50% 54%)}
+.kept .starMark{color:#ffc233}
+.pop .starMark svg:first-child{animation:starEdge .46s step-end}
+@keyframes starEdge{from{color:#eda31a}}
 .kept .starMark svg+svg{clip-path:circle(75% at 50% 54%)}
 /* Color spreads from the middle, the star gives a small turn, then sparks fly out. */
 .pop .starMark{animation:starTurn .62s cubic-bezier(.3,.7,.3,1)}
