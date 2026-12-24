@@ -221,11 +221,11 @@ function visit(id,src='',reset=true){
 function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
  let profile='<section class="panel"><div class="row">'+btn(avatar(p,56),'stone','','','조약돌 보기')+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
- let tools=mine?[['deco','섬 꾸미기','edit'],['bottle','유리병','bottle'],['box','보물상자','rewards']]:[['bottle',state.bag.includes(who)?'저장됨':'저장하기','bookmark'],['box','도움말','safety']];
- let side='<div class="tools">'+tools.map(([artName,t,c])=>btn((c==='safety'?icon('ShieldCheck',29):art[artName])+t,c,'tool '+(c==='rewards'&&state.boxes?'dot':''))).join('')+'</div>';
+ let tools=mine?[['deco','섬 꾸미기','edit'],['bottle','유리병','bottle'],['box','보물상자','rewards']]:[['box','도움말','safety'],...(from==='sail'?[['','항해 설정','sailOff']]:[])],kept=state.bag.includes(who);
+ let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(({safety:icon('ShieldCheck',29),sailOff:icon('Settings',29)}[c]||art[artName])+t,c,'tool '+(c==='rewards'&&state.boxes?'dot':''))).join('')+'</div>';
  let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
- $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(from==='sail'?btn('항해 설정','sailOff','filter sailSettings','Settings'):'');
+ $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+art.bottle+(kept?'담아뒀어요':'유리병에 담기')+'</button>');
  $('#pins').hidden=wide;
 }
 function point(key,value){
@@ -1042,7 +1042,7 @@ function dispatch(cmd){
  case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+btn('섬으로 돌아가기','close','secondary'));
  case 'stone':return turnStone();
  case 'saveStone':me.look=stoneDraft.look;save();header();visit(0,'',false);return toast('돌멩이가 새로 단장했어요.');
- case 'bookmark':mutate(state.bag,who);save();close();hud();return toast(state.bag.includes(who)?'유리병에 담았어요.':'유리병에서 꺼냈어요.');
+ case 'bookmark':mutate(state.bag,who);save();close();hud();if(state.bag.includes(who))$('.keep')?.classList.add('pop');return toast(state.bag.includes(who)?'유리병에 담았어요.':'유리병에서 꺼냈어요.');
  case 'bottle':return sheet('유리병','<small>다시 보고 싶은 섬을 나만 볼 수 있게 담아둬요.</small><div>'+(state.bag.filter(i=>!state.blocked.includes(i)).map(i=>btn(avatar(users[i],55)+'<span class="grow">'+users[i].name+'의 섬<small>'+users[i].bio+'</small></span>'+icon('ChevronRight'),'saved:'+i,'wide option')).join('')||'<p class="center">아직 담아둔 섬이 없어요.</p>')+'</div>'+btn('항해 떠나기','voyage','secondary','Sailboat'));
  case 'saved':return visit(id,'bottle');
  case 'rewards':return rewards();
