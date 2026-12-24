@@ -625,7 +625,7 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 #app.practice #pins{opacity:0}
 .fingers i{background:#ffffffe6;box-shadow:0 0 0 9px #1d304833,0 6px 18px #0b203666}
 /* One row of filters. The recommendation conditions sit right below, only while they apply. */
-.tags.picks{flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;margin:-5px -4.5vw;padding:5px 4.5vw}
+.tags.picks{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-5px -4.5vw;padding:5px 4.5vw}
 .tags.picks::-webkit-scrollbar{display:none}
 .tags.picks .filter{flex:none}
 .pickLine{display:flex;align-items:center;gap:9px;width:100%;max-width:460px;min-height:48px;margin-top:13px;padding:0 15px;border-radius:15px;background:var(--tint);color:#33475c;font-size:14.5px;font-weight:600;line-height:normal;text-align:left}
