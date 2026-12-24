@@ -175,7 +175,7 @@ document.addEventListener('focusout',e=>{if(e.target.closest?.('#sheet'))for(con
 // The sheet rises when it opens and sinks when it closes. Moving from one sheet to the next stays put.
 let sinking=0;
 // Whatever a notification opens leads back to the notifications, however deep it went in between.
-let newsOpening=false,newsRoot='',newsScroll=0,roomVia='';
+let newsOpening=false,newsRoot='',newsScroll=0,roomVia='',tripsAt=0;
 function openNews(cmd){
  newsScroll=$('.sheetContent')?.scrollTop||0;newsOpening=true;
  try{dispatch(cmd)}finally{newsOpening=false}
@@ -1101,7 +1101,7 @@ function refreshMail(){
 }
 function openMail(which){
  const via=roomVia;roomVia='';
- if(tab==='chat'){go(lastBase);if(via==='news'&&!which)return notices(newsScroll);which??='talk'}
+ if(tab==='chat'){go(lastBase);if(via==='news'&&!which)return notices(newsScroll);if(via==='trips'&&!which){$('#page').scrollTop=tripsAt;return}which??='talk'}
  // Open on the side that has something new.
  const n=mailCounts();
  mailbox(which??(n.talk?'talk':n.act?'act':mailTab))
@@ -1238,13 +1238,15 @@ setInterval(()=>{
 const roomPeople=c=>[users[c.pid],...(c.trip?.team?[users[partnerOf(c.trip,c.pid)]]:[]),me,...(c.trip?.team?[users[6]]:[])];
 function room(id){
  if(newsOpening){roomVia='news';newsOpening=false}
+ // Opened straight from the outings, a chat goes back to that same spot instead of the inbox.
+ else if(tab==='feed'&&$('#sea').hidden&&($('#shade').hidden||!$('#shade').classList.contains('mail'))){roomVia='trips';tripsAt=$('#page').scrollTop}
  close();stopTravel();threadId=String(id);let c=getChat();if(!c||c.left||state.blocked.includes(c.pid))return go('chat');
  if(tab!=='chat')lastBase=tab==='feed'&&$('#sea').hidden?'feed':'island';
  if(c.fresh){c.fresh=false;save()}
  readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
  let p=users[c.pid];lastPerson=c.pid;
- $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
+ $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat',roomVia==='news'?'알림으로':roomVia==='trips'?(feedView==='mine'?'내 나들이로':'나들이로'):'대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread">'+(c.trip?photo(c.trip.pic,'mailPic'):'')+'<div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):c.trip&&!c.trip.official?esc(tripTime(c.trip)+' · '+c.trip.area):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
  $('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};$('.messages').scrollTop=$('.messages').scrollHeight
 }
 function send(){
@@ -1309,7 +1311,7 @@ function safety(id){
 }
 function leave(){
  let c=getChat();if(!c)return;
- c.left=true;if(c.trip&&!c.trip.mine){state.withdraw.push(c.trip.id);delete state.joined[c.trip.id]}save();roomVia='';go('chat');toast('대화에서 나왔어요.')
+ c.left=true;if(c.trip&&!c.trip.mine){state.withdraw.push(c.trip.id);delete state.joined[c.trip.id]}save();if(roomVia!=='trips')roomVia='';go('chat');toast('대화에서 나왔어요.')
 }
 
 function dispatch(cmd){
