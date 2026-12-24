@@ -1191,9 +1191,9 @@ function markBasket(){
  basketShown=basketKey();
  if(!who&&!editor){const home=$('#pins .pin.home'),box=$('#pins .pin.chest');if(home){home.title='섬 꾸미기';home.setAttribute('aria-label','섬 꾸미기')}if(box){box.textContent=state.boxes;box.setAttribute('aria-label','보물상자 '+state.boxes+'개')}}
  const pin=$('#pins .pin.gift');if(!pin)return;
- const all=landedStones(),fresh=all.filter(r=>!r.seen).length,text=fresh>1?'물수제비가 '+(fresh>99?'99+':fresh)+'개 왔어요':'물수제비가 왔어요';
+ const all=landedStones(),fresh=all.filter(r=>!r.seen).length,lines=[(fresh>99?'99+':fresh)+'명이 '+me.name+'님에게','호감을 보냈어요'],text=lines.join(' ');
  pin.classList.toggle('say',!!fresh);
- if(fresh){pin.innerHTML='<span class="pinSay">'+text+'</span>';pin.setAttribute('aria-label',text)}
+ if(fresh){pin.innerHTML='<span class="pinSay">'+lines.map(esc).join('<br>')+'</span>';pin.setAttribute('aria-label',text)}
  else{pin.textContent=all.length>99?'99+':all.length;pin.setAttribute('aria-label','도착한 물수제비 '+all.length+'개')}
 }
 function refreshBasket(){Island.show(scenery(),wearing(),null,false);markBasket()}
@@ -1218,7 +1218,7 @@ function openBasket(){
  const all=landedStones();giftFrom='basket';
  if(!all.length)return toast('물수제비가 오면 이 바구니에 담겨요.');
  if(all.length===1)return openGift(all[0].pid,'basket');
- sheet('도착한 물수제비','<div class="newsList">'+all.map(r=>giftRow(r).replace('data-do="gift:','data-do="basketGift:')).join('')+'</div>')
+ sheet('나에게 호감을 보낸 '+all.length+'명','<div class="newsList">'+all.map(r=>giftRow(r).replace('data-do="gift:','data-do="basketGift:')).join('')+'</div>')
 }
 // Back to wherever the stone was picked up: the basket, or the inbox.
 function leaveGift(){
