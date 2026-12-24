@@ -1592,6 +1592,7 @@ function draw(ts){
  g.clearColor(...mul(sky[1],1),1);g.viewport(0,0,can.width,can.height);render(main,view,base);g.clearColor(0,0,0,0)
  }else cpuDraw();
  const tips=[];
+ if(spots.wheel)spots.wheel.p=trip&&person.id?add(trip.boat,[1.95,.55,-.2]):mooredMast();
  for(let e of markers.children){
  let p=e.dataset.pin==='me'?add(hero,[0,.74,0]):spots[e.dataset.pin]?.p;if(!p)continue;
  if(e.dataset.pin==='chest')p=add(p,[0,leap[0],0]);
@@ -1758,7 +1759,7 @@ function settleItems(items){
  isle=at;return out
 }
 
-const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이',gift:'도착한 물수제비',chest:'보물상자'};
+const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'돌멩이',gift:'도착한 물수제비',chest:'보물상자',wheel:'항해 설정'};
 let active=new Map(),action,moved=false,span=0;
 function local(e){let r=can.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function controls(cmd){
@@ -1811,6 +1812,7 @@ function init(canvas,holder,fn){
  for(const key of ['gift','chest'])if(spots[key]&&hypot(...sub(project(spots[key].hit),p))<max(26,k*.8))return action(key);
  for(let [key,s] of Object.entries(spots)){if(s.hit)continue;let screen=project(s.p);if(hypot(screen[0]-p[0],screen[1]+k*(key==='home'?1.85:.85)-p[1])<k*(key==='home'?1.41:.638))return action(key)}
  if(hypot(...sub(project([moorings[isle][0],.9,moorings[isle][1]]),p))<k*1.16)return action('sail');
+ if(trip&&spots.wheel&&hypot(...sub(project(add(trip.boat,[0,1.2,0])),p))<k*1.9)return action('wheel');
  if(inside){
  const way=route([x,z]);
  if(way.length){path=way;target=hero.slice();jump=performance.now();changed=true}
@@ -1832,8 +1834,11 @@ function draw3d(data,who,ed){
  if(data.box){chest();if(!ed)spots.chest={p:add(CHEST,[.62,1,.1]),hit:add(CHEST,[0,.4,0]),type:''}}
  // At home the house opens decorating. On other islands only their photo and their song are marked.
  if(!ed){delete spots.mail;if(who.id)delete spots.home;else spots.home={...spots.home,type:'Paintbrush'}}
+ // My boat carries the wheel: at my pier, and off an island I sailed to.
+ if(!ed&&(!who.id||data.sailed))spots.wheel={p:mooredMast(),type:'ShipWheel'};
  upload()
 }
+const mooredMast=()=>[moorings[isle][0],2.35,moorings[isle][1]];
 function show(data,who,ed,reset){
  visible=true;greeting=null;if(reset){controls('reset');hero=HOST.slice();target=hero.slice();path=[];near=0}
  draw3d(data,who,ed);
