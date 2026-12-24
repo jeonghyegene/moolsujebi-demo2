@@ -265,7 +265,6 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 .opened{align-self:center;width:min(100%,310px);text-align:center;background:linear-gradient(var(--tint),white 75%);border:1px solid color-mix(in srgb,var(--brand) 22%,white);border-radius:22px;padding:18px 14px 15px}
 .opened>div{display:flex;justify-content:center;margin-bottom:11px}.opened .photo{width:74px;height:74px;border-radius:25px;border:3px solid white;box-shadow:0 4px 12px #13364f22}.opened .photo+.photo{margin-left:-14px}
 .opened b{display:block;font-size:17px;margin-bottom:2px}
-.passing{overflow:hidden;padding:10px 0 24px}.passing svg{width:100%}.drift{animation:driftOff 1.15s ease-in both}
 @keyframes driftOff{0%{transform:none}30%{transform:translate(34px,-4px) rotate(3deg)}60%{transform:translate(96px,3px) rotate(-3deg);opacity:1}100%{transform:translate(236px,-3px) rotate(3deg);opacity:0}}
 .toastAction{margin-left:12px;color:#8be6cb;font-weight:800;min-height:28px;text-decoration:underline;text-underline-offset:3px}
 #toast.show:has(button){pointer-events:auto}
@@ -281,3 +280,43 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 .skyPalette [data-sky-key=auto] span{background:conic-gradient(#5fd0d6 0 34%,#eea796 34% 66%,#2b5488 66%)}
 .skyPalette [data-sky-key=dusk] span{background:linear-gradient(#c79bbd,#f6b48f)}
 .skyPalette [data-sky-key=night] span{background:linear-gradient(#1b3a66,#3a6d9c)}
+
+/* Props come from one picture sheet. */
+:root[data-brand=mint] .ava{background:#ddf7ef}
+.sprite{display:block;width:44px;height:44px;flex-shrink:0;background:url(props.webp) 0 0/400% 500% no-repeat}
+img.sprite{background:none;object-fit:contain}
+.gear{display:block;width:44px;height:44px;flex-shrink:0}
+.medal>.sprite{width:100%;height:100%}
+
+/* Decorating the island and the pebble */
+.tray{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tray .edHead{gap:4px}
+.edTabs{display:flex;padding:4px;border-radius:15px;background:#f0f4f7;margin-right:auto}
+.edTabs button{min-height:38px;padding:0 17px;border-radius:12px;font-size:15px;font-weight:700;color:#5d6c7d}
+.edTabs button[aria-pressed=true]{background:white;color:#1d3048;box-shadow:0 1px 4px #13364f24}
+.tray .redo svg{transform:scaleX(-1)}
+.tray .icon:disabled{opacity:.3}
+.tray .edTools{min-height:32px;margin-top:9px;gap:6px}
+.edTools .instruction{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edTools .chipBtn{height:32px;min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;font-weight:700;background:#f0f4f7;color:#2b3f55;white-space:nowrap;gap:5px}
+.edTools .chipBtn svg{width:16px;height:16px}
+.edTools .chipBtn:active{background:#e2e9ee}
+.tray .rail{touch-action:pan-x;margin-top:8px}
+.tray .item{touch-action:pan-x;color:#2b3f55}
+.item[aria-pressed=true]{background:color-mix(in srgb,var(--brand) 13%,white);color:var(--ink);box-shadow:inset 0 0 0 2px var(--brand)}
+.bin{position:absolute;z-index:3;left:50%;bottom:calc(244px + var(--safe));width:62px;height:62px;margin-left:-31px;border-radius:50%;display:grid;place-items:center;pointer-events:none;color:#c6474d;background:white;box-shadow:0 5px 16px #13364f38;transition:transform .16s,background .16s,color .16s;animation:binIn .2s ease-out}
+.bin[hidden]{display:none}
+.bin.on{color:white;background:#d9565c;transform:scale(1.24)}
+@keyframes binIn{from{opacity:0;transform:translateY(12px) scale(.6)}}
+.propTools{position:absolute;z-index:2;display:flex;gap:2px;padding:3px;border-radius:19px;background:white;box-shadow:0 4px 14px #13364f38;transform:translate(-50%,-100%)}
+.propTools button{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;color:#2b3f55}
+.propTools button:last-child{color:#c6474d}
+.propTools button:active{background:#eef3f6}
+.propTools svg{width:21px;height:21px}
+.propGhost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-72%)}
+.propGhost[hidden]{display:none}
+.propGhost .sprite{width:76px;height:76px}
+.dressUp{display:grid;place-items:center;border-radius:24px;background:linear-gradient(#fbfbfb,var(--tint))}
+.dressUp img{width:min(210px,56vw);aspect-ratio:1}
+.wearGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wearGrid .item{min-width:0;width:auto}

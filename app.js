@@ -9,24 +9,57 @@ bottle:graphic('<g transform="rotate(25 32 32)"><rect x="25" y="2" width="15" he
 box:graphic('<rect x="5" y="13" width="54" height="45" rx="9" fill="#a54d24"/><rect x="6" y="10" width="52" height="44" rx="8" fill="#ffac28"/><rect x="10" y="14" width="44" height="35" rx="3" fill="#b95521"/><rect x="10" y="15" width="44" height="10" rx="2" fill="#ef8542"/><path stroke="#ffcb46" stroke-width="5" d="M16 12v40M49 12v40M5 28h54"/><path stroke="#7f371e" stroke-width="3" d="M6 31h52"/><rect x="24" y="25" width="17" height="15" rx="4" fill="#ffe27b"/><path fill="#9f4d27" d="M30 33a3 3 0 1 1 5 0l1 4h-7Z"/><path fill="#ffcf3a" d="M52 1l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>'),
 coin:graphic('<ellipse fill="#ee9829" cx="32" cy="35" rx="28" ry="26"/><ellipse fill="#ffd24b" cx="32" cy="30" rx="28" ry="25"/><path fill="#fff4bf" d="m32 10 6 13 14 2-10 9 2 14-12-6-13 6 3-14-10-9 14-2Z"/>')};
 function avatar(p,size=55){
- return '<span class="ava" style="width:'+size+'px;height:'+size+'px">'+avatarArt(p)+'</span>'
+ return '<span class="ava" style="width:'+size+'px;height:'+size+'px">'+avatarArt(p,size)+'</span>'
 }
-function avatarArt(p){
- let hat=['<path d="M32 24Q32 6 15 8q0 12 17 12Q37 3 51 5q0 15-19 15" fill="#72be39"/>','<g stroke="#44372f" stroke-width="1.7"><circle cx="24" cy="36" r="7"/><circle cx="42" cy="36" r="7"/><path d="M31 36h4"/></g>','<circle cx="33" cy="15" r="8" fill="#ff9021"/><ellipse fill="#5c9d39" cx="39" cy="7" rx="6" ry="3"/>','<path d="M8 38C8 4 57 4 57 38" stroke="#508fdb" stroke-width="5"/><path d="M8 32v10m48-10v10" stroke="#246cb5" stroke-width="9" stroke-linecap="round"/>','<path d="M12 26Q20 5 42 13Q51 15 53 25Z" fill="#fc624f"/><ellipse cx="43" cy="24" rx="17" ry="4" fill="#da4239"/>'][p.hat];
- return graphic('<ellipse cx="32" cy="54" rx="23" ry="3" fill="var(--brand-shadow)"/><path d="M7 44C5 34 14 18 28 17c16-2 26 9 29 22q4 17-23 16Q9 56 7 44" fill="'+p.color+'"/><g fill="#3f3334"><ellipse cx="24" cy="36" rx="1.9" ry="2.9"/><ellipse cx="42" cy="36" rx="1.9" ry="2.9"/></g><path d="M30 40q3 3 6 0" stroke="#443536" stroke-width="1.6" stroke-linecap="round"/><g fill="#ffaaa1"><ellipse cx="18" cy="41" rx="3.7" ry="2"/><ellipse cx="48" cy="41" rx="3.7" ry="2"/></g>'+hat)
+// Profiles and cards use the flat icons. The wardrobe shows the 3D pebble itself.
+function avatarArt(p,size=55){return flatPebble(p.id,p.look,size<=40)}
+const propArt=k=>k===LAMP?'<img class="sprite" alt="" src="'+Island.propPicture(k)+'">':sprite(k),
+sprite=n=>'<i class="sprite" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*25+'%"></i>';
+let gearId=0;
+function wearArt(h){
+ if(h<0)return '<svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg>';
+ if(h<8)return sprite(12+h);
+ const id='g'+ ++gearId,[a,b,c]=[['#668ecb','#235399','#102f61'],['#0bb997','#008773','#055841'],['#ffe5a8','#e4a357','#ba7431']][h-8],paint='url(#'+id+')';
+ const shape=[
+  '<path d="M9 62C5 2 95 2 91 62" stroke="#122f59" stroke-width="9"/><path d="M9 60C5 4 95 4 91 60" stroke="'+paint+'" stroke-width="6.5"/>'+[0,1].map(r=>'<g transform="'+(r?'translate(100 0) scale(-1 1)':'')+'"><rect x="2" y="47" width="19" height="42" rx="9" fill="'+paint+'"/><rect x="17" y="50" width="8" height="36" rx="4" fill="#ff841f"/></g>').join(''),
+  '<path d="M4 41Q4 34 10 34Q50 28 90 34Q96 34 96 41L97 58Q97 65 90 64Q50 57 10 64Q3 65 3 58Z" fill="'+paint+'"/><path d="M4 44Q50 37 96 44M3 53Q50 46 97 53" stroke="#fff1cf" stroke-width="4"/>',
+  '<path stroke="#704023" stroke-width="6" d="M44 48h12"/>'+[25,75].map(x=>'<circle cx="'+x+'" cy="50" r="20" fill="#ffffff55" stroke="'+paint+'" stroke-width="5.5"/>').join('')
+ ][h-8];
+ return '<svg class="gear" viewBox="0 0 100 100" fill="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="'+a+'"/><stop offset=".53" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient></defs>'+shape+'</svg>'
 }
 const basePeople=[
-['소담',32,'송파구','좋은 음악과 느긋한 산책을 좋아해요.',['산책','카페','전시'],'#fff2da',0,8,2,'산책 끝에 찾아낸 동네 빵집. 갓 나온 크루아상이 최고였어요.','일요일 아침에 듣는 재즈'],
-['민준',34,'성동구','수요일이 제 주말이에요. 한산한 전시장을 좋아해요.',['전시','카페','독서'],'#ffe2af',1,6,0,'전시를 다 보고 마지막에 가장 좋았던 그림 앞으로 돌아가요.','잠들기 전 읽는 추리소설'],
-['유찬',31,'광진구','한강을 천천히 달리고 맛있는 걸 먹어요.',['러닝','산책','맛집'],'#c7def8',4,7,1,'퇴근 후에 여기서 5km씩 달려요. 걷다 뛰어도 좋아요.','러닝할 때 듣는 시티팝'],
-['지후',35,'마포구','주말에는 레코드 가게를 돌아다녀요.',['음악','카페','전시'],'#c7d5e4',3,9,3,'오래된 LP를 고르고 한쪽 면을 다 들어봤어요.','재즈 피아노와 드립커피'],
-['해솔',33,'송파구','동네의 새 빵집은 꼭 들러보는 편이에요.',['맛집','카페','산책'],'#ffd5ba',2,10,2,'가장 좋아하는 아침 조합이에요. 따끈한 빵과 라떼!','제철 과일로 만드는 잼'],
-['도윤',32,'용산구','우연히 만나는 골목과 공방을 좋아해요.',['공예','전시','산책'],'#d7e8cc',0,11,5,'손으로 빚은 첫 그릇. 매일 저녁 디저트를 담아 먹어요.','백자와 작은 소품 만들기'],
-['다희',31,'송파구','오래 걸을 수 있는 날이 좋아요.',['카페','산책'],'#ffced7',4,12,4,'햇살이 좋았던 날의 산책길.','여행 에세이']
-].map(([name,age,area,bio,tags,color,hat,pic,photo,story,obs],id)=>({name,age,area,bio,tags,color,hat,pic,photo,story,obs,id}));
-const starter=[['mail',-2.02,1.05,.25],['picnic',2.34,.913,-.33],['parasol',2.832,-.393,0],['music',-3.417,1.36,.27]];
-let initial={me:basePeople[0],items:starter,roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000}]};
+['소담',32,'송파구','좋은 음악과 느긋한 산책을 좋아해요.',['산책','카페','전시'],{hat:0},8,2,'산책 끝에 찾아낸 동네 빵집. 갓 나온 크루아상이 최고였어요.','일요일 아침에 듣는 재즈'],
+['민준',34,'성동구','수요일이 제 주말이에요. 한산한 전시장을 좋아해요.',['전시','카페','독서'],{hat:-1,glasses:true},6,0,'전시를 다 보고 마지막에 가장 좋았던 그림 앞으로 돌아가요.','잠들기 전 읽는 추리소설'],
+['유찬',31,'광진구','한강을 천천히 달리고 맛있는 걸 먹어요.',['러닝','산책','맛집'],{hat:1},7,1,'퇴근 후에 여기서 5km씩 달려요. 걷다 뛰어도 좋아요.','러닝할 때 듣는 시티팝'],
+['지후',35,'마포구','주말이면 텐트를 챙겨 조용한 숲으로 떠나요.',['캠핑','음악','산책'],{hat:4},9,3,'캠핑 가서 틀 노래를 고르러 들른 레코드 가게예요.','모닥불 앞에서 듣는 옛 노래'],
+['해솔',33,'송파구','동네의 새 빵집은 꼭 들러보는 편이에요.',['맛집','카페','산책'],{hat:2},10,2,'가장 좋아하는 아침 조합이에요. 따끈한 빵과 라떼!','제철 과일로 만드는 잼'],
+['도윤',32,'용산구','아침 운동으로 하루를 열고, 쉬는 날엔 새로운 걸 배워요.',['운동','공예','산책'],{hat:9},11,5,'운동만 하다 처음 배워본 물레. 팔 힘이 이렇게 쓰일 줄 몰랐어요.','턱걸이 열 개 채우기'],
+['다희',31,'송파구','오래 걸을 수 있는 날이 좋아요.',['카페','산책'],{hat:6},12,4,'햇살이 좋았던 날의 산책길.','여행 에세이']
+].map(([name,age,area,bio,tags,look,pic,photo,story,obs],id)=>({name,age,area,bio,tags,look,pic,photo,story,obs,id}));
+// Props and wearables share one picture sheet, in this order.
+const kinds=['나무 벤치','나무','티 테이블','데이지','피크닉 매트','파라솔','우편함','턴테이블','바다 그림','수국','모닥불','텐트','정원등'],LAMP=12;
+const hatNames=['새싹','러닝 캡','귤','셰프 모자','탐험 모자','비니','데이지','고깔모자','헤드폰','헤어밴드','안경'],GLASSES=10,wearOrder=[-1,0,1,GLASSES,2,3,4,5,6,7,8,9];
+// First layout of each island: kind, x, z, angle.
+const placements=[
+ [[7,-2.711,1.216,.316],[6,-1.766,1.152,.116],[4,2.308,.852,-.365],[5,2.39,-.437,-.11],[3,1.964,2.184,0]],
+ [[8,-2.696,1.148,.259],[0,2.395,.587,-.39],[9,3.204,1.091,-.3],[3,-1.94,2.017,0]],
+ [[4,2.018,.566,-.29],[3,-1.246,1.922,0],[6,-2.953,.624,.31],[0,-1.158,-.951,.156]],
+ [[4,-2.603,1.074,.242],[10,-1.311,1.946,0],[0,2.172,1.029,-.428],[7,3.067,.052,-.224]],
+ [[2,-2.553,1.066,.386],[3,-1.821,2.053,0],[0,2.439,.956,-.208],[9,3.146,1.498,0],[6,1.185,.417,-.091]],
+ [[0,-2.711,.93,.36],[6,-1.762,1.49,.283],[3,2.022,1.593,0],[1,3.536,.541,0],[9,2.263,.376,0]]
+],layout=i=>placements[i].map(o=>[...o]);
+let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000}]};
 let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStorage.getItem('mul.v4'))||{})}catch{}
+// Bring over islands and pebbles saved before the new props.
+(()=>{
+ const m=state.me,old={flowers:3,tree:1,bench:0,art:8,coffee:2,pine:1,parasol:5,music:7,picnic:4,mail:6,light:LAMP};
+ if(!m.look){m.look={hat:[0,-1,2,8,5][m.hat]??0,glasses:m.hat===1};delete m.hat;delete m.color}
+ if(state.items.some(o=>typeof o[0]==='string')){
+  const first='[["mail",-2.02,1.05,0.25],["picnic",2.34,0.913,-0.33],["parasol",2.832,-0.393,0],["music",-3.417,1.36,0.27]]';
+  state.items=JSON.stringify(state.items)===first?layout(0):Island.settleItems(state.items.map(([k,...at])=>[old[k],...at]))
+ }
+ state.prizes=[...new Set(state.prizes.map(k=>typeof k==='string'?old[k]:k))]
+})();
 function save(){try{localStorage.setItem('mul.v4',JSON.stringify(state))}catch{}try{refreshMail()}catch{}}
 let users=[state.me,...basePeople.slice(1)],me=users[0],who=0,tab='island',from='',editor=null,wide=false,selection=null,toastTimer,backFn=null;
 const btn=(label,cmd,cl='primary',i='',title='')=>'<button type="button" class="'+cl+'" data-do="'+cmd+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+(i?icon(i):'')+label+'</button>',
@@ -171,15 +204,11 @@ function go(dest){
  };
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
+const scenery=()=>who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof},wearing=()=>editor?{...me,look:editor.look}:me;
 function visit(id,src='',reset=true){
  stopTravel();
  who=id;from=src;close();$('#page').hidden=true;$('#sea').hidden=false;header();
- let other=[...structuredClone(starter)];
- if(id%2){other[1]=['art',2.535,1.078,-.32];other[2]=['bench',2.131,-.534,-.3];other.push(['flowers',3.41,.299])}
- if(id===2||id===4)other[1]=['coffee',2.099,1.107,-.29];
- if(id===3||id===5)other.push(['tree',1.829,-1.363]);
- let style=id?{items:other,roof:['','#298eb2','#4aa38a','#ac72bf','#f38034','#4784c7'][id],stripe:'#ff775e',tree:id%2?2:0}:editor||state;
- Island.show(style,users[id],editor,reset);hud()
+ Island.show(scenery(),id?users[id]:wearing(),editor,reset);hud()
 }
 function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
@@ -193,7 +222,7 @@ function hud(){
 }
 function point(key,value){
  if(key==='water'){let el=document.createElement('b');el.className='rip';el.style.cssText='left:'+value[0]+'px;top:'+value[1]+'px';$('#shine').append(el);setTimeout(()=>el.remove(),900);return}
- if(key==='select'||key==='place')return editTap(key,value);
+ if(editor)return editPoint(key,value);
  let act={me:'stone',home:'profile',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'voyage'}[key];dispatch(act)
 }
 function init(){
@@ -206,29 +235,102 @@ document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el
 document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
-const goods={flowers:['꽃밭','Flower2'],tree:['벚나무','TreeDeciduous'],bench:['벤치','Armchair'],art:['이젤','Palette'],coffee:['티 테이블','Coffee'],pine:['소나무','Trees'],parasol:['파라솔','Umbrella'],music:['턴테이블','Music2'],picnic:['피크닉','ShoppingBag'],mail:['우편함','Mail'],light:['정원등','LampDesk']};
-let historyEd=[],stoneDraft,photoDraft,lastPerson=0;
-function begin(){close();editor={items:structuredClone(state.items),roof:state.roof,idx:-1,add:''};historyEd=[];visit(0,'',true)}
+let stoneDraft,photoDraft,lastPerson=0;
+const sameLook=(a,b)=>a.hat===b.hat&&!!a.glasses===!!b.glasses;
+// Decorating works on a copy until it is saved. Every step can be undone and redone.
+const snap=()=>structuredClone({items:editor.items,roof:editor.roof,look:editor.look});
+function begin(wear=false){close();editor={items:structuredClone(state.items),roof:state.roof,look:{...me.look},idx:-1,wear,past:[],future:[]};visit(0,'',true)}
+function undoPoint(before=snap()){editor.past.push(before);if(editor.past.length>60)editor.past.shift();editor.future=[]}
+function timeTravel(from,to){if(!editor[from].length)return;editor[to].push(snap());Object.assign(editor,editor[from].pop(),{idx:-1});refreshEd()}
 function editorUI(){
- let sel=editor.items[editor.idx],dict=Object.entries(goods).filter(([k])=>k!=='light'||state.prizes.includes(k));
- return '<div class="spread editbar">'+btn('취소','quit','quiet')+'<div class="line">'+ib('LocateFixed','cam:reset','시점 초기화','round')+btn('저장','saveEd','primary','Check')+'</div></div><section class="tray"><div class="row"><div class="instruction">'+(editor.add?goods[editor.add][0]+' 놓을 곳을 눌러요':sel?goods[sel[0]][0]+' 옮길 곳을 눌러요':'소품을 고르고 섬에 놓아보세요')+'</div>'+ib('Palette','roof','지붕 색')+ib('Undo2','undo','이전으로')+(sel?ib('RotateCw','turn','소품 회전')+ib('Trash2','remove','소품 회수'):'')+'</div><div class="rail">'+dict.map(([k,[t,i]])=>btn(icon(i,27)+t,'item:'+k,'item '+(editor.add===k||sel?.[0]===k?'on':''))).join('')+'</div></section>'
+ const e=editor,sel=e.items[e.idx],tabs=[['섬 소품',0],['돌멩이',1]].map(([t,v])=>'<button type="button" data-do="edTab:'+v+'" aria-pressed="'+(e.wear===!!v)+'">'+t+'</button>').join('');
+ const step=(cmd,t,list)=>'<button type="button" class="icon '+cmd+'" data-do="'+cmd+'" aria-label="'+t+'" '+(list.length?'':'disabled')+'>'+icon('Undo2')+'</button>';
+ const actions=e.wear?'<span class="instruction">눌러서 바로 입혀 보세요</span>':
+  '<span class="instruction">끌어서 섬에 놓아요</span>'+btn('추천 배치','arrange','chipBtn')+btn('비우기','clearAll','chipBtn')+btn('지붕 색','roof','chipBtn');
+ const list=e.wear?wearList(e.look):kinds.map((n,k)=>k===LAMP&&!state.prizes.includes(k)?'':'<button type="button" class="item" data-kind="'+k+'" data-do="item:'+k+'" aria-label="'+n+' 놓기">'+propArt(k)+n+'</button>').join('');
+ return '<div class="spread editbar">'+btn('취소','quit','quiet')+'<div class="line">'+(e.wear?'':ib('LocateFixed','cam:reset','시점 초기화','round'))+btn('저장','saveEd','primary','Check')+'</div></div><section class="tray"><div class="row edHead"><div class="edTabs">'+tabs+'</div>'+step('undo','이전으로',e.past)+step('redo','다시 하기',e.future)+'</div><div class="row edTools">'+actions+'</div><div class="rail">'+list+'</div></section><div class="bin" hidden aria-hidden="true">'+icon('Trash2',26)+'</div>'+(sel?'<div class="propTools">'+ib('RotateCw','turn',kinds[sel[0]]+' 돌리기','')+ib('Trash2','remove',kinds[sel[0]]+' 치우기','')+'</div>':'')
 }
-function refreshEd(mesh=true){let x=$('.rail')?.scrollLeft||0;if(mesh)visit(0,'',false);else hud();$('.rail').scrollLeft=x}
-function undoPoint(){historyEd.push(structuredClone(editor));if(historyEd.length>30)historyEd.shift()}
-function editTap(k,v){
- if(k==='select'){editor.idx=editor.idx===v?-1:v;editor.add='';return refreshEd()}
- if(!editor.add&&editor.idx<0)return toast('옮길 소품이나 아래 아이템을 선택해 주세요.');
- if(!v)return toast('섬 안쪽을 선택해 주세요.');
- let [x,z]=v;
- if((x>-3&&x<.38&&z<.48&&z>-2.77)||Math.hypot(x,z-1.322)<.72)return toast('집과 돌멩이 옆에 놓아 주세요.');
- if(editor.items.some((o,i)=>i!==editor.idx&&Math.hypot(x-o[1],z-o[2])<.52))return toast('옆으로 조금만 옮겨 볼까요?');
- if(editor.add&&editor.items.length>=24)return toast('먼저 소품 하나를 회수해 주세요.');
- undoPoint();if(editor.add){editor.idx=editor.items.push([editor.add,x,z,0])-1;editor.add=''}else{editor.items[editor.idx].splice(1,2,x,z)}refreshEd()
+const worn=(l,h)=>h===GLASSES?!!l.glasses:h<0?l.hat<0&&!l.glasses:l.hat===h,
+wearList=l=>wearOrder.map(h=>'<button type="button" class="item" data-do="wear:'+h+'" aria-pressed="'+worn(l,h)+'">'+wearArt(h)+(h<0?'벗기':hatNames[h])+'</button>').join('');
+function changeLook(l,h){if(h<0){l.hat=-1;l.glasses=false}else if(h===GLASSES)l.glasses=!l.glasses;else l.hat=l.hat===h?-1:h}
+function refreshEd(mesh=true){
+ const x=$('.rail')?.scrollLeft||0;
+ if(mesh)Island.rebuild(scenery(),wearing(),editor);
+ hud();$('.rail').scrollLeft=x;followProp()
 }
+// Keep the rotate and trash buttons beside the chosen prop while the island turns.
+function followProp(){
+ const el=$('.propTools');if(!el||!editor)return;
+ const at=Island.topOf(editor.idx),sea=$('#sea');
+ if(at){el.style.left=Math.max(58,Math.min(sea.clientWidth-58,at[0]))+'px';el.style.top=Math.max(126,at[1])+'px'}
+ requestAnimationFrame(followProp)
+}
+const openSpots=[[-2,.49],[1.25,1.466],[2.876,1.817],[1.945,-.21],[-.94,1.95],[.41,-.013],[-3.155,1.551],[2.466,1.074],[1.163,2.608],[-2.053,1.612],[-2.96,-.978]];
+function addProp(k){
+ if(editor.items.length>=24)return toast('먼저 소품 하나를 치워 주세요.');
+ const room=([x,z])=>Math.min(9,...editor.items.map(o=>Math.hypot(o[1]-x,o[2]-z)));
+ const at=[...openSpots].sort((a,b)=>room(b)-room(a)).map(p=>Island.spot(k,0,0,-1,p)).find(Boolean);
+ if(!at)return toast('소품을 놓을 자리를 조금 비워 주세요.');
+ undoPoint();editor.idx=editor.items.push([k,...at,0])-1;refreshEd()
+}
+const overBin=v=>{const r=$('.bin').getBoundingClientRect();return Math.hypot(v.x-r.left-r.width/2,v.y-r.top-r.height/2)<50};
+// Taps and drags that the island reports while decorating.
+function editPoint(key,v){
+ if(key==='stone'){editor.wear=!editor.wear;editor.idx=-1;return refreshEd()}
+ if(key==='select'){if(editor.wear)return;const next=editor.idx===v?-1:v;if(next!==editor.idx){editor.idx=next;refreshEd()}return}
+ const bin=$('.bin');
+ if(key==='lift'){bin.hidden=false;$('.propTools')?.remove();return}
+ if(key==='hover'){const on=overBin(v);bin.classList.toggle('on',on);return on}
+ if(key==='drop'){
+  const gone=v&&overBin(v);bin.hidden=true;editor.idx=-1;
+  if(gone){undoPoint();editor.items.splice(v.id,1)}
+  else if(v?.spot){undoPoint();editor.items[v.id].splice(1,2,...v.spot);editor.idx=v.id}
+  else if(v)toast('원래 자리에 돌려놨어요.');
+  refreshEd()
+ }
+}
+// Pull a prop out of the tray onto the lawn. A sideways swipe still scrolls the list.
+let pull=null,pulledAt=0;
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest?.('.rail [data-kind]');
+ if(el&&editor&&!e.button&&!pull)pull={el,k:Number(el.dataset.kind),pid:e.pointerId,x:e.clientX,y:e.clientY}
+});
+document.addEventListener('pointermove',e=>{
+ const d=pull;if(!d||e.pointerId!==d.pid||!editor)return;
+ const x=e.clientX,y=e.clientY;
+ if(!d.ghost){
+  if(Math.hypot(x-d.x,y-d.y)<7)return;
+  if(e.pointerType!=='mouse'&&Math.abs(x-d.x)>Math.abs(y-d.y))return;
+  if(editor.items.length>=24){pull=null;return toast('먼저 소품 하나를 치워 주세요.')}
+  d.el.setPointerCapture?.(d.pid);d.before=snap();editor.idx=-1;
+  d.ghost=document.createElement('div');d.ghost.className='propGhost';d.ghost.innerHTML=propArt(d.k);document.body.append(d.ghost)
+ }
+ const top=$('.tray').getBoundingClientRect().top;
+ d.at=y<top?Island.spot(d.k,x,y,d.placed?editor.items.length-1:-1):null;
+ if(!!d.at!==!!d.placed){
+  if(d.at)editor.items.push([d.k,...d.at,0]);else editor.items.pop();
+  d.placed=!!d.at;Island.rebuild(scenery(),wearing(),editor)
+ }
+ if(d.at)Island.shift(editor.items.length-1,...d.at,.113);
+ d.ghost.hidden=d.placed;d.ghost.style.left=x+'px';d.ghost.style.top=y+'px'
+});
+function endPull(e){
+ const d=pull;if(!d||e.pointerId!==d.pid)return;pull=null;
+ if(!d.ghost)return;
+ d.ghost.remove();pulledAt=performance.now();if(!editor)return;
+ if(d.placed)editor.items.pop();
+ if(d.placed&&e.type==='pointerup'){undoPoint(d.before);editor.idx=editor.items.push([d.k,...d.at,0])-1}
+ refreshEd()
+}
+document.addEventListener('pointerup',endPull);document.addEventListener('pointercancel',endPull);
 function quitEdit(dest='island'){sheet('꾸미기를 마칠까요?', '<p>저장하지 않은 변경 사항은 사라져요.</p>'+btn('저장하고 이동','saveEd:'+dest)+btn('저장하지 않고 나가기','discard:'+dest,'quiet'))}
-const colors=['#fff2da','#ffd0bf','#dbd5ff','#bedaff','#badfbe','#d2d4dc'],roofs=['#ee5c3d','#ffab22','#22a08c','#3593db','#9471d6','#de7498'];
+const roofs=['#ee5c3d','#ffab22','#22a08c','#3593db','#9471d6','#de7498'];
 function swatches(list,cmd,current){return '<div class="tags">'+list.map((c,i)=>btn('<i style="background:'+c+'"></i>',cmd+':'+i,'pick '+(c===current?'on':''),'',['첫 번째 색','두 번째 색','세 번째 색','네 번째 색','다섯 번째 색','여섯 번째 색'][i])).join('')+'</div>'}
-function dress(){sheet('내 돌멩이 꾸미기','<div class="center">'+avatar(stoneDraft,120)+'</div><b>돌멩이 색</b>'+swatches(colors,'color',stoneDraft.color)+'<b>액세서리</b><div class="tags">'+['새싹','안경','귤','헤드폰','모자'].map((t,i)=>toggle(t,'hat:'+i,i===stoneDraft.hat)).join('')+'</div>'+btn('이 모습으로 저장','saveStone'))}
+function dress(){
+ const x=$('.wearGrid')?.scrollTop||0;
+ sheet('내 돌멩이 꾸미기','<div class="dressUp">'+'<img alt="" src="'+Island.snapshot(stoneDraft,420)+'">'+'</div><div class="wearGrid">'+wearList(stoneDraft.look)+'</div>'+btn('이 모습으로 저장','saveStone'));
+ $('.wearGrid').scrollTop=x
+}
 const label=(t,s)=>'<label>'+t+s+'</label>',field=(t,id,v,n=34)=>label(t,'<input id="'+id+'" maxlength="'+n+'" value="'+esc(v)+'">'),val=id=>$('#'+id).value.trim(),sel=(t,id,options,v)=>label(t,'<select id="'+id+'">'+options.map(a=>'<option '+(a===v?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select>');
 function editProfile(){
  sheet('내 프로필 수정',field('이름','nickname',me.name,6)+field('한 줄 소개','intro',me.bio,46)+field('좋아하는 것 · 쉼표로 구분해 주세요','interest',me.tags.join(', '),35)+field('요즘 빠진 것','obs',me.obs)+sel('일상 사진','photo',['전시','러닝','빵집','음악','산책','공방'],['전시','러닝','빵집','음악','산책','공방'][me.photo])+field('사진에 담긴 이야기','story',me.story,78)+btn('저장하기','saveProfile'))
@@ -238,12 +340,12 @@ function profile(){
  sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p>'+esc(p.bio)+'</p>'+tags(p.tags)+(who?'<div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(who).length?' 겹치는 날이 있어요.':'')+'</div>':'')+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><h3>함께하고 싶은 나들이</h3><div>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+(!wants.length?btn('나들이 둘러보기','go:feed','secondary full'):'')+'</div>'+(who?btn('유리병에 '+(state.bag.includes(who)?'저장됨':'저장하기'),'bookmark','secondary','Bookmark'):btn('프로필 수정','editProfile','secondary','Pencil')))
 }
 function rewards(){
- sheet('보물상자','<div class="center stack"><div class="medal">'+art.box+'</div><h2>'+(state.boxes?'열 수 있는 상자 '+state.boxes+'개':'다음 보물을 찾아볼까요?')+'</h2><p class="small">함께 나들이를 다녀온 뒤 서로 만남을 인증하면<br>보물상자를 하나씩 받아요.</p></div>'+(state.boxes?btn('상자 열어보기','openBox'):btn('나들이 둘러보기','go:feed'))+'<div class="surface stack"><b>내 보물 · '+state.coins+' 코인</b>'+state.prizes.map(k=>row(icon(goods[k][1]),goods[k][0])).join('')+'</div>')
+ sheet('보물상자','<div class="center stack"><div class="medal">'+art.box+'</div><h2>'+(state.boxes?'열 수 있는 상자 '+state.boxes+'개':'다음 보물을 찾아볼까요?')+'</h2><p class="small">함께 나들이를 다녀온 뒤 서로 만남을 인증하면<br>보물상자를 하나씩 받아요.</p></div>'+(state.boxes?btn('상자 열어보기','openBox'):btn('나들이 둘러보기','go:feed'))+'<div class="surface stack"><b>내 보물 · '+state.coins+' 코인</b>'+state.prizes.map(k=>row(propArt(k),kinds[k])).join('')+'</div>')
 }
 function openBox(){
- if(!state.boxes)return;state.boxes--;let reward=state.prizes.includes('light')?['tree','flowers','art','coffee','pine','bench'][Math.floor(Math.random()*6)]:'light';
+ if(!state.boxes)return;state.boxes--;let reward=state.prizes.includes(LAMP)?Math.floor(Math.random()*LAMP):LAMP;
  if(!state.prizes.includes(reward))state.prizes.push(reward);state.coins+=30;save();header();if(!$('#sea').hidden)hud();
- sheet('보물을 발견했어요','<div class="center stack"><div class="medal">'+art.coin+'</div><h2>'+goods[reward][0]+' · 30 코인</h2><p>섬에 놓아 볼까요?</p></div>'+btn('섬에 꾸미기','prize:'+reward)+btn('나중에 할게요','close','quiet'))
+ sheet('보물을 발견했어요','<div class="center stack"><div class="medal">'+propArt(reward)+'</div><h2>'+kinds[reward]+' · 30 코인</h2><p>섬에 놓아 볼까요?</p></div>'+btn('섬에 꾸미기','prize:'+reward)+btn('나중에 할게요','close','quiet'))
 }
 function askSail(){
  if(!state.sail&&tab==='sail'){tab='island';visit(0,'')}
@@ -340,9 +442,9 @@ function throwStone(){
  button.onblur=calm;
  ready()
 }
-function openToss(back=false){
+function openToss(back=false,thrower=me){
  wakeSound();
- if(reduceMotion()||!Island.startThrow(me,tossEvent,back))return false;
+ if(reduceMotion()||!Island.startThrow(thrower,tossEvent,back))return false;
  toss={mode:'aim',misses:0,power:0,skips:0};$('#sea').classList.add('throwing');$('#hud').innerHTML='';return true
 }
 function endThrow(){
@@ -394,7 +496,7 @@ function tossEvent(kind,n,p){
   toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
- const at=toss.back?[-.1,2.6,12.6]:[0,2.1,1.3];
+ const at=toss.back?[-2.55,2.6,11.1]:[0,2.1,1.3];
  if(toss.back&&!toss.no)$('.throwTitle').textContent='물수제비가 돌아왔어요!';
  if(!toss.no)for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
  const {skips,back}=toss;
@@ -457,7 +559,7 @@ function answer(t){
 }
 function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.name)+' · '+p.age+'세</h3></div>'}
 function turnStone(){
- let p=users[who];if(!who){stoneDraft={...me};return dress()}
+ let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};return dress()}
  endGreet();
  if(from!=='sail'||!state.sail)return profile();
  sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div>'+btn('물수제비 던지기','throw','primary','Heart')+btn('섬 더 둘러보기','close','quiet'))
@@ -790,7 +892,7 @@ function openGift(pid){
  if(!r.seen){r.seen=true;save()}
  if(r.back)return match(pid,'sail');
  const common=p.tags.filter(t=>me.tags.includes(t));
- sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+nameAge(p)+'</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(pid).length?' 겹치는 날도 있어요.':'')+'</div>'+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('조용히 흘려보내기','letPass:'+pid,'quiet'),()=>mailbox('talk'))
+ sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+nameAge(p)+'</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>우리의 공통점</b><br>'+(common.length?common.map(esc).join(', ')+' 취향이 같아요.':'서로 다른 취향을 발견해 보세요.')+(overlap(pid).length?' 겹치는 날도 있어요.':'')+'</div>'+btn('나도 물수제비 던지기','throwBack:'+pid,'primary','Waves')+btn('정중히 거절하기','letPass:'+pid,'quiet'),()=>mailbox('talk'))
 }
 function throwBack(pid){
  if(state.blocked.includes(pid))return toast('현재 연결할 수 없어요.');
@@ -800,9 +902,19 @@ function throwBack(pid){
 function letPass(pid){
  const i=state.received.findIndex(r=>r.pid===pid);if(i<0)return;
  lastPass=[state.received[i],i];state.received.splice(i,1);
- sheet('조용히 흘려보내는 중','<div class="passing" aria-hidden="true"><svg viewBox="0 0 300 120" fill="none"><g class="drift"><ellipse cx="80" cy="62" rx="31" ry="13" fill="#8fa5b8"/><path d="M80 66c-7-4-11-6-11-10a5 5 0 0 1 11-1 5 5 0 0 1 11 1c0 4-4 6-11 10Z" fill="var(--heart)"/></g><g stroke="var(--brand)" stroke-width="3.5" stroke-linecap="round" opacity=".5"><path d="M10 78q14-10 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0"/><path d="M34 95q12-8 24 0t24 0 24 0 24 0 24 0 24 0 24 0 24 0 24 0"/></g></svg></div>');
  save();
- setTimeout(()=>{if($('.passing'))mailbox('talk');toast(users[pid].name+'님의 물수제비를 흘려보냈어요.',['되돌리기','undoPass'])},reduceMotion()?0:1150)
+ // Watch it from my own island: my pebble turns away, their stone sinks and the rain finds their boat.
+ tab='island';wide=false;visit(0,'');endGreet();
+ const name=users[pid].name;let finished=false;
+ const done=()=>{
+  if(finished)return;finished=true;endThrow();hud();
+  mailbox('talk');toast(name+'님의 물수제비를 거절했어요.',['되돌리기','undoPass'])
+ };
+ if(!openToss(true,users[pid]))return done();
+ toss.mode='fly';toss.back=done;toss.no=true;
+ $('#hud').innerHTML='<div class="throwUI flying"><div class="throwTop"><span class="throwTitle" role="status">'+esc(name)+'님에게 답하는 중이에요</span></div></div>';
+ $('.throwUI').onclick=done;
+ toss.timer=setTimeout(()=>Island.decline(),700)
 }
 function undoPass(){
  if(!lastPass)return;
@@ -872,7 +984,7 @@ function leave(){
 
 function dispatch(cmd){
  let [a,b]=cmd.split(':'),id=Number(b),p=users[who],o=selection,c=getChat();
- if(editor&&!['saveEd','discard','quit','turn','remove','undo','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
+ if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','wear','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
  switch(a){
  case 'close':return close();
  case 'zoom':return zoomPhoto(id);
@@ -884,15 +996,20 @@ function dispatch(cmd){
  case 'guide':return sheet('섬 둘러보기','<p>한 손가락으로 섬을 돌리고 두 손가락으로 확대해요. 마우스로는 드래그하고 휠을 돌려요.</p><p>빈 땅을 누르면 돌멩이가 따라가요. 집과 카메라, 음악 표시를 눌러 일상과 취향을 발견해 보세요.</p>'+btn('처음 시점으로','origin','secondary','LocateFixed'));
  case 'origin':close();return Island.controls('reset');
  case 'edit':return begin();
- case 'prize':begin();editor.add=b;return refreshEd(false);
- case 'item':editor.add=editor.add===b?'':b;editor.idx=-1;return refreshEd();
- case 'undo':if(!historyEd.length)return toast('되돌릴 변경이 없어요.');editor=historyEd.pop();return refreshEd();
+ case 'prize':begin();return addProp(id);
+ case 'item':if(performance.now()-pulledAt<350)return;return addProp(id);
+ case 'edTab':editor.wear=!!id;editor.idx=-1;refreshEd();$('.rail').scrollLeft=0;return;
+ case 'wear':if(!editor){changeLook(stoneDraft.look,id);return dress()}undoPoint();changeLook(editor.look,id);return refreshEd();
+ case 'undo':return timeTravel('past','future');
+ case 'redo':return timeTravel('future','past');
+ case 'arrange':undoPoint();editor.items=layout(0);editor.idx=-1;refreshEd();return toast('추천 배치로 놓았어요.');
+ case 'clearAll':if(!editor.items.length)return toast('이미 비어 있어요.');undoPoint();editor.items=[];editor.idx=-1;refreshEd();return toast('소품을 모두 치웠어요.',['되돌리기','undo']);
  case 'turn':undoPoint();editor.items[editor.idx][3]+=Math.PI/4;return refreshEd();
  case 'remove':undoPoint();editor.items.splice(editor.idx,1);editor.idx=-1;return refreshEd();
  case 'roof':return sheet('지붕 색 고르기',swatches(roofs,'roofSet',editor.roof));
- case 'roofSet':undoPoint();editor.roof=roofs[id];return refreshEd();
+ case 'roofSet':close();undoPoint();editor.roof=roofs[id];return refreshEd();
  case 'quit':return quitEdit();
- case 'saveEd':state.items=editor.items;state.roof=editor.roof;save();editor=null;go(b||'island');return toast('섬을 저장했어요.');
+ case 'saveEd':{const changed=!sameLook(me.look,editor.look);state.items=editor.items;state.roof=editor.roof;me.look=editor.look;save();editor=null;go(b||'island');if(changed)header();return toast(changed?'섬과 돌멩이를 저장했어요.':'섬을 저장했어요.')}
  case 'discard':editor=null;return go(b||'island');
  case 'profile':return profile();
  case 'editProfile':return editProfile();
@@ -903,9 +1020,7 @@ function dispatch(cmd){
  case 'daily':return sheet('요즘 일상',photo(p.photo)+'<p>'+esc(p.story)+'</p>'+(who?btn('섬 더 둘러보기','close','secondary'):btn('일상 수정','editProfile','secondary','Pencil')));
  case 'song':return sheet('요즘 빠진 것',photo(3,'heroPic')+'<h3>'+esc(p.obs)+'</h3>'+tags(p.tags)+btn('섬으로 돌아가기','close','secondary'));
  case 'stone':return turnStone();
- case 'hat':stoneDraft.hat=id;return dress();
- case 'color':stoneDraft.color=colors[id];return dress();
- case 'saveStone':Object.assign(me,stoneDraft);save();visit(0,'',false);return toast('돌멩이가 새로 단장했어요.');
+ case 'saveStone':me.look=stoneDraft.look;save();header();visit(0,'',false);return toast('돌멩이가 새로 단장했어요.');
  case 'bookmark':mutate(state.bag,who);save();close();hud();return toast(state.bag.includes(who)?'유리병에 담았어요.':'유리병에서 꺼냈어요.');
  case 'bottle':return sheet('유리병','<small>다시 보고 싶은 섬을 나만 볼 수 있게 담아둬요.</small><div>'+(state.bag.filter(i=>!state.blocked.includes(i)).map(i=>btn(avatar(users[i],55)+'<span class="grow">'+users[i].name+'의 섬<small>'+users[i].bio+'</small></span>'+icon('ChevronRight'),'saved:'+i,'wide option')).join('')||'<p class="center">아직 담아둔 섬이 없어요.</p>')+'</div>'+btn('항해 떠나기','voyage','secondary','Sailboat'));
  case 'saved':return visit(id,'bottle');
