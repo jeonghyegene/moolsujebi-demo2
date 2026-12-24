@@ -634,3 +634,5 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .pickLine em{flex:none;font-style:normal;font-weight:700;color:var(--ink)}
 .pickLine.pressed{transform:scale(.985)}
 @media(min-width:781px){.tags.picks{margin:0;padding:0}}
+/* A wish is not an appointment yet, so its badge stays neutral. */
+.outing .kind.wish{background:white;color:#33475c}
