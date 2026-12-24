@@ -594,3 +594,31 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .guideFlow+.guideFlow{border-top:8px solid #f2f5f8;margin:8px -20px 0;padding:24px 20px 0}
 .guideFlow+.guideMove{margin-top:8px}
 .guideMove b{display:block;margin-bottom:7px;font-size:16.5px}
+
+/* Trying the gestures on the real island */
+#tour.practice{pointer-events:none;touch-action:none}
+#tour.practice>svg,#tour.practice .tourArrow{opacity:0}
+#tour.practice .tourCard{pointer-events:auto;box-shadow:0 14px 40px #0b203640}
+#app.practice #hud,#app.practice #head,#app.practice #fab{opacity:.25;pointer-events:none;transition:opacity .25s}
+#app.practice #hud *,#app.practice #head *,#app.practice #pins *{pointer-events:none}
+.tourHit{position:absolute;border-radius:50%;display:none}
+#tour.press .tourHit{display:block}
+#tour.press .ring{animation:ringPulse 1.3s ease-in-out infinite}
+@keyframes ringPulse{50%{stroke-width:7;stroke-opacity:.65}}
+.fingers{position:absolute;left:50%;top:40%;width:0;height:0;display:none;transition:opacity .2s}
+#tour.practice .fingers{display:block}
+#tour.touching .fingers,#tour.done .fingers{opacity:0}
+.fingers i{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;background:#ffffffd9;border:3px solid white;box-shadow:0 0 0 9px #ffffff52,0 6px 18px #0b203650}
+#tour.turn .fingers i:last-child{display:none}
+#tour.turn .fingers i{animation:fingerTurn 2.1s ease-in-out infinite}
+#tour.zoom .fingers i:first-child{--x:-1}#tour.zoom .fingers i:last-child{--x:1}
+#tour.zoom .fingers i{animation:fingerZoom 2.4s ease-in-out infinite}
+#tour.pan .fingers i:first-child{--x:-34px}#tour.pan .fingers i:last-child{--x:34px}
+#tour.pan .fingers i{animation:fingerPan 2.3s ease-in-out infinite}
+@keyframes fingerTurn{0%{opacity:0;transform:translateX(-85px)}18%{opacity:1;transform:translateX(-85px)}78%{opacity:1;transform:translateX(85px)}100%{opacity:0;transform:translateX(85px)}}
+@keyframes fingerZoom{0%{opacity:0;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}15%{opacity:1;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}50%{opacity:1;transform:translate(calc(var(--x)*95px),calc(var(--x)*-56px))}85%{opacity:1;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}100%{opacity:0;transform:translate(calc(var(--x)*34px),calc(var(--x)*-20px))}}
+@keyframes fingerPan{0%{opacity:0;transform:translate(calc(var(--x) - 48px),30px)}18%{opacity:1;transform:translate(calc(var(--x) - 48px),30px)}78%{opacity:1;transform:translate(calc(var(--x) + 48px),-34px)}100%{opacity:0;transform:translate(calc(var(--x) + 48px),-34px)}}
+.tourDots{gap:4px}.tourDots i{width:5px;height:5px}.tourDots i.on{width:15px}
+.tourSkip{padding:0 10px;white-space:nowrap}.tourNext{white-space:nowrap}
+#app.practice #pins{opacity:0}
+.fingers i{background:#ffffffe6;box-shadow:0 0 0 9px #1d304833,0 6px 18px #0b203666}

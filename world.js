@@ -1753,5 +1753,5 @@ function show(data,who,ed,reset){
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice();path=[]}
 return {turntable,topOf(i){const m=marks[i];return m&&basisNow?project([m.x,ground+objectTall[m.n]+.3,m.z]):null},propPicture,spot,shift,settleItems,
- rebuild(data,who,ed){draw3d(data,who,ed);changed=true},setSky,init,show,controls,turnPortrait,startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=null;visible=false}}
+ rebuild(data,who,ed){draw3d(data,who,ed);changed=true},setSky,init,show,controls,turnPortrait,view(){return {yaw,el,zoom,dx,dy,fingers:active.size}},startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=null;visible=false}}
 })();

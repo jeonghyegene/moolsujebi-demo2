@@ -288,6 +288,7 @@ function hud(){
  $('#pins').hidden=wide;
 }
 function point(key,value){
+ if(tour)return;
  if(key==='water'){let el=document.createElement('b');el.className='rip';el.style.cssText='left:'+value[0]+'px;top:'+value[1]+'px';$('#shine').append(el);setTimeout(()=>el.remove(),900);return}
  if(editor)return editPoint(key,value);
  let act={me:'stone',home:'profile',daily:'daily',mail:who?'profile':'mail',song:'song',sail:who?'profile':'voyage'}[key];dispatch(act)
