@@ -1095,7 +1095,7 @@ function startTrip(p,phase,home,fn){
 function settle(){if(trip){trip.phase='stay';trip.boat=ANCHOR.slice();trip.me=add(ANCHOR,SEAT);trip.face=.45;dirty=changed=true}}
 // Keep the island and the boat in front of it clear of the bottom buttons.
 function offshore(mob){
- const near=k/zoom,fit=mob?1:min(1,(H-150)/11.35/near),mid=cy-dy;
+ const near=k/zoom,fit=mob?1:min(1,(H-222)/11.35/near),mid=cy-dy;
  k*=fit;cy+=min(0,H-(mob?106:112)-6.95*near*fit-mid)
 }
 function stepTrip(ts,mob){
