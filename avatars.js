@@ -17,9 +17,25 @@ const bodies=[
  {body:P('#F7E6C7','M14 35C15 24 24 21 48 21C76 20 84 24 86 36C89 56 88 70 84 80C79 89 66 89 47 89C26 89 17 87 14 77C11 64 12 48 14 35Z')+P('#ECC997','M12.4 60C32 56 48 77 87 71L86.4 76C54 82 34 63 12.7 66Z'),eyes:[41,50,63,49.4]}
 ];
 const inks=[['#F7E6C7','#ECC997'],['#4C6075','#9AAEBE'],['#E7AC5A','#F1C07F'],['#404251','#404251'],['#DF8F68','#FFC797'],['#8CA6A2','#A4C83B'],['#EDB5AE','#F8D8D2'],['#F7E6C7','#ECC997'],['#F7E6C7','#ECC997']],
-// The same nine colors as the 3D pebbles, in the flat palette.
-dyes=[inks[0],inks[6],inks[4],['#F2CF72','#FFF0BF'],['#A9D9BD','#E3F6E6'],['#A6CBE8','#E2F0FB'],['#C4B3E2','#EBE2F8'],['#ABB5B2','#D9E0DC'],['#4C6075','#9AAEBE']],
 paint=(svg,from,to)=>svg.split(from[0]).join(to[0]).split(from[1]).join(to[1]);
+// Real stones. Each is a base color and marks drawn on a 100 by 100 patch, stretched over the body and clipped to it.
+const dots=(c,list)=>list.map(([x,y,r])=>C(c,x,y,r)).join(''),L=(c,w,d,o=1)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" opacity="'+o+'"/>',
+frames=[[7,33,86,54],[20,8,60,84],[7,24,83,64],[13,31,76,59],[6,35,88,53],[8,19,83,63],[9,33,83,56],[13,17,75,73],[12,21,76,68]],
+rocks=[null,
+ ['#737885',dots('#5A5E6A',[[15,37,6.5],[31,14,5],[73,17,6],[88,42,5],[14,72,5],[84,79,6.5],[45,88,4.5],[52,17,3]])],
+ ['#E9E5E0',dots('#B3B6BE',[[13,40,3],[34,14,2.6],[84,30,2.6],[74,86,3],[21,80,2.4]])+dots('#EDBFB2',[[22,24,2.8],[68,13,2.6],[91,60,3],[45,87,2.8],[10,60,2.2]])+dots('#FFFFFF',[[50,14,3],[80,50,2.6],[27,62,3],[60,80,2.8]])],
+ ['#F7F5F1',L('#B4B9C4',2.6,'M27 -2C30 18 41 24 38 40C36 58 60 70 66 104')+L('#C9CDD5',2,'M-2 62C14 54 22 72 40 78M70 -2C74 16 88 22 102 36')],
+ ['#EDBE86',P('#DC9A62','M0 12Q25 4 50 12T100 10V26Q75 32 50 26T0 28Z')+P('#F6D9A9','M0 62Q25 54 50 62T100 60V72Q75 78 50 72T0 74Z')+P('#DC9A62','M0 84Q25 77 50 84T100 82V100H0Z')],
+ ['#F3BAB7',P('#F8CFCB','M0 0H70C52 22 30 30 0 62Z')+L('#FFF0EC',3,'M20 104C30 74 70 78 78 50C84 30 76 14 84 -2')],
+ ['#92DAB5',P('#ADE7C8','M0 100V62C30 92 74 88 100 60V100Z')+L('#E2F8E9',2.6,'M24 -2C32 26 62 26 102 24',.9)+'<ellipse cx="22" cy="24" rx="9.5" ry="5.5" transform="rotate(-32 22 24)" fill="#FFFFFF" opacity=".92"/>'],
+ ['#B79BE3',P('#CFBAF0','M0 0H76C60 30 30 40 0 46Z')+L('#F3EBFD',2.6,'M-2 47C32 41 62 30 78 -2')+L('#E2D3F7',1.6,'M-2 57C38 50 72 36 90 -2')],
+ ['#4377C6',L('#DCE9F8',2.4,'M22 -2C36 20 28 40 44 72C52 88 72 86 78 104',.85)+dots('#F2CB67',[[12,42,2.6],[62,12,2.6],[80,24,2.2],[90,52,2.6],[84,78,2.2],[18,76,2.6],[56,86,2.2],[44,10,1.8]])]
+];
+let clips=0;
+function carved(id,rock){
+ const d=bodies[id].body.match(/ d="([^"]+)"/)[1],[x,y,w,h]=frames[id],[base,marks]=rocks[rock],key='rk'+ ++clips;
+ return '<clipPath id="'+key+'"><path d="'+d+'"/></clipPath><g clip-path="url(#'+key+')"><rect width="100" height="100" fill="'+base+'"/><g transform="translate('+x+' '+y+') scale('+w/100+' '+h/100+')">'+marks+'</g></g>'
+}
 // Some hats stand behind the pebble, the rest are worn over it.
 const behind={
  0:P('#4D9D28','M48 38Q47 25 51 20L54 23Q51 28 52 39Z')+P('#8BC329','M50 27C47 13 35 8 29 13S33 23 50 27Z')+P('#399F32','M50 27C51 15 63 7 71 13C78 19 62 24 50 27Z'),
@@ -47,10 +63,10 @@ function fit(shape,h,id,high){
 }
 return (who,look,small=false)=>{
  const id=look.shape??who,b=bodies[id]||bodies[0],[x,y,u,v]=small&&b.tiny||b.eyes,r=small?9.55:8.25,q=small?5.2:4.55,wide=small?11.9:10.6,h=look.hat;
- const dye=s=>id===who&&look.tint==null?s:paint(s,inks[id],dyes[look.tint]||inks[who]);
+ const dye=s=>id===who?s:paint(s,inks[id],inks[who]);
  // Tall pebbles shrink a little so a hat still fits inside the circle.
  const high=top[id]<22&&home[h]!==id&&h>=0&&h!==6&&h<8,wrap=high?['<g transform="translate(12 21.5) scale(.76)">','</g>']:['',''];
- return '<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+wrap[0]+fit(behind[h],h,id,high)+dye(b.body+(small?'':b.marks||''))+fit(over[h],h,id,high)+
+ return '<svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+wrap[0]+fit(behind[h],h,id,high)+(rocks[look.rock]?carved(id,look.rock):dye(b.body+(small?'':b.marks||'')))+fit(over[h],h,id,high)+
  (look.glasses?R('#FAB52F',x-wide-2.1,(y+v)/2-1.45,u-x+2*wide+4.2,2.9,1.4)+C('#FAB52F',x,y,wide)+C('#FAB52F',u,v,wide):'')+
  C('#FFFFFF',x,y,r)+C('#FFFFFF',u,v,r)+C('#29231F',x+2.47,y-.52,q)+C('#29231F',u+2.47,v-.52,q)+wrap[1]+'</svg>'
 }

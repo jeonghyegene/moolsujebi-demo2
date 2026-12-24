@@ -54,6 +54,8 @@ let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStora
 (()=>{
  const m=state.me,old={flowers:3,tree:1,bench:0,art:8,coffee:2,pine:1,parasol:5,music:7,picnic:4,mail:6,light:LAMP};
  if(!m.look){m.look={hat:[0,-1,2,8,5][m.hat]??0,glasses:m.hat===1};delete m.hat;delete m.color}
+ // Plain colors became real stones.
+ if(m.look.tint!=null){m.look.rock=[0,5,4,4,6,8,7,2,1][m.look.tint];delete m.look.tint}
  if(state.items.some(o=>typeof o[0]==='string')){
   const first='[["mail",-2.02,1.05,0.25],["picnic",2.34,0.913,-0.33],["parasol",2.832,-0.393,0],["music",-3.417,1.36,0.27]]';
   state.items=JSON.stringify(state.items)===first?layout(0):Island.settleItems(state.items.map(([k,...at])=>[old[k],...at]))
@@ -236,9 +238,9 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
 let stoneDraft,photoDraft,lastPerson=0;
-const sameLook=(a,b)=>['hat','shape','tint'].every(k=>a[k]===b[k])&&!!a.glasses===!!b.glasses;
-// Pebble shapes and colors a member can choose, as [name, index].
-const shapes=[['납작한 돌',0],['동그란 돌',7],['통통한 돌',3],['길쭉한 돌',1],['네모난 돌',8],['기울어진 돌',2]],tints=['크림','분홍','살구','꿀','민트','하늘','라벤더','회색','먹색'],lookTabs=[['shape','모양'],['tint','색'],['wear','소품']];
+const sameLook=(a,b)=>a.hat===b.hat&&['shape','rock'].every(k=>(a[k]||0)===(b[k]||0))&&!!a.glasses===!!b.glasses;
+// Pebble shapes and kinds of stone a member can choose, as [name, index].
+const shapes=[['납작한 돌',0],['동그란 돌',7],['통통한 돌',3],['길쭉한 돌',1],['네모난 돌',8],['기울어진 돌',2]],stones=['조약돌','현무암','화강암','대리석','사암','장미석영','옥','자수정','청금석'],lookTabs=[['shape','모양'],['rock','돌 종류'],['wear','소품']];
 let lookTab='shape';
 // Decorating works on a copy until it is saved. Every step can be undone and redone.
 const snap=()=>structuredClone({items:editor.items,roof:editor.roof,look:editor.look});
@@ -255,8 +257,8 @@ function editorUI(){
 }
 const worn=(l,h)=>h===GLASSES?!!l.glasses:h<0?l.hat<0&&!l.glasses:l.hat===h,
 wearList=l=>wearOrder.map(h=>'<button type="button" class="item" data-do="wear:'+h+'" aria-pressed="'+worn(l,h)+'">'+wearArt(h)+(h<0?'벗기':hatNames[h])+'</button>').join('');
-// One of the three pages: shape, color or wearables. Shape and color previews show the pebble as it is now.
-const lookList=l=>lookTab==='wear'?wearList(l):(lookTab==='shape'?shapes:tints.map((t,i)=>[t,i])).map(([t,n])=>'<button type="button" class="item" data-do="'+lookTab+':'+n+'" aria-pressed="'+((l[lookTab]??0)===n)+'"><span class="lookPic">'+flatPebble(0,{...l,hat:-1,glasses:false,[lookTab]:n})+'</span>'+t+'</button>').join(''),
+// One of the three pages: shape, stone or wearables. Shape and stone previews show the pebble as it is now.
+const lookList=l=>lookTab==='wear'?wearList(l):(lookTab==='shape'?shapes:stones.map((t,i)=>[t,i])).map(([t,n])=>'<button type="button" class="item" data-do="'+lookTab+':'+n+'" aria-pressed="'+((l[lookTab]??0)===n)+'"><span class="lookPic">'+flatPebble(0,{...l,hat:-1,glasses:false,[lookTab]:n})+'</span>'+t+'</button>').join(''),
 lookNav=()=>'<div class="lookNav">'+lookTabs.map(([k,t])=>'<button type="button" class="chipBtn" data-do="lookTab:'+k+'" aria-pressed="'+(k===lookTab)+'">'+t+'</button>').join('')+'</div>';
 function changeLook(l,h){if(h<0){l.hat=-1;l.glasses=false}else if(h===GLASSES)l.glasses=!l.glasses;else l.hat=l.hat===h?-1:h}
 function refreshEd(mesh=true){
@@ -990,7 +992,7 @@ function leave(){
 
 function dispatch(cmd){
  let [a,b]=cmd.split(':'),id=Number(b),p=users[who],o=selection,c=getChat();
- if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','tint','wear','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
+ if(editor&&!['saveEd','discard','quit','turn','remove','undo','redo','arrange','clearAll','edTab','lookTab','shape','rock','wear','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
  switch(a){
  case 'close':return close();
  case 'zoom':return zoomPhoto(id);
@@ -1006,7 +1008,7 @@ function dispatch(cmd){
  case 'item':if(performance.now()-pulledAt<350)return;return addProp(id);
  case 'edTab':editor.wear=!!id;editor.idx=-1;refreshEd();$('.rail').scrollLeft=0;return;
  case 'lookTab':lookTab=b;if(!editor)return dress();refreshEd(false);$('.rail').scrollLeft=0;return;
- case 'shape':case 'tint':if(!editor){stoneDraft.look[a]=id;return dress()}if((editor.look[a]??0)===id)return;undoPoint();editor.look[a]=id;return refreshEd();
+ case 'shape':case 'rock':if(!editor){stoneDraft.look[a]=id;return dress()}if((editor.look[a]??0)===id)return;undoPoint();editor.look[a]=id;return refreshEd();
  case 'wear':if(!editor){changeLook(stoneDraft.look,id);return dress()}undoPoint();changeLook(editor.look,id);return refreshEd();
  case 'undo':return timeTravel('past','future');
  case 'redo':return timeTravel('future','past');

@@ -260,12 +260,42 @@ const minerals=[
  [.69,.71,.63,0,.93,'#f5e4cb','#dba971'],
  [.68,.60,.54,-.03,.5,'#f5e4cb','#dba971']
 ]
-// Colors a member can pick: base tone, then veins and speckles.
-const dyes=[['#f5e4cb','#dba971'],['#e8b0aa','#f8e6da'],['#dd875d','#ffe5b5'],['#e3c169','#fff3cd'],['#a3cdb4','#eef9ec'],['#9dc0dc','#eef6fd'],['#b9a9d6','#f3edfb'],['#a3aba8','#dfe5df'],['#4c5263','#a9b3c0']];
 let eyeLine=0
+// Real stones, in order: basalt, granite, marble, sandstone, rose quartz, jade, amethyst, lapis lazuli.
+// Each paints one point of the surface from its position. Jade is also polished.
+const hash3=(x,y,z,n)=>{const v=sin(x*127.1+y*311.7+z*74.7+n*53.3)*43758.5453;return v-Math.floor(v)};
+// Distance to the nearest scattered grain, and a number that belongs to that grain.
+function grains(x,y,z,f){
+ x*=f;y*=f;z*=f;const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);let best=9,id=0;
+ for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){
+  const a=X+i,b=Y+j,c=Z+k,d=hypot(a+hash3(a,b,c,1)-x,b+hash3(a,b,c,2)-y,c+hash3(a,b,c,3)-z);
+  if(d<best){best=d;id=hash3(a,b,c,4)}
+ }
+ return [best,id]
+}
+const tint3=(a,b,u)=>a.map((v,i)=>mix(v,b[i],clamp(u,0,1))),wavy=(x,y,z)=>sin(x*4.1+z*2.3)*.5+sin(y*5.3-x*2.7)*.3+sin(z*6.1+y*3.1)*.2,
+crack=(v,w)=>max(0,1-abs(v)/w);
+const pits=[[-.62,.55,.56,.13],[-.3,.78,.55,.09],[.35,.74,.57,.12],[.66,.42,.62,.08],[.82,.12,.55,.12],[-.85,.1,.5,.1],[-.55,-.6,.58,.11],[.5,-.62,.6,.09],[.02,.62,.78,.07],[-.9,.3,-.2,.13],[.7,.4,-.6,.14],[0,.5,-.86,.13]];
+const rocks=[
+ null, // the soft pebble everyone starts with
+ [(x,y,z,g)=>{
+  // A few shallow dimples placed by hand, away from the face.
+  let c=tint3(rgb('#6b6f7a'),rgb('#7d818c'),.5+.6*wavy(x*1.3,y*1.3,z)),l=hypot(x,y,z)||1;
+  for(const [a,b,e,r] of pits){const d=hypot(x/l-a,y/l-b,z/l-e)/r;c=tint3(c,rgb('#53565f'),.8*clamp((1-d)*2.6,0,1));c=tint3(c,rgb('#9a9ea8'),.35*max(0,1-abs(d-1.12)*7)*(y/l<b?1:.2))}
+  return c}],
+ [(x,y,z,g)=>{
+  const [d,id]=grains(x,y,z,6.4),face=clamp(1.25-hypot(x/.42,(y+.05)/.24),0,1)*(z>0?1:0),dot=id<.13?rgb('#a3a6ae'):id<.27?rgb('#e6bfb2'):id<.45?rgb('#ffffff'):null,c=tint3(rgb('#dedbd7'),rgb('#ebe7e2'),.5+.6*wavy(x,y,z));
+  return dot?tint3(c,dot,clamp((.25-d)*9,0,.85)*(1-min(1,face*2))):c}],
+ [(x,y,z,g)=>{const w=wavy(x,y,z),v=x*.8+y*1.1+w*.42;return tint3(tint3(rgb('#f7f4ef'),rgb('#dfdedf'),.5+.5*w),rgb('#8d929d'),max(crack(v-.12,.045),.7*crack(v+.47,.03),.45*crack(y-x*.6+w*.3+.1,.028)))}],
+ [(x,y,z,g)=>{const v=(y+wavy(x,0,z)*.07)*15+x*1.6,b=.5+.5*sin(v),q=.5+.5*sin(v*.37+1);return tint3(tint3(rgb('#efc990'),rgb('#d89a62'),b*.85),rgb('#c06f4a'),q>.72?(q-.72)*2.6:0)}],
+ [(x,y,z,g)=>{const w=wavy(x*1.2,y*1.2,z),v=x*.7-y+w*.5;return tint3(tint3(rgb('#f0b3b4'),rgb('#fbdcd8'),.5+.6*w),rgb('#fff4f0'),max(.9*crack(v,.05),.6*crack(v-.5,.035)))}],
+ [(x,y,z,g)=>{const v=y*1.5+x*.75+.16*sin(x*3.1+z*2)+.07*sin(x*7+y*3);return tint3(tint3(rgb('#a3dfc0'),rgb('#6fc79d'),.5+.55*sin(v*2.3+.4)),rgb('#e3f7e8'),max(.55*crack(v-.62,.13),.32*crack(v+.42,.1)))},true],
+ [(x,y,z,g)=>{const v=y*1.2-x*.6+.12*sin(x*3.4+z*2);return tint3(tint3(rgb('#9f80d2'),rgb('#d9c6f3'),.5+.62*sin(v*2.1+.7)),rgb('#f5eefd'),max(.75*crack(v-.42,.05),.45*crack(v-.55,.025)))}],
+ [(x,y,z,g)=>{const w=wavy(x,y,z),[d,id]=grains(x,y,z,13);let c=tint3(rgb('#2f5fae'),rgb('#4a83cf'),.5+.6*w);c=tint3(c,rgb('#dbe8f7'),.65*crack(x*.7+y+w*.4-.1,.05));return id>.86?tint3(c,rgb('#f3cd6b'),clamp((.45-d)*7,0,1)):c}]
+];
 // Shape and color follow the member unless they picked their own.
-function pebble(who,{hat,glasses,shape,tint},sad=false){
- const i=shape??who,[rx,h,rz,lean,p]=minerals[i],[color,accent]=dyes[tint]||minerals[who].slice(5),tone=rgb(color),vein=rgb(accent)
+function pebble(who,{hat,glasses,shape,rock},sad=false){
+ const i=shape??who,[rx,h,rz,lean,p]=minerals[i],[color,accent]=minerals[who].slice(5),tone=rgb(color),vein=rgb(accent)
  const signed=x=>Math.sign(x)*pow(abs(x),p),cap=hat===4,rollHat=[-.04,-.11,.106,.07,-.06,.06,-.05,0,-.04][i]
  const center=h*.978+.022,faceY=i===1?-.05:-.095
  const noise=(a,b)=>sin(a*3+b*6.1+i)*.5+sin(a*5-b*3)*.28+sin(2*a+3*b)*.22
@@ -278,8 +308,8 @@ function pebble(who,{hat,glasses,shape,tint},sad=false){
  const slant=-.35
  group([0,center,0],tilt(slant),()=>{
   const gap=i===1?.181:.217,ox=.149,oy=.15
-  const rockTag=mat;mat=1.03125
-  grid(75,116,(u,v)=>{
+  const rockTag=mat;mat=rocks[rock]?.[1]?1.171875:1.03125
+  grid(rock?140:75,rock?216:116,(u,v)=>{
    let a=u*TAU,t=signed(sin((v-.5)*PI))
    if(cap)t=min(t,seam(a)+.025)
    const [x,y,z]=crossPt(a,t),nx=cos(a),nz=sin(a)
@@ -304,7 +334,8 @@ function pebble(who,{hat,glasses,shape,tint},sad=false){
     const shrink=mix(1,min(1,hat===3?.479/max(.001,hypot(X,z)):(hat===1?.902:.946)/max(.001,rad)),w)
     X*=shrink;uZ*=shrink;uX=lean*.82+X*c-Y*s
    }
-   vtx([uX,y,uZ-.027*inset],n,tone.map((c,k)=>clamp(mix(c,vein[k],m)+grain,0,1)*contact*shade))
+   const real=rocks[rock]?.[0](x,y,z,g);
+   vtx([uX,y,uZ-.027*inset],n,real?real.map(c=>clamp(c+(rocks[rock][1]?0:.022*speck),0,1)*contact*shade):tone.map((c,k)=>clamp(mix(c,vein[k],m)+grain,0,1)*contact*shade))
   })
   mat=rockTag
   // Measure each stone surface independently. The lip, glaze and pupil share the same curved seat.
@@ -418,7 +449,7 @@ function pebble(who,{hat,glasses,shape,tint},sad=false){
     tube('#448027',[0,-.038,0],[.016,.224,0],.046,.031)
     group([.016,.19,0],0,()=>{leafBlade(-1,.472,'#96ce35');leafBlade(1,.51,'#56b638')})
    }else if(hat===1){
-    const w=rx*.988,b=rz*1.058
+    const roomy=i===8?1.1:1,w=rx*.988*roomy,b=rz*1.058*roomy
     const crown=(a,u,f=1)=>[w*f*cos(a)*cos(u*PI*.5),-.143+.486*sin(u*PI*.5),b*f*sin(a)*cos(u*PI*.5)]
     grid(19,72,(v,u)=>{
      const a=v*TAU
@@ -745,7 +776,7 @@ function furnish(items){
  heroEye=statue(person,1.09)
 }
 // Pebbles are detailed, so shape each look once and stamp it wherever it stands.
-const carved=new Map(),lookKey=({id,look:l})=>[id,l.hat,!!l.glasses,l.shape??id,l.tint??''].join('/');
+const carved=new Map(),lookKey=({id,look:l})=>[id,l.hat,!!l.glasses,l.shape??id,l.rock||0].join('/');
 function carve(p,sad=false){
  const key=lookKey(p)+'/'+sad;
  if(!carved.has(key)){
@@ -927,6 +958,15 @@ void main(){
     base=base*vec3(1.04,1.02,.97)+.054*grain*detail;
     base+=.022*detail*sin(surf.x*292.)*cos(surf.y*231.);
    }
+  }
+  // Polished stone: a clear glow from within, a soft window light and a bright rim.
+  if(mode>1.16&&mode<1.19){
+   float rim=pow(1.-clamp(dot(n,cam),0.,1.),2.2);
+   base=mix(base,col*1.03,.3);
+   base+=vec3(.05,.10,.08)*rim+col*.07*smoothstep(.2,-.8,n.y);
+   vec3 h1=normalize(cam+sun),h2=normalize(cam+normalize(vec3(.75,.55,.6)));
+   base+=.46*smoothstep(.972,.996,dot(n,h1))*vis+.12*pow(max(0.,dot(n,h1)),20.);
+   base+=.06*smoothstep(.95,.995,dot(n,h2));
   }
   if(mode>1.205&&mode<1.29){
    float glaze=pow(max(0.,dot(n,normalize(cam+sun))),36.);
@@ -1303,7 +1343,7 @@ function cpuDraw(){
 // The island fallback and profile reveal share geometry, lighting and depth tests.
 function raster(canvas,v,I,len,basisNow,k,cx,cy,scale,yaw,hero){
  const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- let image=ctx.createImageData(w,h),pixels=image.data,points=new Float32Array(v.length/2),zbuf=new Float32Array(w*h).fill(-1e5);
+ let image=ctx.createImageData(w,h),pixels=image.data,points=new Float32Array(v.length/2),shine=new Float32Array(v.length/10),zbuf=new Float32Array(w*h).fill(-1e5);
  for(let i=0,j=0;i<v.length;i+=10,j+=5){
  let x=v[i],y=v[i+1],z=v[i+2],tag=v[i+9],nx=v[i+3],ny=v[i+4],nz=v[i+5];
  if(tag===3){let [a,zc,ang]=moorings[isle],b=0;[x,y,z]=[x*cos(ang)+z*sin(ang)+a,y+b,-x*sin(ang)+z*cos(ang)+zc]}
@@ -1312,6 +1352,7 @@ function raster(canvas,v,I,len,basisNow,k,cx,cy,scale,yaw,hero){
  let l=.744+.128*ny+.238*max(0,-nx*.466+ny*.82+nz*.32);
  for(let d=0;d<3;d++){let b=basisNow[d],n=x*b[0]+y*b[1]+z*b[2];points[j+d]=d==2?n:(d?cy-k*n:cx+k*n)*scale}
  points[j+3]=l;points[j+4]=i;
+ if(tag===1.171875){const f=nx*basisNow[2][0]+ny*basisNow[2][1]+nz*basisNow[2][2],q=clamp((nx*-.33+ny*.66+nz*.68-.965)/.03,0,1);points[j+3]=l*1.02+.05*max(0,1-f);shine[j/5]=.75*q*q*(3-2*q)}
  }
  for(let t=0;t<len;t+=3){
  let a=I[t]*5,b=I[t+1]*5,c=I[t+2]*5,p=points,x=p[a],y=p[a+1],x1=p[b],y1=p[b+1],x2=p[c],y2=p[c+1],left=max(0,Math.ceil(min(x,x1,x2))),right=min(w-1,max(x,x1,x2)),bottom=min(h-1,max(y,y1,y2)),up=max(0,Math.ceil(min(y,y1,y2)));
@@ -1319,8 +1360,8 @@ function raster(canvas,v,I,len,basisNow,k,cx,cy,scale,yaw,hero){
  for(let j=up;j<=bottom;j++)for(let i=left;i<=right;i++){
  let r=((y1-y2)*(i-x2)+(x2-x1)*(j-y2))/d,s=((y2-y)*(i-x2)+(x-x2)*(j-y2))/d,u=1-r-s;if(r<-.0001||s<-.0001||u<-.0001)continue;
  let m=j*w+i,depth=r*p[a+2]+s*p[b+2]+u*p[c+2];if(depth<zbuf[m])continue;zbuf[m]=depth;
- let light=(r*p[a+3]+s*p[b+3]+u*p[c+3])*255;
- for(let e=0;e<3;e++)pixels[m*4+e]=(v[p[a+4]+6+e]*r+v[p[b+4]+6+e]*s+v[p[c+4]+6+e]*u)*light+6;
+ let light=(r*p[a+3]+s*p[b+3]+u*p[c+3])*255,gleam=(r*shine[a/5]+s*shine[b/5]+u*shine[c/5])*255;
+ for(let e=0;e<3;e++)pixels[m*4+e]=(v[p[a+4]+6+e]*r+v[p[b+4]+6+e]*s+v[p[c+4]+6+e]*u)*light+6+gleam;
  pixels[m*4+3]=255
  }}
  ctx.putImageData(image,0,0)
