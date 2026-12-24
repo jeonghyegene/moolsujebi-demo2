@@ -679,7 +679,7 @@ function watchReplies(){
 function skipTrail(n){
  let x=16,path='M16 34',rings='';const hops=Math.max(3,n||5);let step=(218-x)/((1-.84**hops)/(1-.84)),y=48;
  for(let i=0;i<hops;i++){const s=step*.84**i;path+=(i?'q':'Q')+(i?s/2+' '+-s*.95+' '+s+' 0':(x+s*.6)+' 26 '+(x+s)+' '+y);x+=s;rings+='<ellipse cx="'+x+'" cy="'+(y+2)+'" rx="'+(5+s*.2)+'" ry="'+(2+s*.055)+'"/>'}
- return '<svg class="skipTrail" viewBox="0 0 240 66" fill="none" aria-hidden="true"><g stroke="var(--brand)" stroke-width="2" opacity=".45">'+rings+'</g><path d="'+path+'" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 7"/><path transform="translate('+(x-10)+' '+(y-16)+')" d="M10 16.5C5.2 14.6.8 11 .8 6.4.8 3.2 3 1 5.7 1 7.5 1 9.1 1.9 10 3.4 10.9 1.9 12.5 1 14.3 1 17 1 19.2 3.2 19.2 6.4 19.2 11 14.8 14.6 10 16.5Z" fill="#ff7b89" stroke="#ff7b89" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+ return '<svg class="skipTrail" viewBox="0 0 240 66" fill="none" aria-hidden="true"><g stroke="var(--brand)" stroke-width="2" opacity=".45">'+rings+'</g><path d="'+path+'" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 7"/><path transform="translate('+(x-10)+' '+(y-16)+')" d="M10 16.5C5.2 14.6.8 11 .8 6.4.8 3.2 3 1 5.7 1 7.5 1 9.1 1.9 10 3.4 10.9 1.9 12.5 1 14.3 1 17 1 19.2 3.2 19.2 6.4 19.2 11 14.8 14.6 10 16.5Z" fill="#fc5561" stroke="#fc5561" stroke-width="1.5" stroke-linejoin="round"/></svg>'
 }
 function thrown(t){
  if(!t)return;

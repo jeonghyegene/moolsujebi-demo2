@@ -1026,7 +1026,7 @@ vec3 stone(int k,vec3 p){
   else{t=p.y/.6;c=mix(vec3(.91,.69,.667),vec3(.973,.902,.855),.64*vein(t+.5*p.x+.2*m+.1,.1)+.36*vein(t+.5*p.x+.15*m-.3,.04));}
   return c*(1.+.14*fine+.05*m)+.035*dust;
  }
- if(k==15)return mix(vec3(1.,.47,.54),vec3(1.,.6,.63),clamp(.5+.55*w+.9*m,0.,1.))*(1.+.13*fine)+.05*dust;
+ if(k==15)return mix(vec3(.98,.27,.33),vec3(1.,.38,.41),clamp(.5+.55*w+.9*m,0.,1.))*(1.+.13*fine)+.05*dust;
  if(k==7){
   c=mix(vec3(.42,.435,.478),vec3(.49,.506,.549),clamp(.5+.6*wavy(p*1.3),0.,1.))*(1.+.2*fine);
   vec3 r=normalize(p);
@@ -1306,7 +1306,7 @@ function startThrow(p,fn,back=false){
  parts.rain=part(()=>group([0,0,0],0,()=>ball('#ffffff',0,0,0,.042,.19,.042,6),1,1));
  parts.stone=part(()=>group([0,0,0],0,()=>{
   // It leans toward the viewer, so the heart is seen from the front.
-  group([0,.22,0],tilt(.62),()=>heart('#ff7486',.54,1),1,stoneTag(15))
+  group([0,.22,0],tilt(.62),()=>heart('#fc5561',.54,1),1,stoneTag(15))
  },1,1));
  parts.drop=part(()=>group([0,0,0],0,()=>ball('#effdff',0,0,0,.085,.085,.085,6),1,1));
  mat=0;sendMesh();
