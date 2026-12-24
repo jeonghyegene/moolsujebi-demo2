@@ -638,4 +638,4 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .outing .kind.wish{background:white;color:#33475c}
 .outing .kind.wish.done{background:#33475c;color:white}
 /* A hairline of white keeps the filled badges clear of dark photos. */
-.outing .kind.done{box-shadow:0 0 0 1.5px #ffffffe0}
+.outing .kind.done{box-shadow:0 0 0 1px #ffffff66}
