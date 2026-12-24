@@ -66,7 +66,7 @@ const placements=[
  [[0,2.4,1.1,-.35],[6,-1.6,1.7,.15],[8,-2.75,1.05,.3],[3,1.9,2.25,0],[5,3.3,.15,0]]
 ],layout=i=>placements[i>6?i-1:i].map(o=>[...o]);
 let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000},{pid:2,skips:6,at:Date.now()-7200000}]};
-let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStorage.getItem('mul.v4'))||{})}catch{}
+let state=structuredClone(initial);try{Object.assign(state,JSON.parse((localStorage.getItem('mul.v4')||'null').replace(/(\d+)월 (\d+)일 \((.)\)/g,(_,m,d,w)=>m.padStart(2,'0')+'/'+d.padStart(2,'0')+'('+w+')'))||{})}catch{}
 // Bring over islands and pebbles saved before the new props.
 (()=>{
  const m=state.me,old={flowers:3,tree:1,bench:0,art:8,coffee:2,pine:1,parasol:5,music:7,picnic:4,mail:6,light:LAMP};
@@ -841,7 +841,7 @@ function turnStone(){
  sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true,true)+(canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+btn('섬으로 돌아가기','close','quiet'))
 }
 
-const today=new Date(),dates=Array.from({length:14},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i)),weekday=d=>'일월화수목금토'[d.getDay()],day=i=>{let d=dates[i]||today;return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+weekday(d)+')'},weekend=i=>[0,6].includes(dates[i].getDay()),nextDay=n=>dates.findIndex((d,i)=>d.getDay()===n&&i>0);
+const two=n=>String(n).padStart(2,'0'),today=new Date(),dates=Array.from({length:14},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i)),weekday=d=>'일월화수목금토'[d.getDay()],day=i=>{let d=dates[i]||today;return two(d.getMonth()+1)+'/'+two(d.getDate())+'('+weekday(d)+')'},weekend=i=>[0,6].includes(dates[i].getDay()),nextDay=n=>dates.findIndex((d,i)=>d.getDay()===n&&i>0);
 // What members write is how they would say it to one person. gu is the district, cats the shelves it sits on.
 let trips=[
 {title:'성수에서 작은 전시 보고 커피 한 잔',area:'성수동',gu:'성동구',tag:'전시',cats:['art','cafe'],host:1,date:nextDay(3),time:'14:00',duration:'1시간',mood:'잠깐 가볍게',cost:'25,000원',pic:'t0',say:'전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.',desc:'한 바퀴는 각자 보고, 한 바퀴는 같이 봐요. 나와서 근처 카페로 가요.'},
@@ -884,8 +884,7 @@ const dayOf=o=>dates[o.date]?.getDay(),timeFits=o=>state.days.includes(o.date)||
  score=o=>(catsOf(o).some(c=>myCats().includes(c))?5:0)+(o.gu===me.area?1:0)+(o.official?0:sameTags(o).length*.5+(timeFits(o)?2:0)),
  ranked=list=>list.map((o,i)=>[o,score(o),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(a=>a[0]),
  sorted=list=>sorting===1?[...list].sort((a,b)=>b.id-a.id):sorting===2?[...list].sort((a,b)=>a.date-b.date||a.time.localeCompare(b.time)):shelf==='all'?list:ranked(list);
-const brief=t=>t.replace(/(\d+)월 (\d+)일 \((.)\)/,'$1/$2($3)'),clock=t=>{const h=Number(t.slice(0,2)),m=Number(t.slice(3));return (h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m?' '+m+'분':'')},
- spoken=o=>o.official?tripTime(o):(o.dateText||day(o.date))+' '+clock(o.time),crowdOf=o=>o.team?'친구와 2:2':'둘이서 1:1',sayOf=o=>o.say||o.desc||o.title,catLabel=o=>catName(catsOf(o)[0])||o.tag,
+const spoken=o=>o.official?tripTime(o):(o.dateText||day(o.date))+' '+o.time,crowdOf=o=>o.team?'친구와 2:2':'둘이서 1:1',sayOf=o=>o.say||o.desc||o.title,catLabel=o=>catName(catsOf(o)[0])||o.tag,
  likedTrips=()=>catalog().filter(o=>!o.mine&&state.liked.includes(o.id)),listed=()=>catalog().filter(o=>!o.mine&&!talking(o)),
  likeBtn=(o,cl='')=>ib('Heart','like:'+o.id,state.liked.includes(o.id)?'찜 취소':'찜하기','icon like '+cl+(state.liked.includes(o.id)?' liked':''));
 // One green tag at most: the time if it suits me, otherwise what we both like.
@@ -910,18 +909,18 @@ function askCard(o){
 // The outings have their own bar at the bottom. The inbox is the same round button, in the same corner, as everywhere else.
 function tabBar(){
  const here=k=>feedView===k||k==='browse'&&feedView==='wish';
- return '<div class="feedDock tabBar" role="navigation" aria-label="나들이 메뉴">'+[['House','나의 섬','go:island'],['Compass','나들이','feedView:browse','browse'],['SquarePen','올리기','newTrip'],['CalendarDays','내 나들이','feedView:mine','mine']].map(([i,t,c,k])=>'<button type="button" data-do="'+c+'" class="'+(k&&here(k)?'current':'')+(k==='mine'&&tripNews()?' hasNews':'')+'"'+(k&&here(k)?' aria-current="page"':'')+'>'+icon(i,23)+t+'</button>').join('')+'</div>'
+ return '<div class="feedDock tabBar" role="navigation" aria-label="나들이 메뉴">'+[['House','나의 섬','go:island'],['Compass','나들이','feedView:browse','browse'],['SquarePen','올리기','newTrip'],['CalendarDays','내 나들이','feedView:mine','mine'],['Heart','찜','feedView:liked','liked']].map(([i,t,c,k])=>'<button type="button" data-do="'+c+'" class="'+(k&&here(k)?'current':'')+(k==='mine'&&tripNews()?' hasNews':'')+'"'+(k&&here(k)?' aria-current="page"':'')+'>'+icon(i,23)+t+'</button>').join('')+'</div>'
 }
 function feed(){
  const keep=['.shelves','.wishRow'].map(q=>[q,$('#page '+q)?.scrollLeft||0]);
- const [name,line]={mine:['내 나들이','신청한 나들이와 내가 건넨 제안을 모았어요.'],wish:['가고 싶은 곳','같은 날 가고 싶은 사람을 만나보세요.'],liked:['찜','눈여겨본 나들이를 다시 만나보세요.'],browse:['나들이','쉬는 날, 누구와 무엇을 해볼까요?']}[feedView];
+ const [name,line]={mine:['내 나들이','신청한 나들이와 내가 올린 나들이를 모았어요.'],wish:['가고 싶은 곳','같은 날 가고 싶은 사람을 만나보세요.'],liked:['찜','눈여겨본 나들이를 다시 만나보세요.'],browse:['나들이','쉬는 날, 누구와 무엇을 해볼까요?']}[feedView];
  const set=(on,i,t,c,label)=>'<button type="button" data-do="'+c+'" class="'+(on?'on':'')+'"'+(label?' aria-label="'+label+'"':'')+'>'+i+t+'</button>',ds=state.days.length;
- const tools=feedView==='browse'?'<div class="feedTools">'+set(state.area!=='서울 전체',icon('MapPin',16),state.area+icon('ChevronDown',14),'pickArea')+set(ds,icon('CalendarDays',16),ds===1?brief(day(state.days[0])):ds?ds+'일':'날짜','prefs')+set(crowd||mood||state.prefAge!=='전체',icon('SlidersHorizontal',19),'','pickMore','필터')+set(false,icon('Heart',19),likedTrips().length?'<b>'+likedTrips().length+'</b>':'','feedView:liked','찜한 나들이')+'</div>':'';
+ const tools=feedView==='browse'?'<div class="feedTools">'+set(state.area!=='서울 전체',icon('MapPin',16),state.area+icon('ChevronDown',14),'pickArea')+set(ds,icon('CalendarDays',16),ds===1?day(state.days[0]):ds?ds+'일':'날짜','prefs')+set(crowd||mood||state.prefAge!=='전체',icon('SlidersHorizontal',19),'<span class="wideOnly">필터</span>','pickMore','필터')+'</div>':'';
  const put=html=>{$('#page').innerHTML='<div class="wrap feedWrap"><div class="feedHead"><div><h1>'+name+'</h1>'+tools+'</div><p>'+line+'</p></div>'+html+'</div>'+tabBar();for(const [q,x] of keep){const el=$('#page '+q);if(el)el.scrollLeft=x}};
  if(feedView==='mine')return put('<div class="myTrips">'+myTrips()+'</div>');
  // My own proposals live in my outings, and so does an outing once the two of us have started talking.
  if(feedView==='wish')return put('<div class="wishGrid">'+ranked(listed().filter(o=>o.official)).map(wishCard).join('')+'</div>');
- if(feedView==='liked')return put('<div class="myTrips">'+(likedTrips().map(o=>mailRow(photo(o.pic,'mailPic'),esc(o.title),(o.official?'가고 싶어요':brief(spoken(o)))+' · '+esc(o.area)+'</small><small>'+(o.official?interested(o).length+'명이 가고 싶어 해요':esc(users[o.host].name)+'님'),'','trip:'+o.id)).join('')||empty('마음에 드는 나들이에 하트를 눌러보세요.','나들이 둘러보기','feedView:browse'))+'</div>');
+ if(feedView==='liked')return put('<div class="myTrips">'+(likedTrips().map(o=>mailRow(photo(o.pic,'mailPic'),esc(o.title),(o.official?'가고 싶어요':spoken(o))+' · '+esc(o.area)+'</small><small>'+(o.official?interested(o).length+'명이 가고 싶어 해요':esc(users[o.host].name)+'님'),'','trip:'+o.id)).join('')||empty('마음에 드는 나들이에 하트를 눌러보세요.','나들이 둘러보기','feedView:browse'))+'</div>');
  const wishes=ranked(listed().filter(o=>o.official&&fits(o)&&onShelf(o))),asks=sorted(listed().filter(o=>!o.official&&fits(o)&&onShelf(o)));
  put('<div class="shelves" role="group" aria-label="취향">'+[['','내 취향','Sparkles'],['all','전체','LayoutGrid'],...cats].map(([k,t,i])=>'<button type="button" data-do="shelf:'+k+'" aria-pressed="'+(shelf===k)+'">'+icon(i,16)+t+'</button>').join('')+'</div>'+
   (wishes.length?'<section class="wishes"><div class="secHead"><h2>요즘 돌멩이들이 가고 싶은 곳</h2>'+btn('전체보기'+icon('ChevronRight',15),'feedView:wish','more')+'</div><div class="wishRow">'+wishes.map(wishCard).join('')+'</div></section>':'')+
@@ -1307,7 +1306,7 @@ const mailRow=(pic,title,note,end,cmd,dot=false)=>btn(pic+'<span class="grow"><s
  mailPart=(title,rows,none='',side='')=>'<section class="mailPart"><div class="spread"><h3>'+title+'</h3>'+(side?'<small>'+side+'</small>':'')+'</div>'+(rows.join('')||calm(none,true))+'</section>',
  nameAge=p=>esc(p.name)+' · '+p.age+'세';
 const daysLeft=c=>{const t=c.date||(!c.trip||c.trip.official?'':tripTime(c.trip)),i=t?dates.findIndex((_,i)=>t.startsWith(day(i))):-1;return i<0?null:i};
-const tripDay=c=>(c.date||(c.trip&&!c.trip.official?tripTime(c.trip):'')).replace(/ \([^)]*\).*/,'');
+const tripDay=c=>(c.date||(c.trip&&!c.trip.official?tripTime(c.trip):'')).replace(/ \d+:\d+$/,'');
 // The room opens on what is new, then on the closest outing still ahead.
 const mainPlan=all=>[...all].sort((a,b)=>!!b.fresh-!!a.fresh||(a.stage>=3)-(b.stage>=3)||(daysLeft(a)??90)-(daysLeft(b)??90))[0],
  plansLeft=c=>mates(c).filter(m=>m!==c&&m.stage<3).length;
@@ -1323,9 +1322,9 @@ function mailAct(){
 }
 // Three plain groups: what I applied to, what I posted, where I have been. An agreed one stays in its group.
 function myTrips(){
- const type=o=>(o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이'),brief=t=>t.replace(/(\d+)월 (\d+)일 \((.)\)/,'$1/$2($3)'),
+ const type=o=>(o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이'),
   // The kind and the day share one line; who it is with sits next to the status.
-  lines=(o,t,note)=>type(o)+(t?' · '+brief(t):'')+'</small><small>'+note,who=c=>esc(users[c.pid].name)+'님과 함께',when=(o,c)=>c?.date?esc(c.date):o.official?'날짜 정하는 중':tripTime(o),
+  lines=(o,t,note)=>type(o)+(t?' · '+t:'')+'</small><small>'+note,who=c=>esc(users[c.pid].name)+'님과 함께',when=(o,c)=>c?.date?esc(c.date):o.official?'날짜 정하는 중':tripTime(o),
   over=o=>state.chats.some(c=>c.trip?.id===o.id&&c.stage>=3),
   agreed=(o,c)=>mailRow(photo(o.pic,'mailPic'),esc(o.title),lines(o,when(o,c),who(c)),mark('수락됐어요','on'),'trip:'+o.id,justAccepted(c)),
   order=o=>{const c=chatOf(o);return c?daysLeft(c)??90:100};
@@ -1340,7 +1339,7 @@ function myTrips(){
   return mailRow(photo(o.pic,'mailPic'),esc(o.title),lines(o,tripTime(o),ids.length+(o.team?'팀이':'명이')+' 신청했어요'),mark('확인하기','on'),'applicants:'+o.id,newApplicants(o))
  });
  return mailPart('신청한 나들이',applied,'마음에 드는 나들이에 신청해 보세요.')+mailPart('내가 올린 나들이',posted,'함께하고 싶은 나들이를 올려 보세요.')+
-  (been().length?mailPart('다녀온 나들이',been().map(c=>mailRow(c.trip?photo(c.trip.pic,'mailPic'):avatar(users[c.pid],50),esc(c.trip?.title||'우리의 첫 나들이'),c.trip?lines(c.trip,esc((c.date||'').replace(/ \d+:\d+$/,'')),who(c)):esc(brief(tripDay(c)))+'</small><small>'+who(c),c.left?' ':'',c.left?'':'room:'+c.id))):'')
+  (been().length?mailPart('다녀온 나들이',been().map(c=>mailRow(c.trip?photo(c.trip.pic,'mailPic'):avatar(users[c.pid],50),esc(c.trip?.title||'우리의 첫 나들이'),c.trip?lines(c.trip,esc((c.date||'').replace(/ \d+:\d+$/,'')),who(c)):esc(tripDay(c))+'</small><small>'+who(c),c.left?' ':'',c.left?'':'room:'+c.id))):'')
 }
 // Stones that reached my beach. A new one first skips in, once, the next time I am home with nothing else going on.
 const waitingStones=()=>gifts().filter(r=>!r.back),landedStones=()=>waitingStones().filter(r=>r.landed);
@@ -1498,7 +1497,7 @@ const guideFlows=[
   ['inbox','대화함','보낸 물수제비와 받은 물수제비를 여기서 봐요. 서로 던지면 대화가 열려요.']]]
 ];
 function guide(){
- sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=6" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
+ sheet('섬 조작 방법',guideFlows.map(([name,steps])=>'<section class="guideFlow"><h2>'+name+'</h2><ol class="guide">'+steps.map(([pic,t,d],i)=>'<li><img src="guide/'+pic+'.webp?v=7" width="720" height="327" alt=""><h3>'+(steps.length>1?'<span>'+(i+1)+'</span>':'')+t+'</h3><p>'+d+'</p></li>').join('')+'</ol></section>').join('')+
   '<div class="surface guideMove"><b>섬 움직이기</b><p>한 손가락으로 돌리고, 두 손가락으로 확대해요. 빈 땅을 누르면 돌멩이가 따라가요.</p>'+btn('처음 시점으로','origin','secondary sm','LocateFixed')+'</div>'+btn('닫기','close','quiet'))
 }
 function roomMenu(){
