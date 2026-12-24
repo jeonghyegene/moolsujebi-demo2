@@ -597,18 +597,18 @@ function editProfile(){
 // Two ways to say something in passing. A note is a rule worth knowing before going on, so it gets the box.
 // An aside is only good to know, and stays plain text.
 const note=(i,t,more='')=>'<div class="note">'+icon(i,18)+'<p><b>'+t+'</b>'+more+'</p></div>',aside=t=>'<p class="aside">'+t+'</p>';
+const outingLine=o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'<small>'+(o.official?esc(o.area)+' · '+interested(o).length+'명이 가고 싶어 해요':(o.team?'2:2':'1:1')+' 나들이 · '+tripTime(o))+'</small></span>'+icon('ChevronRight',18),'theirTrip:'+o.id,'wide option');
 function aboutPerson(p,face,outings=false){
  const common=p.tags.filter(t=>me.tags.includes(t)),open=outings?catalog().filter(o=>!talking(o)&&!state.withdraw.includes(o.id)):[],
-  posted=open.filter(o=>!o.official&&!o.mine&&o.host===p.id),wants=open.filter(o=>o.official&&interested(o).includes(p.id)).slice(0,2),
-  line=(o,t)=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'<small>'+t+'</small></span>'+icon('ChevronRight',18),'theirTrip:'+o.id,'wide option');
+  posted=open.filter(o=>!o.official&&!o.mine&&o.host===p.id),wants=open.filter(o=>o.official&&interested(o).includes(p.id)).slice(0,2);
  return '<div class="about">'+(face?portrait(p,true):'<div class="aboutStone">'+avatar(p,96)+'</div>')+
   '<div class="center"><h2>'+nameAge(p)+'</h2><small>서울 '+esc(p.area)+'</small><p class="quote said">“'+esc(p.bio)+'”</p>'+tags(p.tags)+'</div>'+
   // What this person is asking for comes right after who they are.
-  (posted.length?'<section><h3>'+esc(p.name)+'님이 올린 나들이</h3>'+posted.map(o=>line(o,(o.team?'2:2':'1:1')+' 나들이 · '+tripTime(o))).join('')+'</section>':'')+
+  (posted.length?'<section><h3>'+esc(p.name)+'님이 올린 나들이</h3>'+posted.map(outingLine).join('')+'</section>':'')+
   '<section><h3>요즘 일상</h3>'+photo(p.photo)+'<p>'+esc(p.story)+'</p></section>'+
   (p===me?'':'<section><h3>우리의 공통점</h3>'+(common.length||overlap(p.id).length?'<div class="tags sameTags">'+common.map(tasteChip).join('')+(overlap(p.id).length?'<span class="chip">'+icon('CalendarCheck',15)+'겹치는 날도 있어요</span>':'')+'</div>':aside('서로 다른 취향을 발견해 보세요.'))+'</section>')+
   '<section><h3>요즘 빠진 것</h3><div class="aboutSong">'+icon('Music2',20)+'<span>'+esc(p.obs)+'</span></div></section>'+
-  (wants.length?'<section><h3>가고 싶어 하는 곳</h3>'+wants.map(o=>line(o,esc(o.area)+' · '+interested(o).length+'명이 가고 싶어 해요')).join('')+'</section>':'')+'</div>'
+  (wants.length?'<section><h3>가고 싶어 하는 곳</h3>'+wants.map(outingLine).join('')+'</section>':'')+'</div>'
 }
 function profile(){
  if(who){
@@ -616,8 +616,8 @@ function profile(){
   const p=users[who];
   return sheet(esc(p.name)+'의 섬',aboutPerson(p,false,true)+btn(state.bag.includes(who)?'즐겨찾기에서 빼기':'즐겨찾기에 추가','bookmark','secondary','Star'))
  }
- let p=me,wants=trips.filter(o=>p.tags.includes(o.tag)&&!state.blocked.includes(o.host)).slice(0,2);
- sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p class="quote">“'+esc(p.bio)+'”</p>'+tags(p.tags)+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><h3>취향에 맞는 나들이</h3><div>'+wants.map(o=>btn(photo(o.pic,'mini')+'<span class="grow">'+esc(o.title)+'</span>'+icon('ChevronRight',18),'trip:'+o.id,'wide option')).join('')+(!wants.length?btn('나들이 둘러보기','go:feed','secondary full'):'')+'</div>'+btn('프로필 수정','editProfile','secondary','Pencil'))
+ const p=me,wants=trips.filter(o=>o.official&&(state.joined[o.id]||state.liked.includes(o.id))&&!state.withdraw.includes(o.id));
+ sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p class="quote">“'+esc(p.bio)+'”</p>'+tags(p.tags)+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><section class="mineList"><h3>내가 올린 나들이</h3>'+ownTrips().map(outingLine).join('')+'</section><section class="mineList"><h3>가고 싶어 하는 곳</h3>'+(wants.map(outingLine).join('')||aside('나들이에서 마음에 드는 곳을 찜하면 여기에 모여요.')+btn('가고 싶은 곳 둘러보기','myWishes','softBtn'))+'</section>'+btn('프로필 수정','editProfile','secondary','Pencil'))
 }
 function rewards(){
  readNews('box');
@@ -886,7 +886,7 @@ overlap=(id,ds=state.days)=>available(id).filter(i=>!ds.length||ds.includes(i)),
 canSee=o=>o.mine||(!state.blocked.includes(o.host)&&(!o.team||!state.blocked.includes(2))),
 catalog=()=>[...state.posts,...trips].filter(canSee),findTrip=id=>Number(id)===sampleTrip.id?sampleTrip:catalog().find(o=>o.id==id),
 tripTime=o=>o.official?officialTime(o):(o.dateText||day(o.date))+' '+o.time,
-kind=o=>o.sample?'내가 올린 나들이 · 체험용':o.mine?'내가 올린 나들이':o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이',
+kind=o=>o.mine?'내가 올린 나들이':o.official?'가고 싶어요':(o.team?'2:2':'1:1')+' 나들이',
 mutate=(a,x)=>{let i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1)};
 // What I pick narrows the list. My taste, free time and neighbourhood only decide the order.
 const onShelf=o=>!cats.some(c=>c[0]===shelf)||catsOf(o).includes(shelf),inArea=o=>state.area==='서울 전체'||o.gu===state.area;
@@ -1636,9 +1636,10 @@ function dispatch(cmd){
  case 'thrown':return thrown(state.throws[Number(b)]);
  case 'answer':return answer(state.throws[Number(b)]);
  case 'answerYes':case 'answerNo':{const t=state.throws[Number(b)];if(!t)return;t.no=a==='answerNo';return answer(t)}
+ case 'myWishes':feedView='wish';return go('feed');
  case 'trip':return detail(findTrip(b));
  // Opened from someone's profile, so it leads back to that profile, at the same spot.
- case 'theirTrip':{const y=$('.sheetContent').scrollTop;return detail(findTrip(b),false,()=>{tab==='chat'?dispatch('seeFace'):turnStone();$('.sheetContent').scrollTop=y})}
+ case 'theirTrip':{const y=$('.sheetContent').scrollTop;return detail(findTrip(b),false,()=>{tab==='chat'?dispatch('seeFace'):who?turnStone():profile();$('.sheetContent').scrollTop=y})}
  case 'newTrip':return newTrip();
  case 'post':return post();
  case 'opener':return opener();

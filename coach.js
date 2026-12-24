@@ -1,7 +1,7 @@
 // First steps: how to move the island, then the two ways to meet. Everything else explains itself where it is used.
 const tourSteps=[
  {practice:true,title:'섬을 움직여 보세요',moves:[['turn','한 손가락으로 돌리기','끌어서 돌리기'],['zoom','두 손가락으로 확대','휠로 확대'],['pan','두 손가락으로 이동','오른쪽 버튼으로 이동']]},
- {at:'.homeDock',pad:7,title:'이렇게 만나요',ways:[['Compass','나들이','하고 싶은 걸 골라 함께 가요.'],['Sailboat','항해','섬을 구경하고 마음에 들면 물수제비를 던져요.']]}
+ {at:'.homeDock',pad:7,title:'이렇게 만나요',ways:[['Compass','데이트부터 찾고 싶다면?','나들이!','하고 싶은 걸 골라 함께 가요.'],['Sailboat','상대부터 찾고 싶다면?','항해!','섬을 구경하고 물수제비를 던져요.']]}
 ];
 const tips=[
  // Once their photo has been seen, the next thing to do is throw. Anyone who has thrown before knows this.
@@ -32,7 +32,7 @@ function startTour(){
 function nextStep(){
  if(++tour.step>=tourSteps.length)return endTour();
  const s=tourSteps[tour.step],last=tour.step===tourSteps.length-1,{el}=tour;
- el.querySelector('.tourText').innerHTML='<h3 id="tourTitle">'+s.title+'</h3><ul class="'+(s.practice?'tourMoves':'tourWays')+'">'+(s.practice?s.moves.map(([k,touch,mouse])=>'<li data-move="'+k+'"><i>'+icon('Check',14)+'</i>'+(withMouse()?mouse:touch)+'</li>'):s.ways.map(([pic,name,what])=>'<li>'+icon(pic,21)+'<span><b>'+name+'</b>'+what+'</span></li>')).join('')+'</ul>';
+ el.querySelector('.tourText').innerHTML='<h3 id="tourTitle">'+s.title+'</h3><ul class="'+(s.practice?'tourMoves':'tourWays')+'">'+(s.practice?s.moves.map(([k,touch,mouse])=>'<li data-move="'+k+'"><i>'+icon('Check',14)+'</i>'+(withMouse()?mouse:touch)+'</li>'):s.ways.map(([pic,ask,name,what])=>'<li>'+icon(pic,21)+'<span><b>'+ask+' <em>'+name+'</em></b>'+what+'</span></li>')).join('')+'</ul>';
  // Gestures are tried on the real island, so the cover lifts and only the island listens.
  el.className=s.practice?'practice turn':'';$('#app').inert=!s.practice;$('#app').classList.toggle('practice',!!s.practice);
  if(!s.practice)Island.controls('reset');

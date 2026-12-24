@@ -749,3 +749,5 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 .tastePick{display:grid;gap:11px}.tastePick b{font-size:14px;font-weight:600}.tastePick .tags{gap:7px;margin:0}.tastePick .filter{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 13px;color:#48545e}.tastePick .filter svg{color:#63747c}.tastePick [aria-pressed=true]{background:var(--tint);border-color:color-mix(in srgb,var(--fill) 70%,white);color:var(--ink);font-weight:680}.tastePick [aria-pressed=true] svg{color:inherit}
 .about .center .quote,.center .quote{margin:12px 0 0}.about .option small{display:block;margin-top:2px;color:#687580;font-size:13.5px;font-weight:500}
 .roomAge{flex:none;color:#687580;font-size:14px;font-weight:500}
+.tourWays b{color:#1d3048}.tourWays em{font-style:normal;color:var(--ink);font-size:17px;font-weight:800}
+.mineList{display:grid;gap:4px}.mineList h3{margin:6px 0}.mineList .option small{display:block;margin-top:2px;color:#687580;font-size:13.5px;font-weight:500}.mineList .softBtn{margin-top:8px}
