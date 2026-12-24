@@ -2,7 +2,7 @@
 // The app stays the one that knows how to move. This file only watches where it ended up and keeps the browser's history in step.
 const Route=(()=>{
  const views={browse:'outings',wish:'outings/places',mine:'outings/mine',liked:'outings/saved'},
-  viewNames={browse:'나들이',wish:'가고 싶은 곳',mine:'내 나들이',liked:'찜'},
+  viewNames={browse:'나들이',wish:'요즘 인기 있는 데이트',mine:'내 나들이',liked:'찜'},
   sheets={'대화함':'inbox','알림':'alerts','즐겨찾기':'favorites','내 설정':'settings','나들이 올리기':'outings/new'},
   el=q=>document.querySelector(q);
  // trail mirrors the browser's own list for this visit, and now is where we stand in it.

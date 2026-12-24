@@ -222,16 +222,22 @@ function close(){
 }
 // News for the bell. Each kind knows how to read as a line and where it leads.
 const newsKinds={
- gift:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 물수제비를 던졌어요','누구인지 돌아볼 수 있어요','gift:'+n.pid],
- reply:n=>[avatar(users[n.pid],46),users[n.pid].name+'님의 답이 도착했어요','던진 물수제비의 답을 확인해 보세요','newsReply:'+n.pid],
+ gift:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 나에게 던졌어요','누구인지 확인해 보세요','gift:'+n.pid],
+ reply:n=>[avatar(users[n.pid],46),users[n.pid].name+'님의 답이 도착했어요','어떤 답인지 확인해 보세요','newsReply:'+n.pid],
+ apply:n=>{const o=findTrip(n.trip),k=applicants(o).length;return [newsPic(o),k+(o.team?'팀이':'명이')+' 함께하고 싶어 해요',esc(o.title),'applicants:'+o.id]},
  accept:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 신청을 수락했어요',esc(n.title),'newsRoom:'+n.pid],
- box:()=>['<span class="newsArt">'+art.box+'</span>','새 보물상자가 도착했어요','어떤 소품이 들어 있을까요?','rewards']
+ waiting:n=>{const o=findTrip(n.trip);return [newsPic(o),(o.team?'상대 팀':users[o.host].name+'님')+'의 답을 기다리는 중',esc(o.title),'trip:'+o.id]},
+ box:()=>['<span class="newsArt">'+art.box+'</span>','새 보물상자가 도착했어요','어떤 소품이 들어 있을까요?','rewards'],
+ hello:()=>['<span class="newsArt mint">'+icon('Sprout',24)+'</span>','물수제비에 오신 걸 환영해요','섬을 둘러보는 방법을 알려드려요','guide']
 };
+const newsPic=o=>photo(o.pic,'newsPic');
+// The notifications are read by what they are about, not only by when they came.
+const newsGroups=[['물수제비','Waves',['gift','reply']],['나들이','CalendarDays',['apply','accept','waiting']],['사이트 소식','Bell',['box','hello']]];
 if(!state.news){
  state.news=state.received.filter(r=>!r.back).map(r=>({kind:'gift',pid:r.pid,at:r.at,seen:state.read||!!r.seen}));
  if(state.boxes)state.news.push({kind:'box',at:Date.now()-7200000,seen:state.read})
 }
-const liveNews=()=>state.news.filter(n=>newsKinds[n.kind]&&(!n.pid||users[n.pid]&&!state.blocked.includes(n.pid))&&(n.kind!=='gift'||state.received.some(r=>r.pid===n.pid))),freshNews=()=>liveNews().some(n=>!n.seen);
+const liveNews=()=>state.news.filter(n=>newsKinds[n.kind]&&(!n.pid||users[n.pid]&&!state.blocked.includes(n.pid))&&(n.kind!=='gift'||state.received.some(r=>r.pid===n.pid))&&(n.kind!=='apply'||(o=>o&&!chatOf(o)&&applicants(o).length)(findTrip(n.trip)))),freshNews=()=>liveNews().some(n=>!n.seen);
 function updateBell(ring=false){
  const bell=$('#head [data-do=notice]');if(!bell)return;
  const on=freshNews();bell.classList.toggle('dot',on);bell.setAttribute('aria-label',on?'알림, 새 소식 있음':'알림');
@@ -242,8 +248,13 @@ function addNews(kind,data={}){state.news.unshift({kind,...data,at:Date.now(),se
 function readNews(kind,pid){let hit=false;for(const n of state.news)if(!n.seen&&n.kind===kind&&(!pid||n.pid===pid))hit=n.seen=true;if(hit){save();updateBell()}}
 function notices(at=0){
  newsRoot='';
- const list=liveNews();
- sheet('알림',(list.length?'<div class="newsList">'+list.map(n=>{const [pic,title,note,cmd]=newsKinds[n.kind](n);return mailRow(pic,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</div>':calm('새 소식이 오면 여기에 모아둘게요.')));
+ // Applications still waiting for an answer are not news, but this is where people look for them.
+ const waiting=catalog().filter(o=>!o.official&&!o.mine&&state.joined[o.id]?.at&&!chatOf(o)&&!state.withdraw.includes(o.id)).map(o=>({kind:'waiting',trip:o.id,at:state.joined[o.id].at,seen:true})),
+  list=[...liveNews(),...waiting].sort((a,b)=>b.at-a.at);
+ sheet('알림',newsGroups.map(([name,pic,kinds])=>{
+  const rows=list.filter(n=>kinds.includes(n.kind)),fresh=rows.filter(n=>!n.seen).length;
+  return rows.length?'<section class="newsGroup"><h3><i>'+icon(pic,17)+'</i>'+name+(fresh?'<em>새 소식 '+fresh+'</em>':'')+'</h3>'+rows.map(n=>{const [img,title,note,cmd]=newsKinds[n.kind](n);return mailRow(img,title,note+' · '+ago(n.at),'','news:'+cmd,!n.seen)}).join('')+'</section>':''
+ }).join('')||calm('새 소식이 오면 여기에 모아둘게요.'));
  $('.sheetContent').scrollTop=at;
  for(const n of state.news)n.seen=true;save();updateBell()
 }
@@ -332,6 +343,11 @@ function init(){
   state.pulls={};const left=state.chats.filter(c=>c.left&&c.trip).map(c=>c.trip.id);
   for(const o of catalog())if(state.withdraw.includes(o.id)&&canReturn(o)&&!left.includes(o.id)){state.pulls[o.id]=1;state.withdraw=state.withdraw.filter(id=>id!==o.id)}
   save()
+ }
+ // Two that everyone starts with: people waiting on the sample outing, and a hello.
+ if(!state.news.some(n=>n.kind==='hello')){
+  if(!state.inboxSeen?.includes(sampleTrip.id))state.news.push({kind:'apply',trip:sampleTrip.id,at:Date.now()-3600000,seen:false});
+  state.news.push({kind:'hello',at:Date.now()-86400000,seen:true});save()
  }
  // Once per edition, fill the basket back up to three sample stones, so there is always something to try.
  if(state.stoneEdition!==1){
@@ -617,7 +633,7 @@ function profile(){
   return sheet(esc(p.name)+'의 섬',aboutPerson(p,false,true)+btn(state.bag.includes(who)?'즐겨찾기에서 빼기':'즐겨찾기에 추가','bookmark','secondary','Star'))
  }
  const p=me,wants=trips.filter(o=>o.official&&(state.joined[o.id]||state.liked.includes(o.id))&&!state.withdraw.includes(o.id));
- sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p class="quote">“'+esc(p.bio)+'”</p>'+tags(p.tags)+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><section class="mineList"><h3>내가 올린 나들이</h3>'+ownTrips().map(outingLine).join('')+'</section><section class="mineList"><h3>가고 싶어 하는 곳</h3>'+(wants.map(outingLine).join('')||aside('나들이에서 마음에 드는 곳을 찜하면 여기에 모여요.')+btn('가고 싶은 곳 둘러보기','myWishes','softBtn'))+'</section>'+btn('프로필 수정','editProfile','secondary','Pencil'))
+ sheet(esc(p.name)+'의 섬',row(avatar(p,68),'<div><h3>'+esc(p.name)+' · '+p.age+'세</h3><small>서울 '+p.area+'</small></div>')+'<p class="quote">“'+esc(p.bio)+'”</p>'+tags(p.tags)+'<div>'+opt('Camera','요즘 일상','사진으로 만나는 하루','daily')+opt('Music2','요즘 빠진 것',esc(p.obs),'song')+'</div><section class="mineList"><h3>내가 올린 나들이</h3>'+ownTrips().map(outingLine).join('')+'</section><section class="mineList"><h3>가고 싶어 하는 곳</h3>'+(wants.map(outingLine).join('')||aside('나들이에서 마음에 드는 곳을 찜하면 여기에 모여요.')+btn('인기 있는 데이트 보기','myWishes','softBtn'))+'</section>'+btn('프로필 수정','editProfile','secondary','Pencil'))
 }
 function rewards(){
  readNews('box');
@@ -929,7 +945,7 @@ function tabBar(){
 }
 function feed(){
  const keep=['.shelves','.wishRow'].map(q=>[q,$('#page '+q)?.scrollLeft||0]);
- const [name,line]={mine:['내 나들이','신청한 나들이와 내가 올린 나들이를 모았어요.'],wish:['가고 싶은 곳','같은 날 가고 싶은 사람을 만나보세요.'],liked:['찜','눈여겨본 나들이를 다시 만나보세요.'],browse:['나들이','취향이 통하는 사람과 설레는 나들이를 떠나요.']}[feedView];
+ const [name,line]={mine:['내 나들이','신청한 나들이와 내가 올린 나들이를 모았어요.'],wish:['요즘 인기 있는 데이트','날짜가 맞는 사람과 설레는 나들이를 떠나요.'],liked:['찜','눈여겨본 나들이를 다시 만나보세요.'],browse:['나들이','취향이 통하는 사람과 설레는 나들이를 떠나요.']}[feedView];
  const set=(on,i,t,c,label)=>'<button type="button" data-do="'+c+'" class="'+(on?'on':'')+'"'+(label?' aria-label="'+label+'"':'')+'>'+i+t+'</button>',ds=state.days.length;
  const tools=feedView==='browse'?'<div class="feedTools">'+set(state.area!=='서울 전체',icon('MapPin',16),state.area+icon('ChevronDown',14),'pickArea')+set(ds,icon('CalendarDays',16),ds===1?day(state.days[0]):ds?ds+'일':'날짜','prefs')+set(crowd||mood||state.prefAge!=='전체',icon('SlidersHorizontal',19),'<span class="wideOnly">필터</span>','pickMore','필터')+'</div>':'';
  const put=html=>{$('#page').innerHTML='<div class="wrap feedWrap"><div class="feedHead"><div><h1>'+name+'</h1>'+tools+'</div><p>'+line+'</p></div>'+html+'</div>';for(const [q,x] of keep){const el=$('#page '+q);if(el)el.scrollLeft=x}};
@@ -1034,7 +1050,7 @@ function previewTrip(){
 }
 function post(){
  const o={id:Date.now(),...writing.trip};
- if(o.team)state.buddy=true;state.posts.unshift(o);save();writing=null;feedView='browse';browseTop=0;go('feed');detail(o,true)
+ if(o.team)state.buddy=true;state.posts.unshift(o);addNews('apply',{trip:o.id});save();writing=null;feedView='browse';browseTop=0;go('feed');detail(o,true)
 }
 // Official outings store local calendar dates as well as the indices used by matching.
 // This also migrates applications saved before calendar dates were recorded.

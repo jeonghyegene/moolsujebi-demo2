@@ -253,7 +253,7 @@ function lantern(){
  cyl('#834a2e',0,0,0,.06,1.429);ball('#ffce52',0,1.555,0,.206,.241,.206);cyl('#286769',0,1.74,0,.268,.251,.019)
 }
 function height(x,z){let dx=x+.087,dz=z+.44;return hypot(dx/5.24,dz/3.93)<blob(Math.atan2(dz/3.93,dx/5.24))*.977?.598:.326}
-// The basket on my beach, where skipped stones end up. Three show at most; the marker counts the rest.
+// The basket on my beach, where skipped stones end up. Three show at most; the marker counts the rest. A lone one sits in the middle.
 const BASKET=[-1.75,.33,3.72],SLOTS=[[-.37,.98,.2,-.2],[.37,1,.22,.2],[0,1.36,-.12,.03]],
  heartStone=mode=>group([0,0,0],tilt(.95),()=>heart('#fc5561',.36,1,16),1,mode);
 function basket(n){
@@ -264,7 +264,7 @@ function basket(n){
  ring('#f3c78c',[x,y+.61,z],.765,.075);
  const arc=i=>{const a=PI*i/18;return [x-.75*cos(a),y+.61+1.22*sin(a),z-.1]};
  for(let i=0;i<18;i++)line(i%2?'#d79a58':'#eab877',arc(i),arc(i+1),.058);
- for(const [sx,sy,sz,a] of SLOTS.slice(0,n))group([x+sx,y+sy,z+sz],a,()=>heartStone(0))
+ for(const [sx,sy,sz,a] of n===1?[[0,1.02,.2,0]]:SLOTS.slice(0,n))group([x+sx,y+sy,z+sz],a,()=>heartStone(0))
 }
 // A treasure chest washes up while there is one to open, and hops until it is.
 const CHEST=[2.3,.33,3.52];
