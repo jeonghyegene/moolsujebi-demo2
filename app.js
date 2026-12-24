@@ -64,7 +64,7 @@ const placements=[
  [[0,-2.6,1.05,.36],[6,-1.45,1.75,.15],[3,2.05,2.15,0],[9,3.35,.75,0],[4,2.5,1.05,-.3]],
  [[0,2.4,1.1,-.35],[6,-1.6,1.7,.15],[8,-2.75,1.05,.3],[3,1.9,2.25,0],[5,3.3,.15,0]]
 ],layout=i=>placements[i>6?i-1:i].map(o=>[...o]);
-let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000}]};
+let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000},{pid:2,skips:6,at:Date.now()-7200000}]};
 let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStorage.getItem('mul.v4'))||{})}catch{}
 // Bring over islands and pebbles saved before the new props.
 (()=>{
@@ -315,6 +315,18 @@ function init(){
  if(!state.pulls){
   state.pulls={};const left=state.chats.filter(c=>c.left&&c.trip).map(c=>c.trip.id);
   for(const o of catalog())if(state.withdraw.includes(o.id)&&canReturn(o)&&!left.includes(o.id)){state.pulls[o.id]=1;state.withdraw=state.withdraw.filter(id=>id!==o.id)}
+  save()
+ }
+ // Once per edition, fill the basket back up to three sample stones, so there is always something to try.
+ if(state.stoneEdition!==1){
+  state.stoneEdition=1;
+  const taken=id=>state.blocked.includes(id)||state.received.some(r=>r.pid===id)||state.throws.some(t=>t.pid===id)||state.chats.some(c=>c.pid===id);
+  for(const [pid,skips] of [[4,7],[5,5],[2,6],[3,4],[1,6],[7,5],[8,8],[9,4]]){
+   if(waitingStones().length>=3)break;
+   if(taken(pid))continue;
+   const at=Date.now()-waitingStones().length*60000;
+   state.received.unshift({pid,skips,at});state.news.unshift({kind:'gift',pid,at,seen:false})
+  }
   save()
  }
  applyBrand();
@@ -1129,7 +1141,7 @@ function markBasket(){
  const all=landedStones(),fresh=all.filter(r=>!r.seen).length,text=fresh>1?'물수제비가 '+(fresh>99?'99+':fresh)+'개 왔어요':'물수제비가 왔어요';
  pin.classList.toggle('say',!!fresh);
  if(fresh){pin.innerHTML='<span class="pinSay">'+text+'</span>';pin.setAttribute('aria-label',text)}
- else pin.insertAdjacentHTML('beforeend','<b>'+(all.length>99?'99+':all.length)+'</b>')
+ else{pin.textContent=all.length>99?'99+':all.length;pin.setAttribute('aria-label','도착한 물수제비 '+all.length+'개')}
 }
 function refreshBasket(){Island.show(scenery(),wearing(),null,false);markBasket()}
 function stonesLanded(){for(const r of arriving||[])r.landed=true;arriving=null;save()}

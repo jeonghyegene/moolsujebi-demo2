@@ -1574,7 +1574,7 @@ function draw(ts){
  let p=e.dataset.pin==='me'?add(hero,[0,.74,0]):spots[e.dataset.pin]?.p;if(!p)continue;
  let [x,y]=project(p);
  // Lift a marker that would sit on top of another one.
- if(e.dataset.pin!=='me'){for(const [a,b] of tips)y-=max(0,40-abs(y-b))*clamp((40-abs(x-a))/10,0,1)*(y<=b+6?1:0);tips.push([x,y])}
+ if(e.dataset.pin!=='me'&&e.dataset.pin!=='gift'){for(const [a,b] of tips)y-=max(0,40-abs(y-b))*clamp((40-abs(x-a))/10,0,1)*(y<=b+6?1:0);tips.push([x,y])}
  e.style.left=x+'px';e.style.top=y+'px';
  if(e.dataset.pin==='me'){e.style.width=max(44,k*1.51)+'px';e.style.height=max(45,k*1.61)+'px'}
  }
@@ -1804,7 +1804,7 @@ function draw3d(data,who,ed){
  furnish(data.items);
  if(data.stones!=null){
   basket(min(3,data.stones));
-  const [x,y,z]=BASKET;if(!ed)spots.gift={p:data.fresh?[x,y,z+.72]:[x,y+1.95,z],hit:[x,y+.7,z],type:'Heart',quiet:!data.stones}
+  const [x,y,z]=BASKET;if(!ed)spots.gift={p:data.fresh?[x,y,z+.72]:[x+.86,y+.98,z+.1],hit:[x,y+.7,z],type:'',quiet:!data.stones}
  }
  upload()
 }
