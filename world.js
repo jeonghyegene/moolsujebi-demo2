@@ -1047,8 +1047,9 @@ function stepSky(ts){
 function basis(yaw,el){
  let front=[sin(yaw)*cos(el),sin(el),cos(yaw)*cos(el)],right=[cos(yaw),0,-sin(yaw)];return [right,cross(front,right),front]
 }
-function matrix(b,w,h,cx,cy){
- return [...axis.flatMap((_,i)=>[b[0][i]*w,b[1][i]*h,-b[2][i]/51,0]),cx,cy,0,1]
+// Far is how deep the view reaches. The island view needs more, so the sea never ends at a low angle.
+function matrix(b,w,h,cx,cy,far=51){
+ return [...axis.flatMap((_,i)=>[b[0][i]*w,b[1][i]*h,-b[2][i]/far,0]),cx,cy,0,1]
 }
 let can,g,main,depth,buf,ind,fb,lightCam=basis(-.978,1.024),lm=matrix(lightCam,.095,.095,0,0),len=0,dirty=true,stage,markers;
 function setup(canvas){
@@ -1069,7 +1070,7 @@ function setup(canvas){
  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);g.bindFramebuffer(g.FRAMEBUFFER,null);
 }
 function upload(){
- len=I.length;mat=4;box(white,0,-.051,0,84,.1,84,0);mat=0;base=I.length;solid=V.length;game=trip=null;
+ len=I.length;mat=4;box(white,0,-.051,0,900,.1,900,0);mat=0;base=I.length;solid=V.length;game=trip=null;
  if(g)sendMesh();
  dirty=true
 }
@@ -1356,7 +1357,7 @@ function draw(ts){
  const aloft=hop>0||ts-jump<490;if(aloft||lifted)dirty=true;lifted=aloft;
  if(trip?.phase==='leave'&&trip.home)hero=target=trip.me.slice();
  if(g){
- let view=matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H);
+ let view=matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H,420);
  function render(p,m,n){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
@@ -1375,7 +1376,7 @@ function draw(ts){
  if(trip)drawTrip(u,ts)
  }
  if(dirty){g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,2048,2048);render(depth,lm,len);g.bindFramebuffer(g.FRAMEBUFFER,null);dirty=false}
- g.viewport(0,0,can.width,can.height);render(main,view,base)
+ g.clearColor(...mul(sky[1],1),1);g.viewport(0,0,can.width,can.height);render(main,view,base);g.clearColor(0,0,0,0)
  }else cpuDraw();
  const tips=[];
  for(let e of markers.children){
