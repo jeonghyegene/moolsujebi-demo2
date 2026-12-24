@@ -751,3 +751,4 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 .roomAge{flex:none;color:#687580;font-size:14px;font-weight:500}
 .tourWays b{color:#1d3048}.tourWays em{font-style:normal;color:var(--ink);font-size:17px;font-weight:800}
 .mineList{display:grid;gap:4px}.mineList h3{margin:6px 0}.mineList .option small{display:block;margin-top:2px;color:#687580;font-size:13.5px;font-weight:500}.mineList .softBtn{margin-top:8px}
+@media(max-width:780px){.wishRow .wish{flex-basis:clamp(212px,60vw,260px);aspect-ratio:1.6}.wishRow .fans{white-space:nowrap}.wishRow .pebbles>:nth-child(n+3){display:none}}
