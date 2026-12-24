@@ -232,6 +232,8 @@ function notices(){
 function header(){
  $('#head').innerHTML=(tab==='chat'||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
  $('#head').className=tab==='chat'?'paged room':tab==='feed'?'paged':'';tintBrowser();
+ // A chat keeps the screen to itself.
+ $('#head').hidden=tab==='chat';
  $('#fab').hidden=tab==='chat'||!!editor;updateFab()
 }
 // The outing page slides over my island from the left edge, and back out the same way.
@@ -280,7 +282,7 @@ function hud(){
  let profile='<section class="panel"><div class="row">'+btn(avatar(p,56),'stone','','','돌멩이 보기')+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
  let tools=mine?[['deco','섬 꾸미기','edit'],['star','즐겨찾기','favorites'],['box','보물상자','rewards']]:[['buoy','도움말','safety'],...(from==='sail'?[['wheel','항해 설정','sailOff']]:[])],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool '+(c==='rewards'&&state.boxes?'dot':''))).join('')+'</div>';
- let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
+ let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':from==='room'?'<div class="homeDock visitFoot">'+btn('대화로 돌아가기','return','primary','MessageCircle')+'</div>':'<div class="homeDock visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(mine?'':'<button type="button" class="keep'+(kept?' kept':'')+'" data-do="bookmark" aria-pressed="'+kept+'">'+'<span class="starMark">'+icon('Star',22)+icon('Star',22)+'</span>즐겨찾기'+'</button>');
  $('#pins').hidden=wide;
@@ -1133,7 +1135,7 @@ function room(id){
  readNews('accept',c.pid);
  tab='chat';who=0;header();Island.hide();$('#sea').hidden=true;$('#page').hidden=false;
  let p=users[c.pid];lastPerson=c.pid;
- $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat','대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+btn('도움','safety:'+c.pid,'filter','ShieldCheck')+'</header><div class="surface stack"><div class="spread"><div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
+ $('#page').innerHTML='<div class="thread"><header>'+ib('ChevronLeft','go:chat','대화함으로')+btn(avatar(p,41)+'<span class="cut">'+p.name+(c.trip?.team?' 외 2명':'')+'</span>','seeFace','grow wide')+ib('Ellipsis','roomMenu','대화방 메뉴')+'</header><div class="surface stack"><div class="spread"><div class="grow"><b class="cut">'+esc(c.trip?.title||'우리의 첫 나들이')+'</b><p class="small">'+(c.date?esc(c.date+' · '+c.spot):'공개된 장소에서 편하게 만나요.')+'</p></div>'+btn(statusName[c.stage],'stage','primary sm')+'</div></div><div class="messages" aria-live="polite"><div class="opened"><div>'+roomPeople(c).map(u=>btn(photo(u.pic),'zoom:'+(u.id||0),'','',u.name+'님 사진 크게 보기')).join('')+'</div><b>'+(c.trip?.mine?p.name+'님의 신청을 수락했어요':c.route==='member'?p.name+'님이 신청을 수락했어요':'서로 마음이 닿았어요')+'</b><small>대화방이 열렸어요. 만날 약속을 정해보세요.</small></div><small class="center">체험용 대화 · 가상 인물이 답해요</small>'+c.log.map(([self,s])=>'<div class="bubble '+(self?'self':'')+'">'+esc(s)+'</div>').join('')+'</div><div class="composer row"><input id="message" maxlength="300" placeholder="메시지 보내기" aria-label="메시지">'+ib('Send','send','메시지 전송','primary')+'</div></div>';
  $('#message').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};$('.messages').scrollTop=$('.messages').scrollHeight
 }
 function send(){
@@ -1172,6 +1174,10 @@ function changeStage(cmd){
  else if((cmd==='claim'||cmd==='after')&&c.stage===3)c.stage=4;
  else return;
  save();room(c.id);if(cmd==='verify'||cmd==='after')stage();if(cmd==='claim')return state.boxes?openBox():rewards()
+}
+function roomMenu(){
+ const c=getChat(),p=users[c.pid];lastPerson=c.pid;
+ sheet('대화방 메뉴','<div>'+opt('TreePalm',esc(p.name)+'의 섬 구경하기','','roomIsland')+opt('Flag','신고하기','불편한 행동 또는 노쇼','report')+opt('Ban','차단하기','상대의 섬과 대화를 숨겨요.','block')+'</div><div class="leaveRow">'+opt('LogOut','대화방 나가기','','leave')+'</div><small>신고하거나 차단해도 상대에게 알리지 않아요. 체험에서는 이 브라우저에만 남아요.</small>')
 }
 function safety(id){
  lastPerson=id||who||lastPerson;
@@ -1256,7 +1262,8 @@ function dispatch(cmd){
  case 'sailOff':return sailSettings();
  case 'sailStop':return sheet('항해를 끌까요?','<p>한 번 끄면 <b>24시간 뒤에</b> 다시 켤 수 있어요.<br>그래도 끄시겠어요?</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','close','quiet'));
  case 'stopSail':state.sail=false;state.until=Date.now()+86400000;save();return go('island');
- case 'return':if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}{const src=from;go('island');return src==='reply'?mailbox('act'):dispatch('favorites')}
+ case 'return':if(from==='room'){const base=lastBase;room(threadId);lastBase=base;return}
+ if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}{const src=from;go('island');return src==='reply'?mailbox('act'):dispatch('favorites')}
  case 'throw':if(from==='favorites'&&!state.sail)return askSail();return throwStone();
  case 'throwCancel':endThrow();return hud();
  case 'thrown':return thrown(state.throws[Number(b)]);
@@ -1303,7 +1310,9 @@ function dispatch(cmd){
  case 'again':return finish(id);
  case 'copyDate':{let text=c.date+' · '+c.spot;return navigator.clipboard?.writeText(text).then(()=>toast('약속 정보를 복사했어요.')).catch(()=>toast(text))||toast(text)}
  case 'safety':return safety(id);
- case 'leave':return sheet('대화에서 나갈까요?','<p>약속도 함께 취소돼요.</p>'+btn('취소하고 나가기','leaveYes','danger')+btn('돌아가기','close','quiet'));
+ case 'roomMenu':return roomMenu();
+ case 'roomIsland':tab='island';return visit(c.pid,'room');
+ case 'leave':return sheet('대화방에서 나갈까요?','<p>대화가 사라지고 약속도 함께 취소돼요.'+(c.trip&&!c.trip.mine?'<br><b>나간 나들이에는 다시 신청할 수 없어요.</b>':'')+'</p>'+btn('대화방 나가기','leaveYes','danger')+btn('계속 대화하기','close','quiet'),roomMenu);
  case 'leaveYes':return leave();
  case 'report':return sheet('신고 사유',sel('어떤 일이 있었나요?','reason',['노쇼','무례한 대화','허위 정보','안전 위협','기타'])+btn('체험 기록 남기기','reportYes'));
  case 'reportYes':state.reports.push([lastPerson,val('reason')]);save();close();return toast('신고 연습을 마쳤어요. 실제로 전송되지는 않아요.');

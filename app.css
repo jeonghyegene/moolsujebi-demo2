@@ -357,10 +357,9 @@ input,textarea,select,.bubble{-webkit-user-select:text;user-select:text}
 .destination{top:calc(var(--lead) + 4px)}
 /* Pages scroll away softly under the header. */
 #head.paged:before{content:"";position:absolute;inset:0 0 -12px;background:linear-gradient(#f7f9fc 62%,#f7f9fc00)}
-#head.paged.room:before{background:linear-gradient(#fff 62%,#fff0)}
 #head.paged .brand,#head.paged .backHome,#head.paged .head-actions{background:#ffffffe6;border-color:#e9eef3}
 #page .wrap{padding-top:calc(var(--lead) + 14px)}
-#page .thread{padding-top:var(--lead)}
+#page .thread{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 [data-sky=night] #head:not(.paged)>*,[data-sky=night] .headGhost>*{background:#ffffffdb}
 #app .head-actions .icon{color:#1d3048}
 /* Favorite an island. Flat like the heart on outing cards: an outlined star that fills with color. */
@@ -577,3 +576,8 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .wide.option .hostTag{color:var(--ink)}
 .opened button{border-radius:inherit}
 .opened button+button{margin-left:-14px}
+
+/* Leaving a chat sits apart at the end of its menu */
+.leaveRow{border-top:1px solid var(--border);padding-top:4px}
+.leaveRow button,.leaveRow button b,.leaveRow button svg{color:#c93338}
+.leaveRow button .square,.leaveRow button>span:first-child{background:#fdeeee}
