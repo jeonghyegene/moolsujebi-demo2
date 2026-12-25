@@ -222,11 +222,11 @@ function close(){
 }
 // News for the bell. Each kind knows how to read as a line and where it leads.
 const newsKinds={
- gift:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 나에게 던졌어요','누구인지 확인해 보세요','gift:'+n.pid],
- reply:n=>[avatar(users[n.pid],46),users[n.pid].name+'님의 답이 도착했어요','어떤 답인지 확인해 보세요','newsReply:'+n.pid],
+ gift:n=>[avatar(users[n.pid],46),users[n.pid].name+'님의 물수제비','누구인지 확인해 보세요','gift:'+n.pid],
+ reply:n=>[avatar(users[n.pid],46),users[n.pid].name+'님의 답','던진 물수제비에 답이 왔어요','newsReply:'+n.pid],
  apply:n=>{const o=findTrip(n.trip),k=applicants(o).length;return [newsPic(o),k+(o.team?'팀이':'명이')+' 함께하고 싶어 해요',esc(o.title),'applicants:'+o.id]},
- accept:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 신청을 수락했어요',esc(n.title),'newsRoom:'+n.pid],
- waiting:n=>{const o=findTrip(n.trip);return [newsPic(o),(o.team?'상대 팀':users[o.host].name+'님')+'의 답을 기다리는 중',esc(o.title),'trip:'+o.id]},
+ accept:n=>[avatar(users[n.pid],46),users[n.pid].name+'님이 수락했어요',esc(n.title),'newsRoom:'+n.pid],
+ waiting:n=>{const o=findTrip(n.trip);return [newsPic(o),'답 기다리는 중',esc(o.title),'trip:'+o.id]},
  box:()=>['<span class="newsArt">'+art.box+'</span>','새 보물상자가 도착했어요','어떤 소품이 들어 있을까요?','rewards'],
  hello:()=>['<span class="newsArt mint">'+icon('Sprout',24)+'</span>','물수제비에 오신 걸 환영해요','섬을 둘러보는 방법을 알려드려요','guide']
 };
@@ -261,7 +261,7 @@ function notices(at=0){
 function header(){
  // Looking around someone's island from the outings is still an island, not the list.
  const listing=tab==='feed'&&!who;
- $('#head').innerHTML=(listing&&feedView!=='browse'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):who&&from!=='sail'?btn(icon('ChevronLeft',24)+'돌아가기','return','backHome'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ $('#head').innerHTML=(listing&&feedView==='wish'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):who&&from!=='sail'?btn(icon('ChevronLeft',24)+'돌아가기','return','backHome'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
  $('#head').className=tab==='chat'?'paged room':listing?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
@@ -360,6 +360,8 @@ function init(){
   for(const o of catalog())if(state.withdraw.includes(o.id)&&canReturn(o)&&!left.includes(o.id)){state.pulls[o.id]=1;state.withdraw=state.withdraw.filter(id=>id!==o.id)}
   save()
  }
+ // Three applications used up before the rule was tightened close the outing now.
+ for(const o of catalog())if(pulls(o)>=PULLS&&!state.joined[o.id]&&!state.withdraw.includes(o.id))state.withdraw.push(o.id);
  // Two that everyone starts with: people waiting on the sample outing, and a hello.
  if(!state.news.some(n=>n.kind==='hello')){
   if(!state.inboxSeen?.includes(sampleTrip.id))state.news.push({kind:'apply',trip:sampleTrip.id,at:Date.now()-3600000,seen:false});
@@ -559,7 +561,8 @@ function endPull(e){
  refreshEd()
 }
 document.addEventListener('pointerup',endPull);document.addEventListener('pointercancel',endPull);
-function quitEdit(dest='island'){sheet('꾸미기를 마칠까요?', '<p>저장하지 않은 변경 사항은 사라져요.</p>'+btn('저장하고 이동','saveEd:'+dest)+btn('저장하지 않고 나가기','discard:'+dest,'quiet'))}
+const untouched=()=>JSON.stringify([editor.items,editor.roof,editor.look])===JSON.stringify([state.items,state.roof,me.look]);
+function quitEdit(dest='island'){if(untouched()){editor=null;return go(dest)}sheet('꾸미기를 마칠까요?', '<p>저장하지 않은 변경 사항은 사라져요.</p>'+btn('저장하고 이동','saveEd:'+dest)+btn('저장하지 않고 나가기','discard:'+dest,'quiet'))}
 const roofs=['#ee5c3d','#ffab22','#22a08c','#3593db','#9471d6','#de7498'];
 function swatches(list,cmd,current){return '<div class="tags">'+list.map((c,i)=>btn('<i style="background:'+c+'"></i>',cmd+':'+i,'pick '+(c===current?'on':''),'',['첫 번째 색','두 번째 색','세 번째 색','네 번째 색','다섯 번째 색','여섯 번째 색'][i])).join('')+'</div>'}
 // The angle stays while trying things on, so the back can be dressed too.
@@ -1010,7 +1013,7 @@ function detail(o,posted=false,back=null){
  else if(o.official)body+=applied?manageApplication('detail'):likeBtn(o,'dockHeart ')+btn('나도 가고 싶어요','dates');
  else if(applied)body+=sentWord(o)+aside(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님의 답을 기다리고 있어요.')+waitingActions();
  else body+=likeBtn(o,'dockHeart ')+btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply');
- if(pulls(o)&&!applied&&!old&&!state.withdraw.includes(o.id))body+='<small>이 나들이에서 '+pulls(o)+'번 빠졌어요. '+PULLS+'번을 넘기면 다시 신청할 수 없어요.</small>';
+ if(pulls(o)&&!applied&&!old&&!state.withdraw.includes(o.id))body+='<small>지금까지 '+pulls(o)+'번 신청했어요. 같은 나들이는 '+PULLS+'번까지 신청할 수 있어요.</small>';
  sheet(posted?'나들이를 올렸어요':kind(o),body,back)
 }
 // An outing I already applied to opens with my application first.
@@ -1209,9 +1212,10 @@ function officials(){
 
 // While waiting for an answer: closing is easy to reach, leaving sits quietly at the end.
 // A one-to-one outing can be applied to again until I have quietly left it more than three times.
+// The same one-to-one outing can be applied to three times in all. There is no limit across outings.
 const PULLS=3,pulls=o=>state.pulls?.[o.id]||0,canReturn=o=>!o.official&&!o.team;
 function pullOut(o){
- if(canReturn(o)){(state.pulls||={})[o.id]=pulls(o)+1;if(pulls(o)<=PULLS)return true}
+ if(canReturn(o)){(state.pulls||={})[o.id]=pulls(o)+1;if(pulls(o)<PULLS)return true}
  state.withdraw.push(o.id);return false
 }
 const waitingActions=()=>'<div class="cancelRow">'+btn('조용히 빠지기','withdraw','cancelLink')+'</div>'+btn('닫기','close','quiet');
@@ -1643,7 +1647,7 @@ function dispatch(cmd){
  case 'newsRoom':{const c=state.chats.find(c=>!c.left&&c.pid===id&&c.trip);if(c)return room(c.id);feedView='mine';return go('feed')}
  case 'brandChoice':return chooseBrand(b);
  case 'sky':return chooseSky(b);
- case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('Volume2','효과음',state.mute?'꺼짐':'켜짐','sound')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('Sailboat','항해 설정',state.sail?'켜짐 · '+seeks[seeking()]:'꺼짐',state.sail?'sailOff':'voyage')+opt('Volume2','효과음',state.mute?'꺼짐':'켜짐','sound')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('Sparkles','처음 안내 다시 보기','물수제비를 쓰는 방법','replayCoach')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
  case 'sound':state.mute=!state.mute;save();if(state.mute)Sound.hush();else{Sound.wake();Sound.play('basket')}{const y=$('.sheetContent').scrollTop;dispatch('settings');$('.sheetContent').scrollTop=y}return;
  case 'reset':return sheet('처음부터 시작할까요?','<p>저장한 섬, 대화와 약속, 항해 상태가 모두 초기화돼요.</p>'+btn('체험 기록 초기화','resetYes','danger')+btn('취소','close','quiet'));
  case 'resetYes':try{localStorage.removeItem('mul.v4')}catch{}Route.clear();return location.reload();
@@ -1707,17 +1711,15 @@ function dispatch(cmd){
  case 'buddy':state.buddy=true;save();return apply();
  case 'submitApply':{
  if(!o||state.joined[o.id])return;
- let dateKey=new Date().toDateString();if(state.todayKey!==dateKey){state.todayKey=dateKey;state.count=0}
- if(state.count>=3)return toast('오늘 신청할 수 있는 3회를 모두 썼어요.');
- state.count++;state.joined[o.id]={at:Date.now(),word:$('#word')?val('word'):''};save();refreshApplications();return applied()}
+ state.joined[o.id]={at:Date.now(),word:$('#word')?val('word'):''};save();refreshApplications();return applied()}
  case 'applied':return applied();
  case 'demoAnswer':{const t=catalog().find(x=>x.id===id);if(!t||!state.joined[t.id]||chatOf(t))return;return acceptedBy(t)}
  case 'inbox':return inbox(o);
  case 'candidate':return candidate(o,id);
  case 'host':return openApplicant(o,id);
  case 'withdraw':{
- const n=pulls(o),again=canReturn(o)&&n<PULLS;
- return sheet('조용히 빠질까요?','<p>'+(again?'상대에게 따로 알리지 않아요. 같은 나들이는 '+PULLS+'번 빠질 때까지 다시 신청할 수 있어요.'+(n?' 지금까지 <b>'+n+'번</b> 빠졌어요.':''):canReturn(o)?'이미 '+PULLS+'번 빠졌어요. <b>이번에 빠지면 이 나들이에는 다시 신청할 수 없어요.</b>':'같은 나들이에는 다시 신청할 수 없어요.')+'</p>'+btn('조용히 빠지기','withdrawYes','danger')+btn('신청 유지하기','back','quiet'),()=>detail(o))}
+ const n=pulls(o),again=canReturn(o)&&n+1<PULLS;
+ return sheet('조용히 빠질까요?','<p>'+(again?'상대에게 따로 알리지 않아요. 같은 나들이는 '+PULLS+'번까지 신청할 수 있고, 지금이 <b>'+(n+1)+'번째</b>예요.':canReturn(o)?'지금이 '+PULLS+'번째 신청이에요. <b>빠지면 이 나들이에는 다시 신청할 수 없어요.</b>':'같은 나들이에는 다시 신청할 수 없어요.')+'</p>'+btn('조용히 빠지기','withdrawYes','danger')+btn('신청 유지하기','back','quiet'),()=>detail(o))}
  case 'withdrawYes':{const back=pullOut(o);state.throws=state.throws.filter(t=>t.trip!==o.id);delete state.joined[o.id];pending=null;save();go('feed');return toast(back?'나들이에서 빠졌어요. 다시 신청할 수 있어요.':'나들이에서 빠졌어요.')}
  case 'startChat':return startChat();
  case 'room':return room(b);
@@ -1733,7 +1735,7 @@ function dispatch(cmd){
  case 'roomIsland':tab='island';return visit(c.pid,'room');
  case 'leave':return sheet('대화방에서 나갈까요?','<p>대화가 사라지고 '+(plansLeft(c)?'이 사람과의 나들이 '+(plansLeft(c)+(c.stage<3))+'개도':'약속도')+' 함께 취소돼요.'+(mates(c).some(m=>m.trip&&!m.trip.mine)?'<br><b>나간 나들이에는 다시 신청할 수 없어요.</b>':'')+'</p>'+btn('대화방 나가기','leaveYes','danger')+btn('계속 대화하기','close','quiet'),roomMenu);
  case 'leaveYes':return leave();
- case 'report':return sheet('신고 사유',sel('어떤 일이 있었나요?','reason',['노쇼','무례한 대화','허위 정보','안전 위협','기타'])+btn('체험 기록 남기기','reportYes'));
+ case 'report':return sheet('신고 사유',sel('어떤 일이 있었나요?','reason',['노쇼','무례한 대화','허위 정보','안전 위협','기타'])+btn('신고하기','reportYes'));
  case 'reportYes':state.reports.push([lastPerson,val('reason')]);save();close();return toast('신고 연습을 마쳤어요. 실제로 전송되지는 않아요.');
  case 'block':return sheet('차단할까요?','<p>이 돌멩이의 대화와 섬이 보이지 않아요.</p>'+btn('차단하기','blockYes','danger')+btn('취소','close','quiet'));
  case 'blockYes':if(!state.blocked.includes(lastPerson))state.blocked.push(lastPerson);state.chats.filter(c=>c.pid===lastPerson).forEach(c=>c.left=true);save();go('island');return toast('차단했어요.');
