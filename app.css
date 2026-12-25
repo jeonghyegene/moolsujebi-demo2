@@ -651,8 +651,6 @@ button,.chip,.mark,.kind,.badge,.appliedStatus,.filter,.sheetActions button,.she
 .tourWays{margin-bottom:6px}
 .panel[data-do]{cursor:pointer}
 /* The way into someone's profile, spelled out at the foot of their card. */
-.panel .common{font-size:13px;line-height:1.4;color:#5b6b7c}
-@media(max-width:780px){.panel:has(.common) .tags{display:none}.panel p+.common{margin-top:2px}}
 /* One page about a person. */
 .about{display:grid;gap:22px}
 .about section>.photo,.about section>img{aspect-ratio:4/3;height:auto;object-fit:cover}
@@ -759,3 +757,10 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 /* Rows with a line under each: the same room above and below, and the line closes the row. */
 .likedList{row-gap:0;column-gap:28px}.likedList .mailRow{padding:17px 0;min-height:92px;align-content:center}
 @media(min-width:781px){.likedList .mailRow:last-child{border-bottom:1px solid var(--border)}}
+/* Someone else's island: one wide card under a corner of round buttons. */
+.visitActions{gap:8px}.visitActions button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:var(--ink);background:#ffffffc7;border:1px solid #ffffffa6;box-shadow:0 4px 16px #13364f1f;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}.visitActions svg{width:23px;height:23px}[data-sky=night] .visitActions button{background:#ffffffdb}
+.panel.visit{width:min(400px,calc(100% - 2*var(--pad)));max-width:none;max-height:none;overflow:visible;padding:16px 17px;gap:11px;border-radius:24px}.panel.visit .row{gap:12px}.panel.visit .grow{min-width:0}.panel.visit h2{font-size:19px;white-space:nowrap}.panel.visit .small{font-size:14px}.panel.visit p{display:block;font-size:15px;line-height:1.5}.panel.visit .tags{display:flex}
+.commonBadge{align-self:flex-start;flex:none;margin-top:3px;padding:6px 10px;border-radius:13px;background:var(--tint);color:var(--ink);font-size:13px;font-weight:680;line-height:1.3;white-space:nowrap}
+@media(max-width:370px){.panel.visit{padding:14px}.panel.visit .row{gap:9px}.panel.visit h2{font-size:17px}.commonBadge{padding:5px 8px;font-size:12px}}
+@media(max-height:500px){.panel.visit{width:max-content;max-width:calc(100% - 230px);padding:12px 14px}.panel.visit p,.panel.visit .tags{display:none}}
+#head>.visitActions{background:none!important}

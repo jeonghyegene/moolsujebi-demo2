@@ -261,7 +261,9 @@ function notices(at=0){
 function header(){
  // Looking around someone's island from the outings is still an island, not the list.
  const listing=tab==='feed'&&!who;
- $('#head').innerHTML=(listing&&feedView==='wish'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):who&&from!=='sail'?btn(icon('ChevronLeft',24)+'돌아가기','return','backHome'):btn(icon('ChevronLeft',24)+'나의 섬','go:island','backHome'))+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
+ // On someone else's island the corner is about that visit. My coins, news and settings wait at home.
+ const visiting=!!who&&tab!=='chat';
+ $('#head').innerHTML=(listing&&feedView==='wish'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):who&&from!=='sail'?btn(icon('ChevronLeft',24)+'돌아가기','return','backHome'):btn(icon('ChevronLeft',24)+'내 섬으로','go:island','backHome'))+(visiting?'<div class="row visitActions">'+ib('CircleHelp','safety','도움말','')+(from==='sail'?ib('Settings','wheel','항해 설정',''):'')+'</div>':'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>');
  $('#head').className=tab==='chat'?'paged room':listing?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
@@ -336,9 +338,11 @@ function visit(id,src='',reset=true){
 function hud(){
  Route.track();
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
- const common=shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'겹치는 날이 있어요':'';
- let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
- let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[['buoy','도움말','safety'],...from==='sail'?[['wheel','항해 설정','wheel']]:[]],kept=state.bag.includes(who);
+ const common=shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'날짜가 겹쳐요':'';
+ const face=mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'),
+  title='<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2></div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div>';
+ let profile='<section class="panel'+(mine?'':' visit')+'" data-do="profile"><div class="row">'+face+title+(!mine&&common?'<span class="commonBadge">'+common+'</span>':'')+'</div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+'</section>';
+ let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
  // The way back is always at the top left. The bottom is only for what can be done here.
  let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':'<div class="homeDock visitFoot">'+(from==='sail'?btn('다른 섬으로','next','secondary','Sailboat'):'')+(from==='room'?'':canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'<button type="button" class="primary thrownAlready" disabled>'+icon(whyNot(who)==='이미 던졌어요'?'Check':'MessageCircle')+whyNot(who)+'</button>')+'</div>';
