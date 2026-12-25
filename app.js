@@ -262,8 +262,9 @@ function header(){
  // Looking around someone's island from the outings is still an island, not the list.
  const listing=tab==='feed'&&!who;
  // On someone else's island the corner is about that visit. My coins, news and settings wait at home.
- const visiting=!!who&&tab!=='chat';
- $('#head').innerHTML=(listing&&feedView==='wish'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):who&&from!=='sail'?btn(icon('ChevronLeft',24)+'돌아가기','return','backHome'):btn(icon('ChevronLeft',24)+'내 섬으로','go:island','backHome'))+(visiting?'<div class="row visitActions">'+ib('CircleHelp','safety','도움말','')+(from==='sail'?ib('Settings','wheel','항해 설정',''):'')+'</div>':'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>');
+ // The same from the moment the boat leaves.
+ const visiting=(!!who||tab==='sail')&&tab!=='chat';
+ $('#head').innerHTML=(listing&&feedView==='wish'?btn(icon('ChevronLeft',24)+'나들이 둘러보기','feedView:browse','backHome'):tab==='chat'||listing||tab==='island'&&!who?btn(logo,'go:island','brand','','물수제비, 나의 섬'):who&&from!=='sail'?btn(icon('ChevronLeft',24)+'돌아가기','return','backHome'):btn(icon('ChevronLeft',24)+'내 섬으로','go:island','backHome'))+(visiting?'<div class="row visitActions">'+ib('CircleHelp','safety','도움말','')+(from==='sail'||tab==='sail'?ib('Settings','wheel','항해 설정',''):'')+'</div>':'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice',freshNews()?'알림, 새 소식 있음':'알림','icon '+(freshNews()?'dot':''))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>');
  $('#head').className=tab==='chat'?'paged room':listing?'paged':'';tintBrowser();
  // A chat keeps the screen to itself.
  $('#head').hidden=tab==='chat';
@@ -341,7 +342,7 @@ function hud(){
  const common=shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'날짜가 겹쳐요':'';
  const face=mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'),
   title='<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2></div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div>';
- let profile='<section class="panel'+(mine?'':' visit')+'" data-do="profile"><div class="row">'+face+title+(!mine&&common?'<span class="commonBadge">'+common+'</span>':'')+'</div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+'</section>';
+ let profile='<section class="panel" data-do="profile"><div class="row">'+face+title+'</div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'<span class="chip commonBadge">'+common+'</span>')+'</section>';
  let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
  // The way back is always at the top left. The bottom is only for what can be done here.
@@ -703,6 +704,8 @@ function nextIsland(at=who){
  close();
  const ids=members().filter(suits).map(p=>p.id).filter(id=>!state.blocked.includes(id)&&!alreadyMet(id));
  const choices=ids.filter(id=>id!==at);
+ // Nowhere left to go, so I am still at home.
+ if(!choices.length&&!who){tab='island';header()}
  if(!choices.length)return sheet('다 둘러봤어요',calm(ids.length?'지금은 여기가 마지막 섬이에요.':'새로운 섬이 생기면 여기서 만날 수 있어요.')+(seeking()==='all'?'':btn('다른 상대도 둘러보기','sailOff','primary','Sailboat'))+btn('즐겨찾기 보기','favorites','secondary','Star')+btn('닫기','close','quiet'));
  // Randomize new islands once, then move each visit to the back of the queue.
  routeQueue=routeQueue.filter(id=>ids.includes(id));
