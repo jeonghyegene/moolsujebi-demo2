@@ -88,7 +88,7 @@ const members=()=>users.filter(p=>p.id&&p.id!==6),isWoman=p=>!p.id||p.id>5;
 // Who I would like to meet on a voyage. Asked with the consent, changed later in the sailing settings.
 const seeks={women:'여자',men:'남자',all:'모두'},seeking=()=>Object.hasOwn(seeks,state.seek)?state.seek:'all',
 suits=p=>seeking()==='all'||(seeking()==='women')===isWoman(p);
-const tasteIcons={산책:'Trees',카페:'Coffee',전시:'Image',독서:'BookOpen',러닝:'Footprints',맛집:'Utensils','술 한잔':'Wine',캠핑:'TentTree',음악:'Music2',운동:'Dumbbell',공예:'Palette',피크닉:'Umbrella',패션:'ShoppingBag',영화:'Ticket',드라이브:'Navigation',강아지:'PawPrint',바다:'Waves',여행:'Plane'};
+const tasteIcons={산책:'Trees',카페:'Coffee',전시:'Image',독서:'BookOpen',러닝:'Footprints',맛집:'Utensils','술 한잔':'Wine',등산:'Mountain',캠핑:'TentTree',음악:'Music2',운동:'Dumbbell',공예:'Palette',피크닉:'Umbrella',패션:'ShoppingBag',영화:'Ticket',드라이브:'Navigation',강아지:'PawPrint',바다:'Waves',여행:'Plane'};
 const tasteChip=t=>'<span class="chip">'+icon(tasteIcons[t]||'Heart',15)+esc(t)+'</span>';
 const btn=(label,cmd,cl='primary',i='',title='')=>'<button type="button" class="'+cl+'" data-do="'+cmd+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+(i?icon(i):'')+label+'</button>',
 ib=(i,cmd,t,cl='icon')=>btn('',cmd,cl,i,t),
@@ -924,7 +924,7 @@ let trips=[
 {title:'노을 보며 바람 쐬기',area:'반포 한강공원',gu:'서초구',tag:'여행',cats:['trip'],host:2,date:nextDay(6),time:'17:00',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t2',say:'해 질 때 맞춰 강가에 앉아 있다 와요. 따뜻한 커피는 제가 챙길게요.',desc:''}
 ].map((o,id)=>({team:false,...o,id,official:!o.host}));
 const cats=[['cafe','카페','Coffee','t1'],['art','전시·문화','Image','t0'],['walk','산책','Trees','t3'],['trip','바람 쐬기','CloudSun','t2'],['food','맛집','Utensils','t9'],['sport','운동','Footprints','t2'],['drink','술 한잔','Wine','t5'],['hobby','취미·체험','Palette','t4']],
-catOf={카페:'cafe',독서:'cafe',전시:'art',영화:'art',음악:'art',산책:'walk',강아지:'walk',피크닉:'walk',바다:'trip',드라이브:'trip',여행:'trip',캠핑:'trip',맛집:'food','술 한잔':'drink',운동:'sport',러닝:'sport',공예:'hobby',패션:'hobby'},
+catOf={카페:'cafe',독서:'cafe',전시:'art',영화:'art',음악:'art',산책:'walk',강아지:'walk',피크닉:'walk',바다:'trip',드라이브:'trip',여행:'trip',캠핑:'trip',맛집:'food','술 한잔':'drink',운동:'sport',러닝:'sport',등산:'sport',공예:'hobby',패션:'hobby'},
 catName=k=>cats.find(c=>c[0]===k)?.[1]||'',myCats=()=>[...new Set(me.tags.map(t=>catOf[t]).filter(Boolean))],catsOf=o=>(o.cats||[catOf[o.tag]]).filter(catName);
 // The free time chosen at sign-up. It decides what comes first and earns the small green tag.
 // Days, not hours: when I am usually free. Older answers that named hours fall to the nearest one.
