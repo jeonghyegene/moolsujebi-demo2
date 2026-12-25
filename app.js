@@ -36,7 +36,7 @@ const basePeople=[
 ['산책하는새싹',32,'송파구','좋은 음악과 느긋한 산책을 좋아해요.',['산책','카페','전시'],{hat:0},8,2,'산책 끝에 찾아낸 동네 빵집. 갓 나온 크루아상이 최고였어요.','일요일 아침에 듣는 재즈'],
 ['수요일의전시',34,'성동구','수요일이 제 주말이에요. 한산한 전시장을 좋아해요.',['전시','카페','독서'],{hat:-1,glasses:true},6,0,'전시를 다 보고 마지막에 가장 좋았던 그림 앞으로 돌아가요.','잠들기 전 읽는 추리소설'],
 ['한강다람쥐',31,'광진구','한강을 천천히 달리고 맛있는 걸 먹어요.',['러닝','산책','맛집'],{hat:1},7,1,'퇴근 후에 여기서 5km씩 달려요. 걷다 뛰어도 좋아요.','러닝할 때 듣는 시티팝'],
-['모닥불지기',35,'마포구','주말이면 텐트를 챙겨 조용한 숲으로 떠나요.',['캠핑','음악','산책'],{hat:4},9,3,'캠핑 가서 틀 노래를 고르러 들른 레코드 가게예요.','모닥불 앞에서 듣는 옛 노래'],
+['모닥불지기',35,'마포구','주말이면 텐트를 챙겨 조용한 숲으로 떠나요.',['캠핑','음악','산책','술 한잔'],{hat:4},9,3,'캠핑 가서 틀 노래를 고르러 들른 레코드 가게예요.','모닥불 앞에서 듣는 옛 노래'],
 ['갓구운소금빵',33,'송파구','동네의 새 빵집은 꼭 들러보는 편이에요.',['맛집','카페','산책'],{hat:2},10,2,'가장 좋아하는 아침 조합이에요. 따끈한 빵과 라떼!','제철 과일로 만드는 잼'],
 ['물레돌리는곰',32,'용산구','아침 운동으로 하루를 열고, 쉬는 날엔 새로운 걸 배워요.',['운동','공예','산책'],{hat:9},11,5,'운동만 하다 처음 배워본 물레. 팔 힘이 이렇게 쓰일 줄 몰랐어요.','턱걸이 열 개 채우기'],
 ['햇살수집가',31,'송파구','오래 걸을 수 있는 날이 좋아요.',['카페','산책'],{hat:6},12,4,'햇살이 좋았던 날의 산책길.','여행 에세이'],
@@ -88,7 +88,7 @@ const members=()=>users.filter(p=>p.id&&p.id!==6),isWoman=p=>!p.id||p.id>5;
 // Who I would like to meet on a voyage. Asked with the consent, changed later in the sailing settings.
 const seeks={women:'여자',men:'남자',all:'모두'},seeking=()=>Object.hasOwn(seeks,state.seek)?state.seek:'all',
 suits=p=>seeking()==='all'||(seeking()==='women')===isWoman(p);
-const tasteIcons={산책:'Trees',카페:'Coffee',전시:'Image',독서:'BookOpen',러닝:'Footprints',맛집:'Utensils',캠핑:'TentTree',음악:'Music2',운동:'Dumbbell',공예:'Palette',피크닉:'Umbrella',패션:'ShoppingBag',영화:'Ticket',드라이브:'Navigation',강아지:'PawPrint',바다:'Waves',여행:'Plane'};
+const tasteIcons={산책:'Trees',카페:'Coffee',전시:'Image',독서:'BookOpen',러닝:'Footprints',맛집:'Utensils','술 한잔':'Wine',캠핑:'TentTree',음악:'Music2',운동:'Dumbbell',공예:'Palette',피크닉:'Umbrella',패션:'ShoppingBag',영화:'Ticket',드라이브:'Navigation',강아지:'PawPrint',바다:'Waves',여행:'Plane'};
 const tasteChip=t=>'<span class="chip">'+icon(tasteIcons[t]||'Heart',15)+esc(t)+'</span>';
 const btn=(label,cmd,cl='primary',i='',title='')=>'<button type="button" class="'+cl+'" data-do="'+cmd+'" '+(title?'title="'+title+'" aria-label="'+title+'"':'')+'>'+(i?icon(i):'')+label+'</button>',
 ib=(i,cmd,t,cl='icon')=>btn('',cmd,cl,i,t),
@@ -624,7 +624,10 @@ document.addEventListener('input',trimNick);document.addEventListener('compositi
 // Tastes are picked, not typed, so they always match the outings and other stones. Ones typed in earlier stay on the list.
 const TASTES=5;
 function tastePicker(){
- return '<div class="tastePick"><div class="spread"><b id="tasteTitle">좋아하는 것</b><small id="tasteCount">'+me.tags.length+'/'+TASTES+'</small></div><div class="tags" role="group" aria-labelledby="tasteTitle">'+[...new Set([...Object.keys(tasteIcons),...me.tags])].map(t=>'<button type="button" class="filter" data-do="taste" data-taste="'+esc(t)+'" aria-pressed="'+me.tags.includes(t)+'">'+icon(tasteIcons[t]||'Heart',16)+esc(t)+'</button>').join('')+'</div></div>'
+ // Laid out under the same names as the shelves in the outings. Food and drink share a row, being one word each.
+ const names=Object.keys(catOf),rows=cats.filter(c=>c[0]!=='drink').map(([k,t])=>k==='food'?['맛집·술',names.filter(n=>['food','drink'].includes(catOf[n]))]:[t,names.filter(n=>catOf[n]===k)]),old=me.tags.filter(t=>!catOf[t]);
+ if(old.length)rows.push(['직접 적은 것',old]);
+ return '<div class="tastePick"><div class="spread"><b id="tasteTitle">좋아하는 것</b><small id="tasteCount">'+me.tags.length+'/'+TASTES+'</small></div>'+rows.map(([name,list])=>'<div class="tasteRow" role="group" aria-label="'+name+'"><span>'+name+'</span><div class="tags">'+list.map(t=>'<button type="button" class="filter" data-do="taste" data-taste="'+esc(t)+'" aria-pressed="'+me.tags.includes(t)+'">'+icon(tasteIcons[t]||'Heart',16)+esc(t)+'</button>').join('')+'</div></div>').join('')+'</div>'
 }
 const pickedTastes=()=>[...all('.tastePick [aria-pressed=true]')].map(e=>e.dataset.taste);
 function toggleTaste(el){
@@ -917,10 +920,11 @@ let trips=[
 {title:'둘이 나누는 이탈리안',area:'송리단길',gu:'송파구',tag:'맛집',cats:['food'],host:0,date:null,time:'18:30',duration:'1시간 30분',cost:'25,000원',pic:'t9',desc:'파스타와 피자를 하나씩 골라 나눠 먹으며 취향을 알아가요.'},
 {title:'잠실 한강 러닝',area:'잠실',gu:'송파구',tag:'러닝',cats:['sport'],host:2,date:nextDay(2),time:'18:30',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t2',say:'한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.',desc:''},
 {title:'송리단길 파스타 맛집',area:'송리단길',gu:'송파구',tag:'맛집',cats:['food'],host:4,date:nextDay(4),time:'19:00',duration:'1시간 30분',mood:'취향을 함께',cost:'24,000원',pic:'t9',say:'저만 아는 작은 식당이 있어요. 퇴근하고 파스타 어때요?',desc:''},
-{title:'석촌호수 산책',area:'석촌호수',gu:'송파구',tag:'산책',cats:['walk'],host:3,date:nextDay(0),time:'15:00',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t3',say:'호수 한 바퀴 걸을래요? 서로 좋아하는 노래도 한 곡씩 추천해요.',desc:''}
+{title:'석촌호수 산책',area:'석촌호수',gu:'송파구',tag:'산책',cats:['walk'],host:3,date:nextDay(0),time:'15:00',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t3',say:'호수 한 바퀴 걸을래요? 서로 좋아하는 노래도 한 곡씩 추천해요.',desc:''},
+{title:'노을 보며 바람 쐬기',area:'반포 한강공원',gu:'서초구',tag:'여행',cats:['trip'],host:2,date:nextDay(6),time:'17:00',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t2',say:'해 질 때 맞춰 강가에 앉아 있다 와요. 따뜻한 커피는 제가 챙길게요.',desc:''}
 ].map((o,id)=>({team:false,...o,id,official:!o.host}));
-const cats=[['cafe','카페','Coffee','t1'],['art','전시·문화','Image','t0'],['walk','산책','Trees','t3'],['food','맛집','Utensils','t9'],['sport','운동','Footprints','t2'],['drink','술 한잔','Wine','t5'],['hobby','취미·체험','Palette','t4']],
-catOf={맛집:'food',카페:'cafe',전시:'art',영화:'art',패션:'art',음악:'art',독서:'cafe',산책:'walk',피크닉:'walk',강아지:'walk',바다:'walk',여행:'walk',드라이브:'walk',러닝:'sport',운동:'sport',공예:'hobby',캠핑:'hobby'},
+const cats=[['cafe','카페','Coffee','t1'],['art','전시·문화','Image','t0'],['walk','산책','Trees','t3'],['trip','바람 쐬기','CloudSun','t2'],['food','맛집','Utensils','t9'],['sport','운동','Footprints','t2'],['drink','술 한잔','Wine','t5'],['hobby','취미·체험','Palette','t4']],
+catOf={카페:'cafe',독서:'cafe',전시:'art',영화:'art',음악:'art',산책:'walk',강아지:'walk',피크닉:'walk',바다:'trip',드라이브:'trip',여행:'trip',캠핑:'trip',맛집:'food','술 한잔':'drink',운동:'sport',러닝:'sport',공예:'hobby',패션:'hobby'},
 catName=k=>cats.find(c=>c[0]===k)?.[1]||'',myCats=()=>[...new Set(me.tags.map(t=>catOf[t]).filter(Boolean))],catsOf=o=>(o.cats||[catOf[o.tag]]).filter(catName);
 // The free time chosen at sign-up. It decides what comes first and earns the small green tag.
 // Days, not hours: when I am usually free. Older answers that named hours fall to the nearest one.
@@ -1052,7 +1056,7 @@ function togetherDetail(o,c){
   btn(p.name+'님과 대화하기','room:'+c.id,'primary','MessageCircle')+btn('닫기','close','quiet'))
 }
 // Openers to borrow when the first line will not come.
-const openers={cafe:['갓 구운 소금빵 먹으러 갈래요? 맛있는 커피는 제가 골라볼게요.','빵집 세 군데만 같이 돌아요. 혼자 가면 많이 못 먹어서요.'],art:['전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.','영화 보고 나서 결말 얘기할 사람이 필요해요.'],walk:['노을 지는 호수 옆을 천천히 걸어볼까요?','커피 하나씩 들고 한 바퀴만 걸어요. 말이 없어도 괜찮아요.'],food:['파스타 두 가지 시켜서 나눠 먹어요.','줄 서는 맛집인데 같이 기다려줄 사람 있어요? 줄은 제가 설게요.'],sport:['한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.','클라이밍 처음인데 같이 처음 해볼래요?'],drink:['퇴근하고 맥주 한잔할래요? 오늘 있었던 일 서로 얘기하면서요.','딱 한 잔만 해요. 안주는 하나씩 골라요.'],hobby:['같이 흙을 만지면서 우리만의 컵을 만들어 봐요.','둘 다 처음인 걸 하나 배워보고 싶어요.']};
+const openers={trip:['기차 타고 바다 보러 갈래요? 생각보다 금방이에요.','서울만 벗어나도 기분이 달라져요. 같이 바람 쐬고 와요.'],cafe:['갓 구운 소금빵 먹으러 갈래요? 맛있는 커피는 제가 골라볼게요.','빵집 세 군데만 같이 돌아요. 혼자 가면 많이 못 먹어서요.'],art:['전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.','영화 보고 나서 결말 얘기할 사람이 필요해요.'],walk:['노을 지는 호수 옆을 천천히 걸어볼까요?','커피 하나씩 들고 한 바퀴만 걸어요. 말이 없어도 괜찮아요.'],food:['파스타 두 가지 시켜서 나눠 먹어요.','줄 서는 맛집인데 같이 기다려줄 사람 있어요? 줄은 제가 설게요.'],sport:['한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.','클라이밍 처음인데 같이 처음 해볼래요?'],drink:['퇴근하고 맥주 한잔할래요? 오늘 있었던 일 서로 얘기하면서요.','딱 한 잔만 해요. 안주는 하나씩 골라요.'],hobby:['같이 흙을 만지면서 우리만의 컵을 만들어 봐요.','둘 다 처음인 걸 하나 배워보고 싶어요.']};
 let writing=null;
 function newTrip(again=false){
  if(!again)writing={cat:cats.some(c=>c[0]===shelf)?shelf:myCats()[0]||'cafe',n:-1,name:'',say:'',area:'',date:new Date().getHours()>=14?1:0,time:'14:00',mood:0,team:false,cost:'각자 먹은 만큼'};
@@ -1064,7 +1068,7 @@ function newTrip(again=false){
   note('Eye','내 얼굴이 보일 수 있어요.','나들이를 보고 내 섬에 놀러 온 사람은 내 얼굴을 볼 수 있어요.')+aside('활동에 어울리는 사진이 자동으로 들어가요.')+btn('카드 미리보기','previewTrip'));
  $('#time').value=w.time;$('#area').placeholder='예) 석촌호수';sayHint()
 }
-const nameHints={cafe:'송리단길 빵집 투어',art:'성수에서 작은 전시 보기',walk:'석촌호수 한 바퀴 산책',food:'송리단길 파스타 맛집',sport:'잠실 한강 러닝',drink:'연남동 LP 바에서 한잔',hobby:'둘이 만드는 나만의 컵'},
+const nameHints={trip:'기차 타고 바다 보기',cafe:'송리단길 빵집 투어',art:'성수에서 작은 전시 보기',walk:'석촌호수 한 바퀴 산책',food:'송리단길 파스타 맛집',sport:'잠실 한강 러닝',drink:'연남동 LP 바에서 한잔',hobby:'둘이 만드는 나만의 컵'},
  sayHint=()=>{$('#say').placeholder=openers[writing.cat][0];$('#tripName').placeholder='예) '+nameHints[writing.cat]};
 document.addEventListener('change',e=>{if(e.target.id==='tripCat'){writing.cat=cats[e.target.selectedIndex][0];writing.n=-1;sayHint()}});
 function opener(){

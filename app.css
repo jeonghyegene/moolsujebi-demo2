@@ -764,3 +764,4 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 #head>.visitActions{background:none!important}
 /* A phone has the whole width free on someone else's island, so the card takes it, with what we share on the right. */
 @media(max-width:780px) and (min-height:501px){.panel.theirs{width:min(460px,calc(100% - 2*var(--pad)))}.panel.theirs p{display:block}.panel.theirs .tags{display:flex}.commonBadge{position:absolute;right:14px;top:34px;translate:0 -50%}}
+.tasteRow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 8px;align-items:start}.tasteRow>span{padding-top:10px;color:#687580;font-size:13.5px;font-weight:560;line-height:1.45;word-break:keep-all}.tastePick .tasteRow .filter{padding:0 11px}
