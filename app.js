@@ -307,7 +307,7 @@ function go(dest){
  };
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
-const scenery=()=>editor?.preview?{items:editor.items,roof:editor.roof,guest:true}:who?{items:layout(who),sailed:from==='sail'}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
+const scenery=()=>editor?.preview?{items:editor.items,roof:editor.roof,guest:true}:who?{items:layout(who)}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
 // Where I was before stepping onto someone's island: the page or island underneath, the sheet on top, and what was before that.
 let leftAt=null,visitTrip=null;
 function stepOut(list=false){
@@ -336,7 +336,7 @@ function hud(){
  let p=users[who],mine=!who,shared=p.tags.filter(t=>me.tags.includes(t));
  const common=shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'겹치는 날이 있어요':'';
  let profile='<section class="panel" data-do="profile"><div class="row">'+(mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'))+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'')+(mine||!common?'':'<div class="small common">'+common+'</div>')+'</section>';
- let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[['buoy','도움말','safety']],kept=state.bag.includes(who);
+ let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[['buoy','도움말','safety'],...from==='sail'?[['wheel','항해 설정','wheel']]:[]],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
  // The way back is always at the top left. The bottom is only for what can be done here.
  let lower=mine?'<div class="homeDock">'+btn('나들이 가기','go:feed','secondary','Compass')+btn('항해 떠나기','voyage','primary','Sailboat')+'</div>':'<div class="homeDock visitFoot">'+(from==='sail'?btn('다른 섬으로','next','secondary','Sailboat'):'')+(from==='room'?'':canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'<button type="button" class="primary thrownAlready" disabled>'+icon(whyNot(who)==='이미 던졌어요'?'Check':'MessageCircle')+whyNot(who)+'</button>')+'</div>';

@@ -1594,7 +1594,7 @@ function draw(ts){
  g.clearColor(...mul(sky[1],1),1);g.viewport(0,0,can.width,can.height);render(main,view,base);g.clearColor(0,0,0,0)
  }else cpuDraw();
  const tips=[];
- if(spots.wheel)spots.wheel.p=trip&&person.id?add(trip.boat,[1.95,.55,-.2]):mooredMast();
+ if(spots.wheel)spots.wheel.p=mooredMast();
  for(let e of markers.children){
  let p=e.dataset.pin==='me'?add(hero,[0,.74,0]):spots[e.dataset.pin]?.p;if(!p)continue;
  if(e.dataset.pin==='chest')p=add(p,[0,leap[0],0]);
@@ -1814,7 +1814,7 @@ function init(canvas,holder,fn){
  for(const key of ['gift','chest'])if(spots[key]&&hypot(...sub(project(spots[key].hit),p))<max(26,k*.8))return action(key);
  for(let [key,s] of Object.entries(spots)){if(s.hit)continue;let screen=project(s.p);if(hypot(screen[0]-p[0],screen[1]+k*(key==='home'?1.85:.85)-p[1])<k*(key==='home'?1.41:.638))return action(key)}
  if(hypot(...sub(project([moorings[isle][0],.9,moorings[isle][1]]),p))<k*1.16)return action('sail');
- if(trip&&spots.wheel&&hypot(...sub(project(add(trip.boat,[0,1.2,0])),p))<k*1.9)return action('wheel');
+
  if(inside){
  const way=route([x,z]);
  if(way.length){path=way;target=hero.slice();jump=performance.now();changed=true}
@@ -1838,8 +1838,8 @@ function draw3d(data,who,ed){
  // My own island stays free of pins until I edit it, though its things still answer a tap.
  delete spots.mail;
  if(ed||who.id||data.guest)delete spots.home;else for(const key of ['home','daily','song'])if(spots[key])spots[key].quiet=true;
- // My boat carries the wheel: at my pier, and off an island I sailed to.
- if(!ed&&!data.guest&&(!who.id||data.sailed))spots.wheel={p:mooredMast(),type:'ShipWheel'};
+ // My boat carries the wheel while it is at my own pier. Elsewhere the settings are a button on the screen.
+ if(!ed&&!data.guest&&!who.id)spots.wheel={p:mooredMast(),type:'ShipWheel'};
  upload()
 }
 const mooredMast=()=>[moorings[isle][0],2.35,moorings[isle][1]];
