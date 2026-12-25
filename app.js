@@ -921,7 +921,8 @@ const cats=[['cafe','카페','Coffee','t1'],['art','전시·문화','Image','t0'
 catOf={맛집:'food',카페:'cafe',전시:'art',영화:'art',패션:'art',음악:'art',독서:'cafe',산책:'walk',피크닉:'walk',강아지:'walk',바다:'walk',여행:'walk',드라이브:'walk',러닝:'sport',운동:'sport',공예:'hobby',캠핑:'hobby'},
 catName=k=>cats.find(c=>c[0]===k)?.[1]||'',myCats=()=>[...new Set(me.tags.map(t=>catOf[t]).filter(Boolean))],catsOf=o=>(o.cats||[catOf[o.tag]]).filter(catName);
 // The free time chosen at sign-up. It decides what comes first and earns the small green tag.
-const frees={'수요일과 주말 낮':(d,t)=>[0,3,6].includes(d)&&t<'18:00','주말':d=>[0,6].includes(d),'평일 저녁':(d,t)=>d>0&&d<6&&t>='18:00','언제나':()=>true},freeOf=()=>frees[state.free]?state.free:'수요일과 주말 낮';
+// Days, not hours: when I am usually free. Older answers that named hours fall to the nearest one.
+const frees={'평일':d=>d>0&&d<6,'주말':d=>[0,6].includes(d),'언제나':()=>true},freeOf=()=>frees[state.free]?state.free:state.free==='평일 저녁'?'평일':'주말';
 // '' is my taste in recommended order, 'all' is everything as posted, the rest are filters.
 let shelf='',crowd='',mood='',sorting=0;
 let feedView='browse',browseTop=0,draftDays=[],scheduleMode='prefs',meeting=null,threadId='',pending=null;
@@ -940,7 +941,7 @@ function fits(o){
  const p=users[o.host];
  return (state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(!state.days.length||state.days.includes(o.date))&&(!crowd||!!o.team===(crowd==='2'))&&(!mood||o.mood===mood)
 }
-const dayOf=o=>dates[o.date]?.getDay(),timeFits=o=>state.days.includes(o.date)||frees[freeOf()](dayOf(o),o.time),sameTags=o=>me.tags.filter(t=>users[o.host].tags.includes(t)),
+const dayOf=o=>dates[o.date]?.getDay(),timeFits=o=>frees[freeOf()](dayOf(o)),sameTags=o=>me.tags.filter(t=>users[o.host].tags.includes(t)),
  score=o=>(catsOf(o).some(c=>myCats().includes(c))?5:0)+(o.gu===me.area?1:0)+(o.official?0:sameTags(o).length*.5+(timeFits(o)?2:0)),
  ranked=list=>list.map((o,i)=>[o,score(o),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(a=>a[0]),
  sorted=list=>sorting===1?[...list].sort((a,b)=>b.id-a.id):sorting===2?[...list].sort((a,b)=>a.date-b.date||a.time.localeCompare(b.time)):shelf==='all'?list:ranked(list);
