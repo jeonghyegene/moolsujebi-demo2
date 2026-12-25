@@ -65,7 +65,7 @@ const placements=[
  [[0,-2.6,1.05,.36],[6,-1.45,1.75,.15],[3,2.05,2.15,0],[9,3.35,.75,0],[4,2.5,1.05,-.3]],
  [[0,2.4,1.1,-.35],[6,-1.6,1.7,.15],[8,-2.75,1.05,.3],[3,1.9,2.25,0],[5,3.3,.15,0]]
 ],layout=i=>placements[i>6?i-1:i].map(o=>[...o]);
-let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000},{pid:2,skips:6,at:Date.now()-7200000}]};
+let initial={me:basePeople[0],items:layout(0),roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[],received:[{pid:4,skips:7,at:Date.now()-60000},{pid:5,skips:5,at:Date.now()-3600000},{pid:2,skips:6,at:Date.now()-7200000}]};
 let state=structuredClone(initial);try{Object.assign(state,JSON.parse((localStorage.getItem('mul.v4')||'null').replace(/(\d+)월 (\d+)일 \((.)\)/g,(_,m,d,w)=>m.padStart(2,'0')+'/'+d.padStart(2,'0')+'('+w+')'))||{})}catch{}
 // Bring over islands and pebbles saved before the new props.
 (()=>{
@@ -935,7 +935,7 @@ function fits(o){
  if(!inArea(o))return false;
  if(o.official)return !state.days.length||members().some(p=>overlap(p.id).length);
  const p=users[o.host];
- return (state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(!state.days.length||state.days.includes(o.date))&&!(state.prefs==='평일 낮'&&o.time>='18:00'||state.prefs==='평일 저녁'&&o.time<'18:00')&&(!crowd||!!o.team===(crowd==='2'))&&(!mood||o.mood===mood)
+ return (state.prefAge==='전체'||(state.prefAge==='30~32세'?p.age<=32:p.age>=33))&&(!state.days.length||state.days.includes(o.date))&&(!crowd||!!o.team===(crowd==='2'))&&(!mood||o.mood===mood)
 }
 const dayOf=o=>dates[o.date]?.getDay(),timeFits=o=>state.days.includes(o.date)||frees[freeOf()](dayOf(o),o.time),sameTags=o=>me.tags.filter(t=>users[o.host].tags.includes(t)),
  score=o=>(catsOf(o).some(c=>myCats().includes(c))?5:0)+(o.gu===me.area?1:0)+(o.official?0:sameTags(o).length*.5+(timeFits(o)?2:0)),
@@ -1183,7 +1183,6 @@ function dateAction(){
 }
 function updateDays(id){
  mutate(draftDays,id);
- if(scheduleMode==='prefs')state.prefs='직접 선택';
  const isOn=draftDays.includes(id);
  const dayButton=$('#calendar [data-do="day:'+id+'"]');
  dayButton.className='filter '+(isOn?'on solid':'');
@@ -1197,11 +1196,12 @@ function updateDays(id){
 // Choosing days goes back to wherever it was opened from.
 let peopleFrom='';
 const outingBack=(o,from)=>from==='people'?officials():from==='receipt'||from==='edited'?receipt(o,from==='edited'):detail(o);
+const datePresets=[['모든 날',()=>true],['평일',i=>!weekend(i)],['주말',weekend],['오늘',i=>!i]];
 function schedules(mode,source=''){
  const pref=mode==='prefs',o=selection,entry=!pref&&state.joined[o.id];
  scheduleMode=mode;
  draftDays=[...(pref?state.days:entry?.days||state.days)];
- const start=pref?'<div class="tags">'+['모든 날','평일 낮','평일 저녁','주말','오늘'].map((t,i)=>btn(t,'preset:'+i,'filter')).join('')+'</div>':
+ const start=pref?'<div class="tags">'+datePresets.map(([t],i)=>btn(t,'preset:'+i,'filter')).join('')+'</div>':
   '<div><h3>'+esc(o.title)+'</h3><small>'+esc(o.area)+'</small></div>';
  const calendar='<b>앞으로 2주 · 여러 날 선택 가능</b><div id="calendar">'+dayGrid(draftDays)+'</div><small>선택한 날짜는 나만 볼 수 있어요.'+(pref?' 고르지 않으면 모든 날을 보여드려요.':'')+'</small>';
  const action=pref?btn('적용하기','saveDates'):'<button type="button" class="primary" data-do="saveDates" '+(draftDays.length?'':'disabled')+'>'+dateAction()+'</button>';
@@ -1699,16 +1699,16 @@ function dispatch(cmd){
  case 'moreDone':crowd=chipOf('crowd');mood=chipOf('mood');state.prefAge=chipOf('age');save();close();return feed();
  case 'moreReset':crowd=mood='';state.prefAge='전체';save();close();return feed();
  case 'sort':sorting=id;close();return feed();
- case 'feedReset':shelf='all';crowd=mood='';state.prefAge='전체';state.area='서울 전체';state.days=[];state.prefs='언제나';save();return feed();
+ case 'feedReset':shelf='all';crowd=mood='';state.prefAge='전체';state.area='서울 전체';state.days=[];save();return feed();
  case 'peek':selection=findTrip(b);stepOut(true);visit(selection.host,'member');return greet();
  case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();{const on=state.liked.includes(id);for(const el of all('.like[data-do="like:'+id+'"]')){el.classList.toggle('liked',on);el.classList.toggle('justLiked',on);el.setAttribute('aria-label',on?'찜 취소':'찜하기')}}return toast(state.liked.includes(id)?'찜했어요.':'찜을 취소했어요.');
  case 'member':case 'official':stepOut();if(tab==='chat')tab='island';visit(id,a);return greet();
  case 'prefs':return schedules('prefs');
  case 'dates':return schedules('trip',b);
- case 'preset':state.prefs=['언제나','평일 낮','평일 저녁','주말','오늘'][id];draftDays=dates.map((_,i)=>i).filter(i=>id===0||([1,2].includes(id)&&!weekend(i))||id===3&&weekend(i)||id===4&&!i);$('#calendar').innerHTML=dayGrid(draftDays);return toast(state.prefs+' 선택');
+ case 'preset':draftDays=dates.map((_,i)=>i).filter(datePresets[id][1]);$('#calendar').innerHTML=dayGrid(draftDays);return toast(datePresets[id][0]+' 선택');
  case 'day':return updateDays(id);
  case 'saveDates':if(!draftDays.length&&scheduleMode!=='prefs')return toast('하루 이상 골라 주세요.');draftDays.sort((a,b)=>a-b);
- if(scheduleMode==='prefs'){state.days=draftDays.length===dates.length?[]:[...draftDays];if(!draftDays.length)state.prefs='언제나';save();feedView='browse';return go('feed')}
+ if(scheduleMode==='prefs'){state.days=draftDays.length===dates.length?[]:[...draftDays];save();feedView='browse';return go('feed')}
  return saveApplication(o);
  case 'cancelOfficial':return requestCancellation(o,b);
  case 'cancelOfficialYes':return cancelOfficial(o,id);
