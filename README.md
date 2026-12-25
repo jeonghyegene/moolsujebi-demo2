@@ -59,4 +59,4 @@
 
 ## 화면별 주소
 
-`routes.js`가 지금 화면을 보고 주소와 방문 기록을 맞춥니다. 휴대폰의 뒤로 가기는 화면 안의 돌아가기와 똑같이 움직입니다. 주소는 `#/outings`, `#/outings/2`(나들이 상세), `#/outings/places`, `#/outings/mine`, `#/outings/saved`, `#/outings/new`, `#/island/4`, `#/chat/번호`, `#/inbox`, `#/alerts`, `#/favorites`, `#/settings`입니다. 새 창을 추가할 때 주소가 필요하면 `routes.js`의 `sheets`와 `openSheet`에 함께 적습니다. 내 기록은 브라우저에만 저장되므로 대화방처럼 내 기록이 필요한 주소는 다른 사람에게는 대화함으로 열립니다.
+`routes.js`가 지금 화면을 보고 주소와 방문 기록을 맞춥니다. 휴대폰의 뒤로 가기는 화면 안의 돌아가기와 똑같이 움직입니다. 다른 섬에 갈 때는 `stepOut`이 떠난 자리를 기억하고 `goBack`이 그 자리로 돌아옵니다. 같은 섬이라도 온 길이 다르면 다른 방문으로 봅니다. 주소는 `#/outings`, `#/outings/2`(나들이 상세), `#/outings/places`, `#/outings/mine`, `#/outings/saved`, `#/outings/new`, `#/island/4`, `#/chat/번호`, `#/inbox`, `#/alerts`, `#/favorites`, `#/settings`입니다. 새 창을 추가할 때 주소가 필요하면 `routes.js`의 `sheets`와 `openSheet`에 함께 적습니다. 내 기록은 브라우저에만 저장되므로 대화방처럼 내 기록이 필요한 주소는 다른 사람에게는 대화함으로 열립니다.

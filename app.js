@@ -403,7 +403,7 @@ const shapes=[['납작한 돌',0],['동그란 돌',7],['통통한 돌',3],['길�
 let lookTab='shape';
 // Decorating works on a copy until it is saved. Every step can be undone and redone.
 const snap=()=>structuredClone({items:editor.items,roof:editor.roof,look:editor.look});
-function begin(wear=false){close();editor={items:structuredClone(state.items),roof:state.roof,look:{...me.look},idx:-1,wear,past:[],future:[]};visit(0,'',true)}
+function begin(wear=false){close();tab='island';editor={items:structuredClone(state.items),roof:state.roof,look:{...me.look},idx:-1,wear,past:[],future:[]};visit(0,'',true)}
 function undoPoint(before=snap()){editor.past.push(before);if(editor.past.length>60)editor.past.shift();editor.future=[]}
 function timeTravel(from,to){if(!editor[from].length)return;editor[to].push(snap());Object.assign(editor,editor[from].pop(),{idx:-1});refreshEd()}
 // What a visitor sees: the card, the photo and song pins, and none of my own controls.
@@ -892,18 +892,18 @@ function turnStone(){
 const two=n=>String(n).padStart(2,'0'),today=new Date(),dates=Array.from({length:14},(_,i)=>new Date(today.getFullYear(),today.getMonth(),today.getDate()+i)),weekday=d=>'일월화수목금토'[d.getDay()],day=i=>{let d=dates[i]||today;return two(d.getMonth()+1)+'/'+two(d.getDate())+'('+weekday(d)+')'},weekend=i=>[0,6].includes(dates[i].getDay()),nextDay=n=>dates.findIndex((d,i)=>d.getDay()===n&&i>0);
 // What members write is how they would say it to one person. gu is the district, cats the shelves it sits on.
 let trips=[
-{title:'성수에서 작은 전시 보고 커피 한 잔',area:'성수동',gu:'성동구',tag:'전시',cats:['art','cafe'],host:1,date:nextDay(3),time:'14:00',duration:'1시간',mood:'잠깐 가볍게',cost:'25,000원',pic:'t0',say:'전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.',desc:'한 바퀴는 각자 보고, 한 바퀴는 같이 봐요. 나와서 근처 카페로 가요.'},
+{title:'성수에서 작은 전시 보고 커피 한 잔',area:'성수동',gu:'성동구',tag:'전시',cats:['art','cafe'],host:1,date:nextDay(3),time:'14:00',duration:'1시간',mood:'잠깐 가볍게',cost:'25,000원',pic:'t0',say:'전시 보고 서로 가장 좋았던 그림 한 점씩 이야기해 봐요.',desc:''},
 {title:'한강 노을 러닝과 맥주',area:'잠실 한강공원',gu:'송파구',tag:'러닝',cats:['sport','drink'],host:0,date:null,time:'19:00',duration:'2시간',cost:'15,000원',pic:'t2',desc:'강변을 따라 천천히 3km를 달리고, 시원한 맥주 한 잔으로 마무리해요.'},
-{title:'송리단길 빵집 투어',area:'송리단길',gu:'송파구',tag:'카페',cats:['cafe','food'],host:4,date:nextDay(6),time:'11:00',duration:'1시간 30분',mood:'취향을 함께',cost:'15,000원',pic:'t1',say:'빵집 세 군데만 같이 돌아요. 혼자 가면 많이 못 먹어서요.',desc:'소금빵이랑 크루아상을 하나씩 골라서 반씩 나눠 먹어요.'},
-{title:'친구와 함께 연남동 LP 바',area:'연남동',gu:'마포구',tag:'음악',cats:['drink'],host:3,date:nextDay(5),time:'19:30',duration:'2시간 이상',mood:'천천히 알아가기',cost:'30,000원',pic:'t5',say:'친구 한 명씩 데려와서 넷이 LP 들을래요? 첫 신청곡은 양보할게요.',desc:'네 곡이 다 나오면 한 잔 더 할지 정해요.',team:true},
+{title:'송리단길 빵집 투어',area:'송리단길',gu:'송파구',tag:'카페',cats:['cafe','food'],host:4,date:nextDay(6),time:'11:00',duration:'1시간 30분',mood:'취향을 함께',cost:'15,000원',pic:'t1',say:'빵집 세 군데만 같이 돌아요. 혼자 가면 많이 못 먹어서요.',desc:''},
+{title:'친구와 함께 연남동 LP 바',area:'연남동',gu:'마포구',tag:'음악',cats:['drink'],host:3,date:nextDay(5),time:'19:30',duration:'2시간 이상',mood:'천천히 알아가기',cost:'30,000원',pic:'t5',say:'친구 한 명씩 데려와서 넷이 LP 들을래요? 첫 신청곡은 양보할게요.',desc:'',team:true},
 {title:'서울숲 피크닉',area:'서울숲',gu:'성동구',tag:'산책',cats:['walk'],host:0,date:null,time:'14:00',duration:'1시간 30분',cost:'10,000원',pic:'t6',desc:'좋아하는 간식을 하나씩 챙겨 나무 그늘에서 느긋한 시간을 보내요.'},
-{title:'둘이 만드는 나만의 컵',area:'해방촌',gu:'용산구',tag:'공예',cats:['hobby'],host:5,date:nextDay(0),time:'13:00',duration:'1시간 30분',mood:'취향을 함께',cost:'45,000원',pic:'t4',say:'삐뚤빼뚤해도 괜찮아요. 같이 도자기 컵 만들어 볼래요?',desc:'처음이어도 괜찮아요. 물레 체험하고 굽는 건 공방에 맡겨요.'},
+{title:'둘이 만드는 나만의 컵',area:'해방촌',gu:'용산구',tag:'공예',cats:['hobby'],host:5,date:nextDay(0),time:'13:00',duration:'1시간 30분',mood:'취향을 함께',cost:'45,000원',pic:'t4',say:'삐뚤빼뚤해도 괜찮아요. 같이 도자기 컵 만들어 볼래요?',desc:''},
 {title:'빛으로 물든 미디어아트',area:'성수동',gu:'성동구',tag:'전시',cats:['art'],host:0,date:null,time:'14:00',duration:'1시간 30분',cost:'20,000원',pic:'t8',desc:'빛과 색으로 가득한 전시에서 가장 오래 머물고 싶은 장면을 함께 찾아봐요.'},
 {title:'한옥 카페에서 커피 한 잔',area:'북촌',gu:'종로구',tag:'카페',cats:['cafe'],host:0,date:null,time:'14:00',duration:'1시간',cost:'12,000원',pic:'t7',desc:'창가에 앉아 한옥 지붕 너머를 바라보며 서로의 일상을 나눠요.'},
 {title:'둘이 나누는 이탈리안',area:'송리단길',gu:'송파구',tag:'맛집',cats:['food'],host:0,date:null,time:'18:30',duration:'1시간 30분',cost:'25,000원',pic:'t9',desc:'파스타와 피자를 하나씩 골라 나눠 먹으며 취향을 알아가요.'},
-{title:'잠실 한강 러닝',area:'잠실',gu:'송파구',tag:'러닝',cats:['sport'],host:2,date:nextDay(2),time:'18:30',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t2',say:'한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.',desc:'중간에 걸어도 돼요. 다 뛰면 편의점 앞에서 이온 음료 한 잔!'},
-{title:'송리단길 파스타 맛집',area:'송리단길',gu:'송파구',tag:'맛집',cats:['food'],host:4,date:nextDay(4),time:'19:00',duration:'1시간 30분',mood:'취향을 함께',cost:'24,000원',pic:'t9',say:'저만 아는 작은 식당이 있어요. 퇴근하고 파스타 어때요?',desc:'파스타 두 가지 시켜서 나눠 먹어요.'},
-{title:'석촌호수 산책',area:'석촌호수',gu:'송파구',tag:'산책',cats:['walk'],host:3,date:nextDay(0),time:'15:00',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t3',say:'호수 한 바퀴 걸을래요? 서로 좋아하는 노래도 한 곡씩 추천해요.',desc:'걷다가 추우면 호수 앞 카페로 들어가요.'}
+{title:'잠실 한강 러닝',area:'잠실',gu:'송파구',tag:'러닝',cats:['sport'],host:2,date:nextDay(2),time:'18:30',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t2',say:'한강 3km만 뛰어요. 느려도 괜찮아요. 저도 느려요.',desc:''},
+{title:'송리단길 파스타 맛집',area:'송리단길',gu:'송파구',tag:'맛집',cats:['food'],host:4,date:nextDay(4),time:'19:00',duration:'1시간 30분',mood:'취향을 함께',cost:'24,000원',pic:'t9',say:'저만 아는 작은 식당이 있어요. 퇴근하고 파스타 어때요?',desc:''},
+{title:'석촌호수 산책',area:'석촌호수',gu:'송파구',tag:'산책',cats:['walk'],host:3,date:nextDay(0),time:'15:00',duration:'1시간',mood:'잠깐 가볍게',cost:'무료',pic:'t3',say:'호수 한 바퀴 걸을래요? 서로 좋아하는 노래도 한 곡씩 추천해요.',desc:''}
 ].map((o,id)=>({team:false,...o,id,official:!o.host}));
 const cats=[['cafe','카페','Coffee','t1'],['art','전시·문화','Image','t0'],['walk','산책','Trees','t3'],['food','맛집','Utensils','t9'],['sport','운동','Footprints','t2'],['drink','술 한잔','Wine','t5'],['hobby','취미·체험','Palette','t4']],
 catOf={맛집:'food',카페:'cafe',전시:'art',영화:'art',패션:'art',음악:'art',독서:'cafe',산책:'walk',피크닉:'walk',강아지:'walk',바다:'walk',여행:'walk',드라이브:'walk',러닝:'sport',운동:'sport',공예:'hobby',캠핑:'hobby'},
@@ -960,6 +960,8 @@ function tabBar(){
  return '<div class="feedDock tabBar" role="navigation" aria-label="나들이 메뉴">'+[['Compass','나들이','feedView:browse','browse'],['SquarePen','올리기','newTrip'],['CalendarDays','내 나들이','feedView:mine','mine'],['Heart','찜','feedView:liked','liked'],['Redo2','나의 섬','go:island']].map(([i,t,c,k])=>'<button type="button" data-do="'+c+'" class="'+(k&&here(k)?'current':'')+(k==='mine'&&tripNews()?' hasNews':'')+'"'+(k&&here(k)?' aria-current="page"':'')+'>'+icon(i,23)+t+'</button>').join('')+'</div>'
 }
 function feed(){
+ // A heart can be tapped from a chat or an island too. Only the outings page itself is redrawn.
+ if(tab!=='feed'||who)return;
  const keep=['.shelves','.wishRow'].map(q=>[q,$('#page '+q)?.scrollLeft||0]);
  const [name,line]={mine:['내 나들이','신청한 나들이와 내가 올린 나들이를 모았어요.'],wish:['요즘 인기 있는 데이트','날짜가 맞는 사람과 설레는 나들이를 떠나요.'],liked:['찜','눈여겨본 나들이를 다시 만나보세요.'],browse:['나들이','취향이 통하는 사람과 설레는 나들이를 떠나요.']}[feedView];
  const set=(on,i,t,c,label)=>'<button type="button" data-do="'+c+'" class="'+(on?'on':'')+'"'+(label?' aria-label="'+label+'"':'')+'>'+i+t+'</button>',ds=state.days.length;
@@ -998,7 +1000,7 @@ function detail(o,posted=false,back=null){
   const face=met?btn(photo(h.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+h.id,'faceButton','',h.name+'님 사진 크게 보기'):'<span class="askFace">'+avatar(h,54)+(mate?avatar(mate,32):'')+'</span>',
    words='<span class="grow"><span class="hostLine">'+hostTag+'<b>'+esc(h.name)+'</b><small>'+h.age+'세</small></span><small>'+esc(h.bio)+'</small></span>';
   body=(o.mine?'<div class="hostTop">'+face+words+'</div>':'<div class="hostTop">'+(met?face:'')+btn((met?'':face)+words+icon('ChevronRight',19),'member:'+h.id,'hostGo','',esc(h.name)+'님 섬 구경하기')+'</div>')+
-   '<p class="quote">“'+esc(sayOf(o))+'”</p>'+photo(o.pic,'heroPic')+'<div><h2>'+esc(o.title)+'</h2>'+(o.desc&&o.say?'<p class="muted">'+esc(o.desc)+'</p>':'')+tripTags(o)+'</div>'+facts
+   '<p class="quote">“'+esc(sayOf(o))+'”</p>'+photo(o.pic,'heroPic')+'<div><h2>'+esc(o.title)+'</h2>'+tripTags(o)+'</div>'+facts
  }
  if(o.official&&!old&&!state.withdraw.includes(o.id))body+='<p class="small">날짜가 맞는 사람끼리는 얼굴을 볼 수 있고, 고른 날짜는 공개되지 않아요.</p>';
  if(posted)body+='<small>내 나들이에서 언제든 다시 볼 수 있어요.</small>'+btn('닫기','close');
@@ -1065,6 +1067,7 @@ function previewTrip(){
  sheet('카드 미리보기','<p class="small center">다른 돌멩이가 카드를 누르면 이렇게 보여요.</p><article class="ask"><div class="askHead"><span class="askFace">'+avatar(me,46)+(o.team?avatar(users[6],28):'')+'</span><span class="askName"><b>'+esc(me.name)+'</b><small>'+me.age+'세</small></span></div><p class="quote">“'+esc(o.say)+'”</p><div class="askPhoto">'+photo(o.pic)+'<span class="photoTag">'+(o.team?'2:2':'1:1')+' · '+name+'</span></div><h3 class="askTitle">'+esc(o.title)+'</h3><div class="tripMeta"><span>'+icon('MapPin',16)+esc(o.area)+'</span><i></i><span>'+icon('CalendarDays',16)+spoken(o)+'</span></div>'+tripTags(o)+'</article>'+btn('나들이 올리기','post')+btn('수정하기','rewrite','quiet'),()=>newTrip(true))
 }
 function post(){
+ if(!writing?.trip)return;
  const o={id:Date.now(),...writing.trip};
  if(o.team)state.buddy=true;state.posts.unshift(o);addNews('apply',{trip:o.id});save();writing=null;feedView='browse';browseTop=0;go('feed');detail(o,true)
 }
@@ -1107,7 +1110,7 @@ function officialStatus(o){
 }
 const pickedDays=o=>{const d=state.joined[o.id].days;return day(d[0])+(d.length>1?' 외 '+(d.length-1)+'일':'')+' 가능'};
 function selectedDates(o){
- const days=state.joined[o.id].days;
+ const days=state.joined[o.id]?.days||[];
  return '<div class="chosenDays"><b>'+icon('CalendarCheck',17)+'내가 고른 날'+(days.length?' · '+days.length+'일':'')+'</b>'+
   (days.length?'<div class="tags">'+days.map(i=>'<span class="chip">'+day(i)+'</span>').join('')+'</div>':'<small>선택한 날짜가 지났어요. 새로운 날을 골라주세요.</small>')+'</div>'
 }
@@ -1198,6 +1201,7 @@ function schedules(mode,source=''){
 function officials(){
  const o=selection;
  if(!state.joined[o.id]||officialChat(o))return detail(o);
+ Route.name('outings/'+o.id+'/people');
  const members=matchedPeople(o);
  const list=members.map(id=>{let p=users[id];return btn(avatar(p,52)+'<span class="grow">'+p.name+' · '+p.age+'세<small>겹치는 날이 있어요 · '+p.tags.slice(0,2).join(', ')+'</small></span>'+icon('TreePalm'),'official:'+id,'wide option','',p.name+', '+p.age+'세. 섬 둘러보기')}).join('');
  sheet('날짜 맞는 사람들','<h3>'+esc(o.title)+'</h3>'+selectedDates(o)+(members.length?'<small>섬에서 돌멩이를 누르면 얼굴이 보여요. 마음에 들면 물수제비를 던져보세요.</small><div>'+list+'</div>':calm('아직 날짜 맞는 사람이 없어요.'))+manageApplication('people',false)+btn('닫기','close','quiet'),()=>outingBack(o,peopleFrom))
@@ -1274,7 +1278,8 @@ function match(id,route,o=null,theyFirst=false){
  let existing=state.chats.find(c=>!c.left&&c.pid===id&&c.trip?.id===o?.id);if(existing)return room(existing.id);
  Sound.play('match');
  pending={pid:id,route,trip:o};let agree=route==='official';
- if(o&&!o.mine){state.joined[o.id]??={};state.joined[o.id].match=id;save()}
+ // An interest that was cancelled meanwhile only comes back once the two really start talking.
+ if(o&&!o.mine&&state.joined[o.id]){state.joined[o.id].match=id;save()}
  sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':theyFirst?esc(p.name)+'님이 먼저 물수제비를 던져뒀어요. 그래서 바로 마음이 닿았어요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'올린 사람이 함께할 상대를 선택하면 대화방이 열려요.')+'</p>'+btn(agree?'이야기할래요':route==='member'?'올린 사람의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 돌멩이도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
 }
 
@@ -1294,6 +1299,7 @@ function joinThreads(){
 }
 joinThreads();
 function createChat(pid,trip,route){
+ if(trip&&!trip.mine)(state.joined[trip.id]??={}).match=pid;
  state.throws=state.throws.filter(t=>!(t.pid===pid&&t.trip===(trip?.id??null)));
  if(!trip)state.received=state.received.filter(r=>r.pid!==pid);
  const known=trip?.team?[]:threadOf(pid),word=!trip?[]:route==='member'&&myWord(trip)?[[1,myWord(trip)]]:route==='host'&&!trip.team&&notes[pid]?[[0,notes[pid]]]:[];
@@ -1700,6 +1706,7 @@ function dispatch(cmd){
  case 'apply':return apply();
  case 'buddy':state.buddy=true;save();return apply();
  case 'submitApply':{
+ if(!o||state.joined[o.id])return;
  let dateKey=new Date().toDateString();if(state.todayKey!==dateKey){state.todayKey=dateKey;state.count=0}
  if(state.count>=3)return toast('오늘 신청할 수 있는 3회를 모두 썼어요.');
  state.count++;state.joined[o.id]={at:Date.now(),word:$('#word')?val('word'):''};save();refreshApplications();return applied()}
