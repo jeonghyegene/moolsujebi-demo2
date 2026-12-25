@@ -342,7 +342,7 @@ function hud(){
  const common=shared.length?'공통 취향 '+shared.length+'개':overlap(who).length?'날짜가 겹쳐요':'';
  const face=mine?btn(avatar(p,56),'profile','','','내 프로필 보기'):btn(avatar(p,56),'stone','','','돌멩이 보기'),
   title='<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2></div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div>';
- let profile='<section class="panel" data-do="profile"><div class="row">'+face+title+'</div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'<span class="chip commonBadge">'+common+'</span>')+'</section>';
+ let profile='<section class="panel'+(mine?'':' theirs')+'" data-do="profile"><div class="row">'+face+title+'</div><p>'+esc(p.bio)+'</p>'+(mine||!common?tags(p.tags.slice(0,3)):'<span class="chip commonBadge">'+common+'</span>')+'</section>';
  let tools=mine?[['star','즐겨찾기','favorites'],['deco','섬 편집','edit']]:[],kept=state.bag.includes(who);
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn(art[artName]+t,c,'tool')).join('')+'</div>';
  // The way back is always at the top left. The bottom is only for what can be done here.

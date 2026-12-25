@@ -762,3 +762,5 @@ textarea.grows{padding-block:9.5px;resize:none;overflow:hidden;line-height:1.5;d
 .commonBadge{align-self:flex-start}
 @media(max-height:500px){.commonBadge{display:none}}
 #head>.visitActions{background:none!important}
+/* A phone has the whole width free on someone else's island, so the card takes it, with what we share on the right. */
+@media(max-width:780px) and (min-height:501px){.panel.theirs{width:min(460px,calc(100% - 2*var(--pad)))}.panel.theirs p{display:block}.panel.theirs .tags{display:flex}.commonBadge{position:absolute;right:14px;top:34px;translate:0 -50%}}
