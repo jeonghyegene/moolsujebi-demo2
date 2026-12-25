@@ -652,9 +652,11 @@ function aboutPerson(p,face,outings=false){
   '<section><h3>요즘 빠진 것</h3><div class="aboutSong">'+icon('Music2',20)+'<span>'+esc(p.obs)+'</span></div></section>'+
   (wants.length?'<section><h3>가고 싶어 하는 곳</h3>'+wants.map(outingLine).join('')+'</section>':'')+'</div>'
 }
+// Without a voyage of my own, a favourite's face stays turned away. Everywhere else the card and the pebble open the same profile.
+const faceHidden=()=>['sail','favorites'].includes(from)&&!state.sail;
 function profile(){
  if(who){
-  if(from==='member'||from==='sail'&&state.sail)return turnStone();
+  if(!faceHidden())return turnStone();
   const p=users[who];
   return sheet(esc(p.name)+'의 섬',aboutPerson(p,false,true)+btn(state.bag.includes(who)?'즐겨찾기에서 빼기':'즐겨찾기에 추가','bookmark','secondary','Star'))
  }
@@ -897,7 +899,7 @@ function turnStone(){
  let p=users[who];if(!who){stoneDraft={...me,look:{...me.look}};Object.assign(dressView,{angle:0,tilt:.241,home:false});return dress()}
  endGreet();
  // Faces show among people on a voyage, people whose days match, people already talking, and hosts of a posted outing.
- if(['sail','favorites'].includes(from)&&!state.sail)return profile();
+ if(faceHidden())return profile();
  sheet(esc(p.name)+'님이 돌아봤어요',aboutPerson(p,true,true)+(canThrow(who)?btn('물수제비 던지기','throw','primary','Heart'):'')+btn('섬으로 돌아가기','close','quiet'))
 }
 
