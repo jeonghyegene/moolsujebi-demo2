@@ -308,11 +308,27 @@ function go(dest){
  if(dest==='feed'&&at!==null)slide(true,change);else if(dest==='island'&&onFeed)slide(false,change);else change()
 }
 const scenery=()=>editor?.preview?{items:editor.items,roof:editor.roof,guest:true}:who?{items:layout(who),sailed:from==='sail'}:{items:(editor||state).items,roof:(editor||state).roof,stones:landedStones().length,fresh:landedStones().some(r=>!r.seen),box:!!state.boxes},wearing=()=>editor?{...me,look:editor.look}:me;
-let leftAt=null;
+// Where I was before stepping onto someone's island: the page or island underneath, the sheet on top, and what was before that.
+let leftAt=null,visitTrip=null;
+function stepOut(list=false){
+ leftAt={page:$('#page').scrollTop,sheet:$('#sheet>.sheetContent')?.scrollTop||0,news:!!newsRoot,list,tab,view:feedView,who,from,trip:visitTrip,sel:selection,people:peopleFrom,chat:tab==='chat'?threadId:'',base:lastBase,via:roomVia,prev:leftAt}
+}
+function goBack(){
+ const src=from,at=leftAt;
+ if(!at){go('feed');return}
+ leftAt=at.prev;
+ if(at.chat){room(at.chat);lastBase=at.base;roomVia=at.via}
+ else if(at.who){tab=at.tab;selection=at.trip;visit(at.who,at.from);if(at.from==='sail')Island.startTrip(me,'stay')}
+ else if(at.tab==='feed'){feedView=at.view;go('feed')}
+ else go('island');
+ selection=at.sel;peopleFrom=at.people;
+ if(!at.list){newsOpening=at.news;src==='official'?officials():detail(selection);newsOpening=false;$('#sheet>.sheetContent').scrollTop=at.sheet}
+ $('#page').scrollTop=at.page
+}
 function visit(id,src='',reset=true){
  Sound.hush(.4);
  stopTravel();
- who=id;from=src;close();$('#page').hidden=true;$('#sea').hidden=false;header();
+ who=id;from=src;if(src==='official')visitTrip=selection;close();$('#page').hidden=true;$('#sea').hidden=false;header();
  Island.show(scenery(),id?users[id]:wearing(),editor?.preview?null:editor,reset);hud();markBasket()
 }
 function hud(){
@@ -718,7 +734,7 @@ function endGreet(){
 
 // Throwing: hold to charge, release in the bright band, then wait for the other side to throw back.
 let toss=null;
-const throwTrip=()=>from==='official'?selection:null;
+const throwTrip=()=>from==='official'?visitTrip:null;
 function thrownTo(id,trip=throwTrip()){return state.throws.find(t=>t.pid===id&&t.trip===(trip?.id??null))}
 // Nothing to throw while a stone is on its way or answered with one, or once we are talking. A decline clears the way again.
 const connected=id=>state.chats.some(c=>!c.left&&c.pid===id)||state.received.some(r=>r.pid===id&&r.back)&&!state.chats.some(c=>c.pid===id);
@@ -846,7 +862,7 @@ function answer(t){
  readNews('reply',t.pid);
  const trip=t.trip===null?null:findTrip(t.trip);
  if(trip)selection=trip;
- if($('#sea').hidden||who!==t.pid){tab=t.src==='sail'?'sail':['official','member'].includes(t.src)?'feed':'island';visit(t.pid,t.src)}
+ if($('#sea').hidden||who!==t.pid){stepOut(true);tab=t.src==='sail'?'sail':['official','member'].includes(t.src)?'feed':'island';visit(t.pid,t.src)}
  close();endGreet();
  const no=declines(t);let finished=false;
  const done=()=>{
@@ -1560,7 +1576,7 @@ function dispatch(cmd){
  case 'zoom':return zoomPhoto(id);
  case 'zoomClose':return unzoom();
  case 'back':return backFn?.();
- case 'go':if(b==='feed'){feedView='browse';browseTop=0}return go(b);
+ case 'go':if(b!=='chat')leftAt=null;if(b==='feed'){feedView='browse';browseTop=0}return go(b);
  case 'feedView':if(feedView==='browse')browseTop=$('#page').scrollTop;feedView=b;header();feed();$('#page').scrollTop=b==='browse'?browseTop:0;return;
  case 'cam':return Island.controls(b);
  case 'wide':wide=!wide;return hud();
@@ -1643,13 +1659,8 @@ function dispatch(cmd){
  case 'sailStop':return sheet('항해를 끌까요?','<p>한 번 끄면 <b>24시간 뒤에</b> 다시 켤 수 있어요.<br>그래도 끄시겠어요?</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','close','quiet'));
  case 'stopSail':state.sail=false;state.until=Date.now()+86400000;save();return go('island');
  case 'return':if(from==='room'){const base=lastBase;room(threadId);lastBase=base;return}
- if(from==='member'||from==='official'){
-  // Back to the same sheet, with it and the list behind it where they were.
-  const src=from,at=leftAt;go('feed');if(at?.list){$('#page').scrollTop=at.page;return}
-  newsOpening=!!at?.news;src==='official'?officials():detail(o);newsOpening=false;
-  if(at){$('#page').scrollTop=at.page;$('#sheet>.sheetContent').scrollTop=at.sheet}
-  return
- }go('island');return dispatch('favorites')
+ if(from==='member'||from==='official')return goBack();
+ go('island');return dispatch('favorites')
  case 'throw':if(from==='favorites'&&!state.sail)return askSail();return throwStone();
  case 'throwCancel':{const back=toss?.reply;endThrow();hud();return back&&openGift(back,giftFrom)}
  case 'thrown':return thrown(state.throws[Number(b)]);
@@ -1673,9 +1684,9 @@ function dispatch(cmd){
  case 'moreReset':crowd=mood='';state.prefAge='전체';save();close();return feed();
  case 'sort':sorting=id;close();return feed();
  case 'feedReset':shelf='all';crowd=mood='';state.prefAge='전체';state.area='서울 전체';state.days=[];state.prefs='언제나';save();return feed();
- case 'peek':selection=findTrip(b);leftAt={page:$('#page').scrollTop,sheet:0,list:true,view:feedView};visit(selection.host,'member');return greet();
+ case 'peek':selection=findTrip(b);stepOut(true);visit(selection.host,'member');return greet();
  case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();{const on=state.liked.includes(id);for(const el of all('.like[data-do="like:'+id+'"]')){el.classList.toggle('liked',on);el.classList.toggle('justLiked',on);el.setAttribute('aria-label',on?'찜 취소':'찜하기')}}return toast(state.liked.includes(id)?'찜했어요.':'찜을 취소했어요.');
- case 'member':case 'official':leftAt={page:$('#page').scrollTop,sheet:$('#sheet>.sheetContent')?.scrollTop||0,news:!!newsRoot};visit(id,a);return greet();
+ case 'member':case 'official':stepOut();if(tab==='chat')tab='island';visit(id,a);return greet();
  case 'prefs':return schedules('prefs');
  case 'dates':return schedules('trip',b);
  case 'preset':state.prefs=['언제나','평일 낮','평일 저녁','주말','오늘'][id];draftDays=dates.map((_,i)=>i).filter(i=>id===0||([1,2].includes(id)&&!weekend(i))||id===3&&weekend(i)||id===4&&!i);$('#calendar').innerHTML=dayGrid(draftDays);return toast(state.prefs+' 선택');

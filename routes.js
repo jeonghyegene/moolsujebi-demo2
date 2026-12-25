@@ -10,7 +10,7 @@ const Route=(()=>{
 
  // Where the app is: a page, and whatever lies on top of it.
  function look(){
-  const top=[],e={who:0,from,tab,view:'',chat:'',sel:selection?.id,leftAt,scroll:0,sheet:''};
+  const top=[],e={who:0,from,tab,view:'',chat:'',sel:(who&&from==='official'?visitTrip:selection)?.id,leftAt,scroll:0,sheet:''};
   let base='',title='나의 섬';
   if(editor){top.push('edit');title='섬 편집';if(editor.preview)top.push('preview')}
   else if(tab==='chat'){base='chat/'+threadId;e.chat=threadId;title='대화'}
@@ -75,7 +75,7 @@ const Route=(()=>{
  }
  function restore(e){
   if(e.chat)room(e.chat);
-  else if(e.who){tab=e.tab;leftAt=e.leftAt;selection=findTrip(e.sel)||null;visit(e.who,e.from)}
+  else if(e.who){tab=e.tab;leftAt=e.leftAt;selection=findTrip(e.sel)||null;visit(e.who,e.from);if(e.from==='sail')Island.startTrip(me,'stay')}
   else if(e.view){feedView=e.view;go('feed');el('#page').scrollTop=e.scroll}
   else go('island');
   if(e.sheet)openSheet(e.sheet)
