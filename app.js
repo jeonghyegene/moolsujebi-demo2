@@ -973,7 +973,7 @@ function feed(){
  if(feedView==='mine')return put('<div class="myTrips">'+myTrips()+'</div>');
  // My own proposals live in my outings, and so does an outing once the two of us have started talking.
  if(feedView==='wish')return put('<div class="wishGrid">'+ranked(listed().filter(o=>o.official)).map(wishCard).join('')+'</div>');
- if(feedView==='liked')return put('<div class="myTrips">'+(likedTrips().map(o=>mailRow(photo(o.pic,'mailPic'),esc(o.title),(o.official?'가고 싶어요':spoken(o))+' · '+esc(o.area)+'</small><small>'+(o.official?interested(o).length+'명이 이 데이트에 관심 있어요':esc(users[o.host].name)+'님'),'','trip:'+o.id)).join('')||empty('마음에 드는 나들이에 하트를 눌러보세요.','나들이 둘러보기','feedView:browse'))+'</div>');
+ if(feedView==='liked')return put('<div class="myTrips likedList">'+(likedTrips().map(o=>mailRow(photo(o.pic,'mailPic'),esc(o.title),(o.official?'가고 싶어요':spoken(o))+' · '+esc(o.area)+'</small><small>'+(o.official?interested(o).length+'명이 이 데이트에 관심 있어요':esc(users[o.host].name)+'님'),'','trip:'+o.id)).join('')||empty('마음에 드는 나들이에 하트를 눌러보세요.','나들이 둘러보기','feedView:browse'))+'</div>');
  const wishes=ranked(listed().filter(o=>o.official&&fits(o)&&onShelf(o))),asks=sorted(listed().filter(o=>!o.official&&fits(o)&&onShelf(o)));
  put('<div class="shelves" role="group" aria-label="취향">'+[['','내 취향','Sparkles'],['all','전체','LayoutGrid'],...cats].map(([k,t,i])=>'<button type="button" data-do="shelf:'+k+'" aria-pressed="'+(shelf===k)+'">'+icon(i,16)+t+'</button>').join('')+'</div>'+
   (wishes.length?'<section class="wishes"><div class="secHead"><h2>요즘 인기 있는 데이트</h2>'+btn('전체보기'+icon('ChevronRight',15),'feedView:wish','more')+'</div><div class="wishRow">'+wishes.map(wishCard).join('')+'</div></section>':'')+
