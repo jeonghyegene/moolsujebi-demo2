@@ -82,7 +82,7 @@ const Route=(()=>{
   const was=who?leftAt:null;
   peopleFrom=e.people;
   if(e.chat){room(e.chat);if(tab==='chat'){lastBase=e.home;roomVia=e.via}}
-  else if(e.who){tab=e.tab;leftAt=e.leftAt;threadId=e.thread;lastBase=e.home;selection=findTrip(e.sel)||null;visit(e.who,e.from);if(e.from==='sail')Island.startTrip(me,'stay')}
+  else if(e.who){tab=e.tab;leftAt=e.leftAt;threadId=e.thread;lastBase=e.home;selection=findTrip(e.sel)||null;visit(e.who,e.from)}
   else if(e.view){feedView=e.view;go('feed');el('#page').scrollTop=e.scroll}
   else go('island');
   if(!e.sheet)return;

@@ -318,7 +318,7 @@ function goBack(){
  if(!at){go('feed');return}
  leftAt=at.prev;
  if(at.chat){room(at.chat);lastBase=at.base;roomVia=at.via}
- else if(at.who){tab=at.tab;selection=at.trip;visit(at.who,at.from);if(at.from==='sail')Island.startTrip(me,'stay')}
+ else if(at.who){tab=at.tab;selection=at.trip;visit(at.who,at.from)}
  else if(at.tab==='feed'){feedView=at.view;go('feed')}
  else go('island');
  selection=at.sel;peopleFrom=at.people;
@@ -329,7 +329,9 @@ function visit(id,src='',reset=true){
  Sound.hush(.4);
  stopTravel();
  who=id;from=src;if(src==='official')visitTrip=selection;close();$('#page').hidden=true;$('#sea').hidden=false;header();
- Island.show(scenery(),id?users[id]:wearing(),editor?.preview?null:editor,reset);hud();markBasket()
+ Island.show(scenery(),id?users[id]:wearing(),editor?.preview?null:editor,reset);hud();markBasket();
+ // On a voyage my boat is always there, however the island was reached.
+ if(id&&src==='sail')Island.startTrip(me,'stay')
 }
 function hud(){
  Route.track();
@@ -719,7 +721,7 @@ function sailing(id,wipe=''){
 function land(id){
  visit(id,'sail');
  const end=()=>{if(sailStep!==end)return;Island.settle();stopTravel();greet()};
- if(reduceMotion()){Island.startTrip(me,'stay');return greet()}
+ if(reduceMotion())return greet();
  if(!Island.startTrip(me,'come',false,k=>k==='done'&&end()))return greet();
  sailing(id,'out');sailStep=end;Sound.play('arrive')
 }
